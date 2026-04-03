@@ -1,0 +1,67 @@
+# Gosling 配置文件
+
+server:
+  port: 8080
+  mode: debug  # debug, release, test
+
+# MySQL 配置
+mysql:
+  host: localhost
+  port: 3306
+  user: app_user
+  password: userpass
+  database: app_db
+  max_open_conns: 100
+  max_idle_conns: 10
+  conn_max_lifetime: 3600
+
+# Elasticsearch 配置
+elasticsearch:
+  hosts:
+    - http://localhost:9200
+  username: ""
+  password: ""
+  index_prefix: gosling
+
+# Redis 配置
+redis:
+  host: localhost
+  port: 6379
+  password: redispass
+  db: 0
+  pool_size: 100
+
+# RabbitMQ 配置
+rabbitmq:
+  host: localhost
+  port: 5672
+  user: admin
+  password: adminpass
+  vhost: /
+
+# ClickHouse 配置
+clickhouse:
+  host: localhost
+  port: 9001
+  user: admin
+  password: chpass
+  database: analytics
+
+# 日志配置
+log:
+  level: info  # debug, info, warn, error
+  format: json  # json, text
+  output: stdout  # stdout, file
+  file_path: logs/app.log
+
+# Steam API 配置
+steam:
+  api_key: ""
+  base_url: https://api.steampowered.com
+  timeout: 30
+
+# 缓存配置
+cache:
+  default_ttl: 3600  # seconds
+  game_ttl: 1800
+  search_ttl: 300

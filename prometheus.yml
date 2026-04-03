@@ -10,11 +10,15 @@ scrape_configs:
     static_configs:
       - targets: ['node-exporter:9100']
 
-  - job_name: 'cadvisor'
-    static_configs:
-      - targets: ['cadvisor:8080']
+ # - job_name: 'cadvisor'
+ #   static_configs:
+ #     - targets: ['cadvisor:8080']
 
   - job_name: 'jenkins'
     metrics_path: /prometheus/
     static_configs:
       - targets: ['jenkins:8080']
+
+  - job_name: clickhouse
+    static_configs:
+      - targets: ['clickhouse-server:9363']

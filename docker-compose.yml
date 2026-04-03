@@ -1,42 +1,55 @@
 version: '3.8'
 
 services:
-  # 原有基础服务（ELK+数据库+消息队列）
+  # 基础服务（升级版本）
   elasticsearch:
-    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.7
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
     container_name: elasticsearch
     environment:
       - discovery.type=single-node
-      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+      - ES_JAVA_OPTS=-Xms1g -Xmx1g
+      - ELASTIC_PASSWORD=elasticpass
+      - xpack.security.enabled=false
     volumes:
       - es_data:/usr/share/elasticsearch/data
     ports:
       - "9200:9200"
     networks:
       - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200 >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
   logstash:
-    image: docker.elastic.co/logstash/logstash:7.17.7
+    image: docker.elastic.co/logstash/logstash:8.12.2
     container_name: logstash
     volumes:
       - ./logstash.conf:/usr/share/logstash/pipeline/logstash.conf
+    ports:
+      - "5044:5044"
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
     networks:
       - app_network
 
   kibana:
-    image: docker.elastic.co/kibana/kibana:7.17.7
+    image: docker.elastic.co/kibana/kibana:8.12.2
     container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_healthy
     ports:
       - "5601:5601"
     networks:
       - app_network
 
   mysql:
-    image: mysql:8.0
+    image: mysql:8.3.0
     container_name: mysql
     environment:
       MYSQL_ROOT_PASSWORD: rootpass
@@ -49,9 +62,14 @@ services:
       - "3306:3306"
     networks:
       - app_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   redis:
-    image: redis:6-alpine
+    image: redis:7.2.4
     container_name: redis
     command: redis-server --requirepass redispass
     volumes:
@@ -60,9 +78,14 @@ services:
       - "6379:6379"
     networks:
       - app_network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redispass", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   rabbitmq:
-    image: rabbitmq:3-management
+    image: rabbitmq:3.13.2-management
     container_name: rabbitmq
     environment:
       RABBITMQ_DEFAULT_USER: admin
@@ -74,21 +97,26 @@ services:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
       - app_network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
 
-  # 监控追踪组件
+  # 监控追踪组件（升级版本）
   jaeger:
-    image: jaegertracing/all-in-one:1.42
+    image: jaegertracing/all-in-one:1.55
     container_name: jaeger
     environment:
-      - SPAN_STORAGE_TYPE=elasticsearch
-      - ES_SERVER_URLS=http://elasticsearch:9200
+      - COLLECTOR_OTLP_ENABLED=true
     ports:
       - "16686:16686"
+      - "14268:14268"
     networks:
       - app_network
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v2.51.0
     container_name: prometheus
     volumes:
       - ./prometheus.yml:/etc/prometheus/prometheus.yml
@@ -99,7 +127,7 @@ services:
       - app_network
 
   node-exporter:
-    image: prom/node-exporter:latest
+    image: prom/node-exporter:v1.7.0
     container_name: node-exporter
     command: --path.rootfs=/host
     volumes:
@@ -109,25 +137,27 @@ services:
     networks:
       - app_network
 
-  cadvisor:
-    image: zcube/cadvisor:latest  # 国内镜像
-    container_name: cadvisor
-    volumes:
-      - /:/rootfs:ro
-      - /var/run:/var/run:ro
-      - /sys:/sys:ro
-      - /var/lib/docker/:/var/lib/docker:ro
-    ports:
-      - "8080:8080"
-    networks:
-      - app_network
+# cadvisor:
+#   image: gcr.io/cadvisor/cadvisor:v0.48.1
+#   container_name: cadvisor
+#   volumes:
+#     - /:/rootfs:ro
+#     - /var/run:/var/run:ro
+#     - /sys:/sys:ro
+#     - /var/lib/docker/:/var/lib/docker:ro
+#   ports:
+#     - "8080:8080"
+#   networks:
+#     - app_network
 
-  # 新增组件
   grafana:
-    image: grafana/grafana:9.4.7
+    image: grafana/grafana:10.4.2
     container_name: grafana
     depends_on:
       - prometheus
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
     volumes:
       - grafana_data:/var/lib/grafana
       - ./grafana-provisioning:/etc/grafana/provisioning
@@ -136,24 +166,92 @@ services:
     networks:
       - app_network
 
-  jenkins:
-    image: jenkins/jenkins:lts-jdk11
-    container_name: jenkins
-    user: root
-    volumes:
-      - jenkins_data:/var/jenkins_home
-      - /var/run/docker.sock:/var/run/docker.sock
-    ports:
-      - "8081:8080"
-      - "50000:50000"
+  # CI/CD核心组件
+  gitlab:
+    image: gitlab/gitlab-ce:16.9.1-ce.0
+    container_name: gitlab
     environment:
-      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://gitlab.local'
+        gitlab_rails['initial_root_password'] = 'gitlabpass'
+    volumes:
+      - gitlab_data:/var/opt/gitlab
+      - gitlab_logs:/var/log/gitlab
+      - gitlab_config:/etc/gitlab
+    ports:
+      - "80:80"
+      - "443:443"
+      - "2222:22"
     networks:
       - app_network
 
-  # 日志收集
+#  jenkins:
+#    image: jenkins/jenkins:2.426.3-jdk17
+#    container_name: jenkins
+#    user: root
+#    volumes:
+#      - jenkins_data:/var/jenkins_home
+#      - /var/run/docker.sock:/var/run/docker.sock
+#    ports:
+#      - "8080:8080"
+#      - "50000:50000"
+#    environment:
+#      JAVA_OPTS: "-Djenkins.install.runSetupWizard=false"
+#    networks:
+#      - app_network
+#
+  # 代码质量审查
+  sonarqube:
+    image: sonarqube:10.4.1-community
+    container_name: sonarqube
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://postgresql:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: sonarpass
+    depends_on:
+      postgresql:
+        condition: service_healthy
+    volumes:
+      - sonarqube_data:/opt/sonarqube/data
+      - sonarqube_extensions:/opt/sonarqube/extensions
+    ports:
+      - "9000:9000"
+    networks:
+      - app_network
+
+  postgresql:
+    image: postgres:16.2
+    container_name: postgresql
+    environment:
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: sonarpass
+      POSTGRES_DB: sonar
+    volumes:
+      - postgresql_data:/var/lib/postgresql/data
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sonar"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # 容器镜像仓库
+  registry:
+    image: registry:2.8.3
+    container_name: registry
+    environment:
+      REGISTRY_STORAGE_FILESYSTEM_ROOTDIRECTORY: /data
+    volumes:
+      - registry_data:/data
+    ports:
+      - "5000:5000"
+    networks:
+      - app_network
+
+  # 日志收集（升级版本）
   filebeat:
-    image: docker.elastic.co/beats/filebeat:7.17.7
+    image: docker.elastic.co/beats/filebeat:8.12.2
     container_name: filebeat
     volumes:
       - ./filebeat.yml:/usr/share/filebeat/filebeat.yml
@@ -161,6 +259,40 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     networks:
       - app_network
+
+        # ClickHouse数据库集群（单节点模式）
+  clickhouse-server:
+    image: clickhouse/clickhouse-server:24.4.2
+    container_name: clickhouse
+    ulimits:
+      nofile:
+        soft: 262144
+        hard: 262144
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+      - ./clickhouse-config.xml:/etc/clickhouse-server/config.d/custom.xml
+    ports:
+      - "8123:8123"  # HTTP接口
+      - "9001:9000"  # 原生TCP接口（改为9001避免冲突）
+    networks:
+      - app_network
+    environment:
+      CLICKHOUSE_USER: admin
+      CLICKHOUSE_PASSWORD: chpass
+      CLICKHOUSE_DB: analytics
+
+  # 可视化工具
+ # tabix:
+ #   image: spoonest/clickhouse-tabix-web-client:latest
+ #   container_name: tabix
+ #   ports:
+ #     - "8082:80"
+ #   environment:
+ #     CH_HOST: clickhouse-server
+ #     CH_USER: admin
+ #     CH_PASSWORD: chpass
+ #   networks:
+ #     - app_network
 
 volumes:
   es_data:
@@ -170,6 +302,14 @@ volumes:
   prometheus_data:
   grafana_data:
   jenkins_data:
+  gitlab_data:
+  gitlab_logs:
+  gitlab_config:
+  sonarqube_data:
+  sonarqube_extensions:
+  postgresql_data:
+  registry_data:
+  clickhouse_data:
 
 networks:
   app_network:

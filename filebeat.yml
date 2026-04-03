@@ -7,3 +7,4 @@ filebeat.inputs:
 
 output.logstash:
   hosts: ["logstash:5044"]
+  

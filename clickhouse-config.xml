@@ -1,0 +1,18 @@
+<yandex>
+    <logger>
+        <level>information</level>
+    </logger>
+    
+    <listen_host>0.0.0.0</listen_host>
+    
+    <!-- 生产环境需启用TLS -->
+    <https_port>8443</https_port>
+    
+    <!-- 查询日志集成 -->
+    <query_log>
+        <database>system</database>
+        <table>query_log</table>
+        <partition_by>toYYYYMM(event_date)</partition_by>
+        <flush_interval_milliseconds>7500</flush_interval_milliseconds>
+    </query_log>
+</yandex>

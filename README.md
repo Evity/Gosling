@@ -1,26 +1,43 @@
 ## 架构分层设计
 
 ```bash
-├── cmd                  # 入口文件
-│   └── main.go
+├── cmd                      # 入口文件
+│   ├── main.go
 ├── internal
-│   ├── game            # 游戏核心领域（限界上下文）
-│   │   ├── domain      # 领域模型
-│   │   │   └── game.go
-│   │   ├── application # 应用服务
-│   │   │   └── service.go
-│   │   └── interfaces  # 接口层
-│   │       ├── api     # HTTP API
-│   │       └── events  # 领域事件处理
-│   ├── user            # 用户上下文（另一个限界上下文）
-│   └── shared          # 共享基础设施
-│       ├── cache
-│       ├── database
-│       └── eventbus
-├── pkg                 # 可复用的公共组件
-│   ├── esclient        # Elasticsearch 封装
-│   └── steamapi        # Steam API 客户端
-└── configs             # 配置文件
+│   ├── application          # 应用层（协调领域对象，处理用例）
+│   │   │   └── service.go   # 内部代码（不对外暴露）
+│   ├── domain               # 领域层 游戏核心领域（限界上下文）核心业务逻辑
+│   │   ├── aggregate        # 聚合根
+│   │   │   ├──game          # 领域模型
+│   │   │   │   └── game.go
+│   │   │   ├── review /      # 评分聚合根（可选）
+│   │   │   └── user         # 用户上下文（另一个限界上下文）
+│   │   ├── value            # 值对象
+│   │   ├── event            # 领域事件
+│   │   ├── service          # 领域服务（无状态）
+│   │   ├── factory          # 复杂对象工厂
+│   │   └── repo             # 仓储接口
+│   ├── infrastructure       # 基础设施层（技术实现）
+│   │   ├── database         # 数据库实现（MySQL、ES、Redis）
+│   │   ├── api              # 外部 API 调用（Steam、Opencritic）
+│   │   ├── cache            # 缓存实现
+│   │   ├── mq               # 消息队列
+│   │   ├── persistence      # 数据库实现
+│   │   │   ├── dal          # 数据访问对象（DAO）
+│   │   │   └── convertor    # PO <-> 领域模型转换
+│   │   ├── client           # 外部服务调用（防腐层）
+│   │   ├── wire             # 依赖注入配置
+│   │   └── interfaces       # 接口层
+│   │       ├── rest         # REST API（GinEcho 路由）
+│   │       └── grpc         # gRPC 接口（可选）
+├── pkg                      # 可复用的公共组件（工具类、第三方适配）
+│   ├── esclient             # Elasticsearch 封装
+│   └── steamapi             # Steam API 客户端
+├── configs                  # 配置文件
+├── script                   # 部署脚本
+├── wire.go                  # 依赖注入入口
+├── main.go                  # 服务启动入口
+└── README.md
 ```
 
 
@@ -47,14 +64,14 @@ func (g *Game) UpdatePrice(newPrice float64) error {
     if g.CurrentPrice() == newPrice {
         return nil
     }
-    
+
     event := domain.PriceChangedEvent{
         GameID:    g.ID,
         OldPrice:  g.CurrentPrice(),
         NewPrice:  newPrice,
         ChangedAt: time.Now(),
     }
-    
+
     g.AddEvent(event) // 记录领域事件
     g.price = newPrice
     return nil
@@ -71,18 +88,18 @@ func (h *PriceChangeHandler) Handle(ctx context.Context, event domain.PriceChang
     if err := h.cache.Delete(ctx, "game:"+event.GameID); err != nil {
         return err
     }
-    
+
     // 2. 记录价格变化历史
     game, err := h.repo.FindByID(event.GameID)
     if err != nil {
         return err
     }
-    
+
     game.PriceHistories = append(game.PriceHistories, domain.PriceHistory{
         Price:     event.NewPrice,
         Timestamp: event.ChangedAt,
     })
-    
+
     return h.repo.Save(game)
 }
 ```
