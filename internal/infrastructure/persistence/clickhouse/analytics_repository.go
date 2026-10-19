@@ -3,6 +3,7 @@ package clickhouse
 import (
 	"context"
 	"fmt"
+	"log"
 	"time"
 
 	"GList/internal/infrastructure/database"
@@ -106,7 +107,7 @@ func (r *AnalyticsRepository) InitSchema(ctx context.Context) error {
 		GROUP BY game_id, toDate(recorded_at)
 	`
 	if err := r.client.Exec(ctx, dailyStatsDDL); err != nil {
-		// 忽略已存在错误
+		log.Printf("[clickhouse] create daily stats materialized view: %v", err)
 	}
 
 	return nil
@@ -169,7 +170,7 @@ func (r *AnalyticsRepository) GetPriceHistory(ctx context.Context, gameID string
 	if err != nil {
 		return nil, fmt.Errorf("query price history: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var records []*PriceRecord
 	for rows.Next() {
@@ -242,7 +243,7 @@ func (r *AnalyticsRepository) GetLowestPrices(ctx context.Context, limit int) ([
 	if err != nil {
 		return nil, fmt.Errorf("query lowest prices: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var results []*PriceAnalytics
 	for rows.Next() {
@@ -282,7 +283,7 @@ func (r *AnalyticsRepository) GetPriceTrend(ctx context.Context, gameID string, 
 	if err != nil {
 		return nil, fmt.Errorf("query price trend: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var results []map[string]interface{}
 	for rows.Next() {

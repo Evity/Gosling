@@ -20,17 +20,17 @@ type DistributedLock struct {
 
 // LockOptions 锁选项
 type LockOptions struct {
-	TTL         time.Duration
-	RetryTimes  int
-	RetryDelay  time.Duration
+	TTL        time.Duration
+	RetryTimes int
+	RetryDelay time.Duration
 }
 
 // DefaultLockOptions 默认锁选项
 func DefaultLockOptions() LockOptions {
 	return LockOptions{
-		TTL:         30 * time.Second,
-		RetryTimes:  3,
-		RetryDelay:  100 * time.Millisecond,
+		TTL:        30 * time.Second,
+		RetryTimes: 3,
+		RetryDelay: 100 * time.Millisecond,
 	}
 }
 
@@ -137,12 +137,12 @@ func WithLock(ctx context.Context, client *database.RedisClient, key string, fn 
 	}
 
 	lock := NewDistributedLock(client, key, opt)
-	
+
 	if err := lock.LockWithRetry(ctx, opt); err != nil {
 		return err
 	}
 	defer func() {
-		_ = lock.Unlock(ctx)
+		_ = lock.Unlock(ctx) //nolint:errcheck // best-effort release
 	}()
 
 	return fn()

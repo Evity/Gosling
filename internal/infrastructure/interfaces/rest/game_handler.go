@@ -1,11 +1,12 @@
 package rest
 
 import (
-	"net/http"
-	"strconv"
-
 	"GList/internal/application/dto"
 	"GList/internal/application/service"
+	"net/http"
+	"strconv"
+	"strings"
+
 	pkgErrors "GList/pkg/errors"
 
 	"github.com/gin-gonic/gin"
@@ -24,6 +25,13 @@ func NewGameHandler(service *service.GameService) *GameHandler {
 // RegisterRoutes 注册路由
 func (h *GameHandler) RegisterRoutes(r *gin.RouterGroup) {
 	games := r.Group("/games")
+	games.Use(func(c *gin.Context) {
+		c.Header("X-Gosling-Data-Mode", "demo")
+		if c.Request.Method == http.MethodPost && strings.HasSuffix(c.Request.URL.Path, "/sync") {
+			c.Header("X-Gosling-Sync-Source", "legacy-noop")
+		}
+		c.Next()
+	})
 	{
 		games.GET("", h.SearchGames)
 		games.GET("/:id", h.GetGame)
@@ -74,7 +82,7 @@ func (h *GameHandler) SearchGames(c *gin.Context) {
 	var req dto.GameSearchRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
 		c.JSON(http.StatusBadRequest, ErrorResponse{
-			Code:    "INVALID_REQUEST",
+			Code:    invalidRequestCode,
 			Message: err.Error(),
 		})
 		return
@@ -103,7 +111,7 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
 	var req dto.GameCreateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, ErrorResponse{
-			Code:    "INVALID_REQUEST",
+			Code:    invalidRequestCode,
 			Message: err.Error(),
 		})
 		return
@@ -128,13 +136,13 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
 // @Success 200 {object} dto.GameDTO
 // @Failure 404 {object} ErrorResponse
 // @Router /api/v1/games/{id} [put]
-func (h *GameHandler) UpdateGame(c *gin.Context) {
+func (h *GameHandler) UpdateGame(c *gin.Context) { //nolint:dupl // bind+call+respond 与 UpdatePrice 结构相似
 	gameID := c.Param("id")
 
 	var req dto.GameUpdateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, ErrorResponse{
-			Code:    "INVALID_REQUEST",
+			Code:    invalidRequestCode,
 			Message: err.Error(),
 		})
 		return
@@ -179,13 +187,13 @@ func (h *GameHandler) DeleteGame(c *gin.Context) {
 // @Success 200 {object} dto.GameDTO
 // @Failure 404 {object} ErrorResponse
 // @Router /api/v1/games/{id}/price [put]
-func (h *GameHandler) UpdatePrice(c *gin.Context) {
+func (h *GameHandler) UpdatePrice(c *gin.Context) { //nolint:dupl // bind+call+respond 与 UpdateGame 结构相似
 	gameID := c.Param("id")
 
 	var req dto.PriceUpdateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
 		c.JSON(http.StatusBadRequest, ErrorResponse{
-			Code:    "INVALID_REQUEST",
+			Code:    invalidRequestCode,
 			Message: err.Error(),
 		})
 		return
@@ -230,8 +238,9 @@ func (h *GameHandler) SyncFromSteam(c *gin.Context) {
 // @Success 200 {object} dto.GameListDTO
 // @Router /api/v1/games/on-sale [get]
 func (h *GameHandler) GetOnSaleGames(c *gin.Context) {
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
-	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
+	c.Header("X-Gosling-Data-Mode", "demo")
+	page := atoiOrDefault(c.DefaultQuery("page", "1"), 1)
+	pageSize := atoiOrDefault(c.DefaultQuery("page_size", "20"), 20)
 
 	result, err := h.service.GetOnSaleGames(c.Request.Context(), page, pageSize)
 	if err != nil {
@@ -251,7 +260,8 @@ func (h *GameHandler) GetOnSaleGames(c *gin.Context) {
 // @Success 200 {array} dto.GameDTO
 // @Router /api/v1/games/top-rated [get]
 func (h *GameHandler) GetTopRatedGames(c *gin.Context) {
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	c.Header("X-Gosling-Data-Mode", "demo")
+	limit := atoiOrDefault(c.DefaultQuery("limit", "10"), 10)
 
 	games, err := h.service.GetTopRatedGames(c.Request.Context(), limit)
 	if err != nil {
@@ -266,6 +276,18 @@ func (h *GameHandler) GetTopRatedGames(c *gin.Context) {
 type ErrorResponse struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
+}
+
+// invalidRequestCode 表示请求参数无效的错误码
+const invalidRequestCode = "INVALID_REQUEST"
+
+// atoiOrDefault 解析字符串为整数，失败时返回默认值
+func atoiOrDefault(s string, def int) int {
+	v, err := strconv.Atoi(s)
+	if err != nil {
+		return def
+	}
+	return v
 }
 
 // handleError 统一错误处理
@@ -285,6 +307,11 @@ func handleError(c *gin.Context, err error) {
 		c.JSON(http.StatusBadRequest, ErrorResponse{
 			Code:    "INVALID_GAME_ID",
 			Message: "Invalid game ID",
+		})
+	case pkgErrors.Is(err, pkgErrors.ErrInvalidInput):
+		c.JSON(http.StatusBadRequest, ErrorResponse{
+			Code:    invalidRequestCode,
+			Message: "Invalid request parameters",
 		})
 	case pkgErrors.Is(err, pkgErrors.ErrInvalidPrice):
 		c.JSON(http.StatusBadRequest, ErrorResponse{

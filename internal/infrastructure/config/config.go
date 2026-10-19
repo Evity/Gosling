@@ -18,9 +18,11 @@ type Config struct {
 	Log           LogConfig           `yaml:"log"`
 	Steam         SteamConfig         `yaml:"steam"`
 	Cache         CacheConfig         `yaml:"cache"`
+	Learning      LearningConfig      `yaml:"learning"`
 }
 
 type ServerConfig struct {
+	Host string `yaml:"host"`
 	Port string `yaml:"port"`
 	Mode string `yaml:"mode"`
 }
@@ -81,13 +83,29 @@ type SteamConfig struct {
 }
 
 type CacheConfig struct {
-	DefaultTTL time.Duration `yaml:"default_ttl"`
-	GameTTL    time.Duration `yaml:"game_ttl"`
-	SearchTTL  time.Duration `yaml:"search_ttl"`
+	DefaultTTLSeconds int `yaml:"default_ttl"`
+	GameTTLSeconds    int `yaml:"game_ttl"`
+	SearchTTLSeconds  int `yaml:"search_ttl"`
+}
+
+// DefaultTTL 返回默认缓存过期时间
+func (c CacheConfig) DefaultTTL() time.Duration {
+	return time.Duration(c.DefaultTTLSeconds) * time.Second
+}
+
+// GameTTL 返回游戏缓存过期时间
+func (c CacheConfig) GameTTL() time.Duration {
+	return time.Duration(c.GameTTLSeconds) * time.Second
+}
+
+// SearchTTL 返回搜索结果缓存过期时间
+func (c CacheConfig) SearchTTL() time.Duration {
+	return time.Duration(c.SearchTTLSeconds) * time.Second
 }
 
 // Load 从文件加载配置
 func Load(path string) (*Config, error) {
+	//nolint:gosec // G304: config path is operator-provided via -config flag
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return nil, err
@@ -97,11 +115,6 @@ func Load(path string) (*Config, error) {
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
 		return nil, err
 	}
-
-	// 转换秒为 Duration
-	cfg.Cache.DefaultTTL *= time.Second
-	cfg.Cache.GameTTL *= time.Second
-	cfg.Cache.SearchTTL *= time.Second
 
 	// 从环境变量覆盖
 	cfg.overrideFromEnv()
@@ -157,9 +170,9 @@ func DefaultConfig() *Config {
 			PoolSize: 100,
 		},
 		Cache: CacheConfig{
-			DefaultTTL: 1 * time.Hour,
-			GameTTL:    30 * time.Minute,
-			SearchTTL:  5 * time.Minute,
+			DefaultTTLSeconds: 3600,
+			GameTTLSeconds:    1800,
+			SearchTTLSeconds:  300,
 		},
 	}
 }

@@ -16,6 +16,7 @@ coverage.txt
 
 # Dependency directories
 vendor/
+node_modules/
 
 # Go workspace file
 go.work
@@ -71,6 +72,7 @@ secrets/
 *.db
 *.sqlite
 *.sqlite3
+data/
 
 # Backup files
 *.bak

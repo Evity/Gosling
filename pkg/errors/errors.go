@@ -8,24 +8,24 @@ import (
 // 领域错误定义
 var (
 	// Game 相关错误
-	ErrGameNotFound     = errors.New("game not found")
-	ErrInvalidGameID    = errors.New("invalid game id")
-	ErrDuplicateGame    = errors.New("game already exists")
-	ErrInvalidPrice     = errors.New("price must be greater than or equal to 0")
-	ErrInvalidRating    = errors.New("rating must be between 0 and 100")
+	ErrGameNotFound  = errors.New("game not found")
+	ErrInvalidGameID = errors.New("invalid game id")
+	ErrDuplicateGame = errors.New("game already exists")
+	ErrInvalidPrice  = errors.New("price must be greater than or equal to 0")
+	ErrInvalidRating = errors.New("rating must be between 0 and 100")
 
 	// User 相关错误
-	ErrUserNotFound     = errors.New("user not found")
-	ErrInvalidUserID    = errors.New("invalid user id")
-	ErrDuplicateUser    = errors.New("user already exists")
-	ErrUserBanned       = errors.New("user is banned")
-	ErrInvalidEmail     = errors.New("invalid email format")
-	ErrInvalidPassword  = errors.New("invalid password")
+	ErrUserNotFound    = errors.New("user not found")
+	ErrInvalidUserID   = errors.New("invalid user id")
+	ErrDuplicateUser   = errors.New("user already exists")
+	ErrUserBanned      = errors.New("user is banned")
+	ErrInvalidEmail    = errors.New("invalid email format")
+	ErrInvalidPassword = errors.New("invalid password")
 
 	// Review 相关错误
-	ErrReviewNotFound   = errors.New("review not found")
-	ErrDuplicateReview  = errors.New("user already reviewed this game")
-	ErrInvalidContent   = errors.New("review content is invalid")
+	ErrReviewNotFound  = errors.New("review not found")
+	ErrDuplicateReview = errors.New("user already reviewed this game")
+	ErrInvalidContent  = errors.New("review content is invalid")
 
 	// 通用错误
 	ErrInvalidInput     = errors.New("invalid input")

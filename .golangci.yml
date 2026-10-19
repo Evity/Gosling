@@ -1,13 +1,16 @@
+version: "2"
+
+run:
+  timeout: 5m
+
 linters:
+  default: none
   enable:
     - errcheck
-    - gosimple
     - govet
     - ineffassign
     - staticcheck
     - unused
-    - gofmt
-    - goimports
     - misspell
     - unconvert
     - dupl
@@ -15,37 +18,44 @@ linters:
     - gosec
     - prealloc
 
-linters-settings:
-  errcheck:
-    check-type-assertions: true
-    check-blank: true
-  govet:
-    check-shadowing: true
-  gofmt:
-    simplify: true
-  goimports:
-    local-prefixes: GList
-  misspell:
-    locale: US
-  dupl:
-    threshold: 100
-  goconst:
-    min-len: 3
-    min-occurrences: 3
+  settings:
+    errcheck:
+      check-type-assertions: true
+      check-blank: true
+    govet:
+      enable:
+        - shadow
+    misspell:
+      locale: US
+    dupl:
+      threshold: 100
+    goconst:
+      min-len: 3
+      min-occurrences: 3
 
-issues:
-  exclude-rules:
-    - path: _test\.go
-      linters:
-        - dupl
-        - gosec
-    - path: wire\.go
-      linters:
-        - unused
+  formatters:
+    enable:
+      - gofmt
+      - goimports
+    settings:
+      gofmt:
+        simplify: true
+      goimports:
+        local-prefixes:
+          - GList
 
-run:
-  timeout: 5m
-  skip-dirs:
-    - vendor
-    - bin
-    - dist
+  exclusions:
+    paths:
+      - vendor
+      - bin
+      - dist
+      - node_modules
+    rules:
+      - path: _test\.go
+        linters:
+          - dupl
+          - gosec
+          - goconst
+      - path: wire\.go
+        linters:
+          - unused

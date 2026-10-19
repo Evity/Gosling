@@ -197,10 +197,10 @@ func TestPriceHistory_Add(t *testing.T) {
 
 func TestPriceHistory_Equals(t *testing.T) {
 	ts := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
-	p1, _ := NewPriceHistoryWithTime(10, USD, ts)
-	p2, _ := NewPriceHistoryWithTime(10, USD, ts)
-	p3, _ := NewPriceHistoryWithTime(20, USD, ts)
-	p4, _ := NewPriceHistoryWithTime(10, CNY, ts)
+	p1 := mustNewPriceHistoryWithTime(10, USD, ts)
+	p2 := mustNewPriceHistoryWithTime(10, USD, ts)
+	p3 := mustNewPriceHistoryWithTime(20, USD, ts)
+	p4 := mustNewPriceHistoryWithTime(10, CNY, ts)
 
 	tests := []struct {
 		name string
@@ -341,6 +341,14 @@ func TestPriceHistory_DiscountPercentage(t *testing.T) {
 // 辅助函数
 func mustNewPriceHistory(price float64, currency Currency) PriceHistory {
 	p, err := NewPriceHistory(price, currency)
+	if err != nil {
+		panic(err)
+	}
+	return p
+}
+
+func mustNewPriceHistoryWithTime(price float64, currency Currency, timestamp time.Time) PriceHistory {
+	p, err := NewPriceHistoryWithTime(price, currency, timestamp)
 	if err != nil {
 		panic(err)
 	}

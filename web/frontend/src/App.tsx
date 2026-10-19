@@ -1,202 +1,241 @@
-import { useState, useCallback } from 'react';
-import { useGames } from './hooks/useGames';
-import { GameCard } from './components/GameCard';
-import { GameForm } from './components/GameForm';
-import { PriceModal } from './components/PriceModal';
-import { Game, CreateGameRequest, UpdatePriceRequest } from './types/game';
-import { gameApi } from './api/gameApi';
-import './App.css';
+import { useCallback, useEffect, useState } from "react";
+import {
+	platformApi,
+	PlatformError,
+	getAdminToken,
+	setAdminToken,
+	type Action,
+	type Execution,
+	type Meta,
+	type Order,
+	type Product,
+	type Provider,
+} from "./api/platform";
+import { IntegrationsPage, ActionDialog } from "./pages/IntegrationsPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { CommercePage } from "./pages/CommercePage";
+import { UtilityPage, BillingPage, SupabasePage } from "./pages/UtilityPages";
+import { FilesPage } from "./pages/FilesPage";
+import { ActivityPage } from "./pages/ActivityPage";
+import { GamesPage } from "./pages/GamesPage";
+import { Icon } from "./components/ui";
+import { tabFromHash, tabs, type Tab } from "./navigation";
+import "./App.css";
 
 function App() {
-  const [page, setPage] = useState(1);
-  const [keyword, setKeyword] = useState('');
-  const [searchInput, setSearchInput] = useState('');
-  const [showForm, setShowForm] = useState(false);
-  const [editGame, setEditGame] = useState<Game | null>(null);
-  const [priceGame, setPriceGame] = useState<Game | null>(null);
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
-
-  const { games, total, totalPages, loading, error, refetch } = useGames({
-    page,
-    pageSize: 12,
-    keyword,
-  });
-
-  const showMessage = useCallback((type: 'success' | 'error', text: string) => {
-    setMessage({ type, text });
-    setTimeout(() => setMessage(null), 3000);
-  }, []);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    setKeyword(searchInput);
-    setPage(1);
-  };
-
-  const handleCreate = async (data: CreateGameRequest) => {
-    try {
-      await gameApi.create(data);
-      showMessage('success', '游戏添加成功');
-      setShowForm(false);
-      refetch();
-    } catch (err) {
-      showMessage('error', err instanceof Error ? err.message : '添加失败');
-    }
-  };
-
-  const handleEdit = async (data: CreateGameRequest) => {
-    if (!editGame) return;
-    try {
-      await gameApi.update(editGame.id, data);
-      showMessage('success', '游戏更新成功');
-      setEditGame(null);
-      refetch();
-    } catch (err) {
-      showMessage('error', err instanceof Error ? err.message : '更新失败');
-    }
-  };
-
-  const handleDelete = async (id: string) => {
-    if (!confirm('确定要删除这个游戏吗？')) return;
-    try {
-      await gameApi.delete(id);
-      showMessage('success', '游戏删除成功');
-      refetch();
-    } catch (err) {
-      showMessage('error', err instanceof Error ? err.message : '删除失败');
-    }
-  };
-
-  const handleUpdatePrice = async (id: string, data: UpdatePriceRequest) => {
-    try {
-      await gameApi.updatePrice(id, data);
-      showMessage('success', '价格更新成功');
-      setPriceGame(null);
-      refetch();
-    } catch (err) {
-      showMessage('error', err instanceof Error ? err.message : '价格更新失败');
-    }
-  };
-
-  return (
-    <div className="app">
-      <header className="header">
-        <div className="header-content">
-          <h1>🎮 Gosling</h1>
-          <p>游戏数据聚合平台</p>
-        </div>
-      </header>
-
-      <main className="main">
-        {message && (
-          <div className={`message message-${message.type}`}>
-            {message.text}
-          </div>
-        )}
-
-        <div className="toolbar">
-          <form className="search-form" onSubmit={handleSearch}>
-            <input
-              type="text"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="搜索游戏..."
-              className="search-input"
-            />
-            <button type="submit" className="btn btn-primary">🔍 搜索</button>
-          </form>
-          <button className="btn btn-success" onClick={() => setShowForm(true)}>
-            ➕ 添加游戏
-          </button>
-        </div>
-
-        {loading && <div className="loading">加载中...</div>}
-        {error && <div className="error">错误: {error}</div>}
-
-        {!loading && !error && (
-          <>
-            <div className="stats">
-              共 {total} 个游戏 | 第 {page} / {totalPages} 页
-            </div>
-
-            <div className="game-grid">
-              {games.map((game) => (
-                <GameCard
-                  key={game.id}
-                  game={game}
-                  onEdit={setEditGame}
-                  onDelete={handleDelete}
-                  onUpdatePrice={setPriceGame}
-                />
-              ))}
-            </div>
-
-            {games.length === 0 && (
-              <div className="empty">暂无游戏数据，点击"添加游戏"开始</div>
-            )}
-
-            {totalPages > 1 && (
-              <div className="pagination">
-                <button
-                  className="btn"
-                  onClick={() => setPage(p => Math.max(1, p - 1))}
-                  disabled={page === 1}
-                >
-                  上一页
-                </button>
-                <span className="page-info">
-                  {page} / {totalPages}
-                </span>
-                <button
-                  className="btn"
-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
-                >
-                  下一页
-                </button>
-              </div>
-            )}
-          </>
-        )}
-      </main>
-
-      {showForm && (
-        <div className="modal-overlay" onClick={() => setShowForm(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <GameForm
-              onSubmit={handleCreate}
-              onCancel={() => setShowForm(false)}
-            />
-          </div>
-        </div>
-      )}
-
-      {editGame && (
-        <div className="modal-overlay" onClick={() => setEditGame(null)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <GameForm
-              initialData={editGame}
-              onSubmit={handleEdit}
-              onCancel={() => setEditGame(null)}
-              isEdit
-            />
-          </div>
-        </div>
-      )}
-
-      {priceGame && (
-        <PriceModal
-          game={priceGame}
-          onSubmit={handleUpdatePrice}
-          onCancel={() => setPriceGame(null)}
-        />
-      )}
-
-      <footer className="footer">
-        <p>Gosling - 基于 DDD 架构的游戏数据聚合服务</p>
-      </footer>
-    </div>
-  );
+	const [tab, setTab] = useState<Tab>(tabFromHash);
+	const [meta, setMeta] = useState<Meta | null>(null);
+	const [overview, setOverview] = useState<
+		import("./api/platform").Overview | null
+	>(null);
+	const [products, setProducts] = useState<Product[]>([]);
+	const [orders, setOrders] = useState<Order[]>([]);
+	const [runs, setRuns] = useState<Execution[]>([]);
+	const [loading, setLoading] = useState(true);
+	const [error, setError] = useState<string | null>(null);
+	const [action, setAction] = useState<{
+		provider: Provider;
+		action: Action;
+	} | null>(null);
+	const [reloadRevision, setReloadRevision] = useState(0);
+	const navigate = (next: Tab) => {
+		setTab(next);
+		window.location.hash = next;
+	};
+	useEffect(() => {
+		const sync = () => setTab(tabFromHash());
+		window.addEventListener("hashchange", sync);
+		return () => window.removeEventListener("hashchange", sync);
+	}, []);
+	const reload = useCallback(async () => {
+		setLoading(true);
+		try {
+			const m = await platformApi.meta();
+			setMeta(m);
+			const [o, p, ord, r] = await Promise.all([
+				platformApi.overview(),
+				platformApi.products(),
+				platformApi.orders(),
+				platformApi.runs(),
+			]);
+			setOverview(o);
+			setProducts(p);
+			setOrders(ord);
+			setRuns(r);
+			setError(null);
+		} catch (e) {
+			setError(
+				e instanceof PlatformError && e.status === 401
+					? "需要管理员令牌，请在设置中配置后重试。"
+					: e instanceof Error
+						? e.message
+						: "工作区加载失败",
+			);
+		} finally {
+			setLoading(false);
+		}
+	}, []);
+	useEffect(() => {
+		void reload();
+	}, [reload]);
+	const addRun = (run: Execution) => {
+		setRuns((current) => [run, ...current]);
+	};
+	const [token, setToken] = useState(getAdminToken());
+	return (
+		<div className="app-shell">
+			<aside className="sidebar">
+				<div className="brand">
+					<span className="brand-mark">G</span>
+					<div>
+						<strong>Gosling</strong>
+						<small>learning workspace</small>
+					</div>
+				</div>
+				<div className="workspace-label">WORKSPACE</div>
+				<nav>
+					{tabs.map((item) => (
+						<button
+							className={
+								tab === item.id ? "nav-item active" : "nav-item"
+							}
+							key={item.id}
+							aria-label={item.label}
+							title={item.label}
+							aria-current={tab === item.id ? "page" : undefined}
+							onClick={() => navigate(item.id)}
+						>
+							<Icon name={item.icon} />
+							<span>{item.label}</span>
+						</button>
+					))}
+				</nav>
+				<div className="sidebar-bottom">
+					<span className="env-label">ENVIRONMENT</span>
+					<div className="env-card">
+						<span className="status-dot" />
+						<div>
+							<strong>
+								{meta?.allow_live
+									? "Live available"
+									: "Demo mode"}
+							</strong>
+							<small>
+								{meta?.persistence ?? "loading"} persistence
+							</small>
+						</div>
+					</div>
+					<div className="token-label">
+						Admin token
+						<input
+							type="password"
+							aria-label="Admin token"
+							value={token}
+							onChange={(e) => setToken(e.target.value)}
+							placeholder="optional"
+						/>
+						<button
+							className="button button-quiet"
+							type="button"
+							onClick={() => {
+								setAdminToken(token);
+								setReloadRevision((value) => value + 1);
+								void reload();
+							}}
+						>
+							保存并刷新
+						</button>
+						<button
+							className="button button-quiet"
+							type="button"
+							onClick={() => {
+								setToken("");
+								setAdminToken("");
+								setReloadRevision((value) => value + 1);
+								void reload();
+							}}
+						>
+							清除
+						</button>
+					</div>
+				</div>
+			</aside>
+			<main className="main-content">
+				<header className="topbar">
+					<span className="breadcrumb">
+						GOSLING / {tab.toUpperCase()}
+					</span>
+					<button
+						className="button button-quiet"
+						onClick={() => void reload()}
+					>
+						<Icon name="↻" />
+						刷新
+					</button>
+				</header>
+				<div className="content">
+					{tab === "overview" && (
+						<OverviewPage
+							overview={overview}
+							loading={loading}
+							error={error}
+							retry={() => void reload()}
+						/>
+					)}
+					{tab === "integrations" && (
+						<IntegrationsPage
+							key={reloadRevision}
+							meta={meta}
+							onRun={(provider, selected) =>
+								setAction({ provider, action: selected })
+							}
+						/>
+					)}
+					{tab === "commerce" && (
+						<CommercePage
+							products={products}
+							orders={orders}
+							meta={meta}
+							reload={() => void reload()}
+						/>
+					)}
+					{tab === "billing" && (
+						<BillingPage
+							orders={orders}
+							meta={meta}
+							reload={() => void reload()}
+						/>
+					)}
+					{(tab === "notifications" || tab === "ai") && (
+						<UtilityPage
+							key={tab}
+							tab={tab}
+							meta={meta}
+							onExecution={addRun}
+						/>
+					)}
+					{tab === "supabase" && (
+						<SupabasePage
+							key={reloadRevision}
+							meta={meta}
+							onExecution={addRun}
+						/>
+					)}
+					{tab === "files" && <FilesPage key={reloadRevision} />}
+					{tab === "games" && <GamesPage />}
+					{tab === "activity" && <ActivityPage runs={runs} />}
+				</div>
+			</main>
+			{action && (
+				<ActionDialog
+					provider={action.provider}
+					action={action.action}
+					meta={meta}
+					onClose={() => setAction(null)}
+					onResult={addRun}
+				/>
+			)}
+		</div>
+	);
 }
-
 export default App;

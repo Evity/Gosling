@@ -76,7 +76,7 @@ func (c *RedisClient) Exists(ctx context.Context, keys ...string) (int64, error)
 
 // SetNX 仅当键不存在时设置（用于分布式锁）
 func (c *RedisClient) SetNX(ctx context.Context, key string, value interface{}, ttl time.Duration) (bool, error) {
-	return c.client.SetNX(ctx, key, value, ttl).Result()
+	return c.client.SetNX(ctx, key, value, ttl).Result() //nolint:staticcheck // SA1019: 迁移至 Set+NX 选项（接入真实后端时处理）
 }
 
 // Incr 自增

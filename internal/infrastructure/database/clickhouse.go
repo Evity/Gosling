@@ -89,5 +89,5 @@ func (c *ClickHouseClient) PrepareBatch(ctx context.Context, query string) (driv
 
 // AsyncInsert 异步插入（高吞吐场景）
 func (c *ClickHouseClient) AsyncInsert(ctx context.Context, query string, wait bool, args ...interface{}) error {
-	return c.conn.AsyncInsert(ctx, query, wait, args...)
+	return c.conn.AsyncInsert(ctx, query, wait, args...) //nolint:staticcheck // SA1019: 迁移至 WithAsync() API（接入真实后端时处理）
 }

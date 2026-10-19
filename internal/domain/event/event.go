@@ -2,6 +2,7 @@ package event
 
 import (
 	"encoding/json"
+	"fmt"
 	"time"
 )
 
@@ -16,18 +17,21 @@ type DomainEvent interface {
 
 // BaseEvent 基础事件
 type BaseEvent struct {
-	ID          string    `json:"id"`
-	Name        string    `json:"name"`
-	AggID       string    `json:"aggregate_id"`
-	OccurredOn  time.Time `json:"occurred_at"`
+	ID         string    `json:"id"`
+	Name       string    `json:"name"`
+	AggID      string    `json:"aggregate_id"`
+	OccurredOn time.Time `json:"occurred_at"`
 }
 
-func (e BaseEvent) EventID() string      { return e.ID }
-func (e BaseEvent) EventName() string    { return e.Name }
+func (e BaseEvent) EventID() string       { return e.ID }
+func (e BaseEvent) EventName() string     { return e.Name }
 func (e BaseEvent) OccurredAt() time.Time { return e.OccurredOn }
 func (e BaseEvent) AggregateID() string   { return e.AggID }
 func (e BaseEvent) String() string {
-	b, _ := json.Marshal(e)
+	b, err := json.Marshal(e)
+	if err != nil {
+		return fmt.Sprintf("%s:%s", e.Name, e.AggID)
+	}
 	return string(b)
 }
 

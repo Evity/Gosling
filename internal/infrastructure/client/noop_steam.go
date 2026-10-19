@@ -26,7 +26,9 @@ func (c *NoopSteamClient) FetchGameDetails(ctx context.Context, gameID string) (
 	game.SetPublisher("Mock Publisher")
 	game.SetGenres([]string{"Action", "Adventure"})
 	game.SetTags([]string{"Singleplayer", "Story Rich"})
-	_ = game.SetMetacriticScore(80)
+	if err := game.SetMetacriticScore(80); err != nil {
+		return nil, err
+	}
 
 	return game, nil
 }

@@ -161,7 +161,7 @@ func (r *MySQLUserRepository) Delete(ctx context.Context, id int64) error {
 // Exists 检查用户名或邮箱是否已存在
 func (r *MySQLUserRepository) Exists(ctx context.Context, username, email string) (bool, error) {
 	query := `SELECT COUNT(*) FROM users WHERE (username = ? OR email = ?) AND status >= 0`
-	
+
 	var count int
 	err := r.db.QueryRowContext(ctx, query, username, email).Scan(&count)
 	if err != nil {

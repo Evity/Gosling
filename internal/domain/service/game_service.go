@@ -92,7 +92,9 @@ func (s *GameSyncService) MergeGames(
 	// 更新价格
 	remotePrice := remote.CurrentPrice()
 	if !remotePrice.IsZero() {
-		_ = local.UpdatePrice(remotePrice)
+		if err := local.UpdatePrice(remotePrice); err != nil {
+			return nil, err
+		}
 	}
 
 	return local, nil

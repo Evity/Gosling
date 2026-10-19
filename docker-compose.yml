@@ -1,6 +1,27 @@
-version: '3.8'
-
 services:
+  # Gosling 应用服务（基于 Dockerfile 构建）
+  gosling:
+    build: .
+    container_name: gosling
+    restart: unless-stopped
+    ports:
+      - "${GOSLING_PORT:-8080}:8080"
+    environment:
+      # 覆盖 config.yaml 中的本地地址，指向 compose 网络内的服务名
+      MYSQL_HOST: mysql
+      MYSQL_PASSWORD: userpass
+      REDIS_HOST: redis
+      REDIS_PASSWORD: redispass
+      GIN_MODE: release
+    networks:
+      - app_network
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
   # 基础服务（升级版本）
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2

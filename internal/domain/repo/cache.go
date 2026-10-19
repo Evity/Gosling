@@ -37,9 +37,9 @@ type Cache interface {
 
 // CachePrefix 缓存键前缀
 const (
-	CacheKeyGame        = "game:"
-	CacheKeyUser        = "user:"
-	CacheKeyGameList    = "game_list:"
+	CacheKeyGame         = "game:"
+	CacheKeyUser         = "user:"
+	CacheKeyGameList     = "game_list:"
 	CacheKeySearchResult = "search:"
 )
 

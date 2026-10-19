@@ -15,23 +15,23 @@ import (
 
 // GameModel 游戏数据库模型
 type GameModel struct {
-	ID               int64          `db:"id"`
-	SteamAppID       string         `db:"steam_app_id"`
-	Name             string         `db:"name"`
-	Description      sql.NullString `db:"description"`
-	ShortDescription sql.NullString `db:"short_description"`
-	ReleaseDate      sql.NullTime   `db:"release_date"`
-	Developer        sql.NullString `db:"developer"`
-	Publisher        sql.NullString `db:"publisher"`
-	HeaderImage      sql.NullString `db:"header_image"`
-	MetacriticScore  sql.NullInt32  `db:"metacritic_score"`
-	OpenCriticScore  sql.NullInt32  `db:"opencritic_score"`
+	ID               int64           `db:"id"`
+	SteamAppID       string          `db:"steam_app_id"`
+	Name             string          `db:"name"`
+	Description      sql.NullString  `db:"description"`
+	ShortDescription sql.NullString  `db:"short_description"`
+	ReleaseDate      sql.NullTime    `db:"release_date"`
+	Developer        sql.NullString  `db:"developer"`
+	Publisher        sql.NullString  `db:"publisher"`
+	HeaderImage      sql.NullString  `db:"header_image"`
+	MetacriticScore  sql.NullInt32   `db:"metacritic_score"`
+	OpenCriticScore  sql.NullInt32   `db:"opencritic_score"`
 	CurrentPrice     sql.NullFloat64 `db:"current_price"`
-	CurrentCurrency  sql.NullString `db:"current_currency"`
-	IsFree           bool           `db:"is_free"`
-	Status           int8           `db:"status"`
-	CreatedAt        time.Time      `db:"created_at"`
-	UpdatedAt        time.Time      `db:"updated_at"`
+	CurrentCurrency  sql.NullString  `db:"current_currency"`
+	IsFree           bool            `db:"is_free"`
+	Status           int8            `db:"status"`
+	CreatedAt        time.Time       `db:"created_at"`
+	UpdatedAt        time.Time       `db:"updated_at"`
 }
 
 // MySQLGameRepository MySQL 游戏仓储实现
@@ -53,9 +53,9 @@ func (r *MySQLGameRepository) FindByID(ctx context.Context, id string) (*gameAgg
 		FROM games
 		WHERE steam_app_id = ? AND status = 1
 	`
-	
+
 	row := r.db.QueryRowContext(ctx, query, id)
-	
+
 	var m GameModel
 	err := row.Scan(
 		&m.ID, &m.SteamAppID, &m.Name, &m.Description, &m.ShortDescription,
@@ -108,7 +108,7 @@ func (r *MySQLGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*g
 	if err != nil {
 		return nil, fmt.Errorf("query games: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var games []*gameAgg.GameAgg
 	for rows.Next() {
@@ -123,9 +123,15 @@ func (r *MySQLGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*g
 			return nil, fmt.Errorf("scan game: %w", err)
 		}
 
-		genres, _ := r.getGameGenres(ctx, m.ID)
-		tags, _ := r.getGameTags(ctx, m.ID)
-		
+		genres, gErr := r.getGameGenres(ctx, m.ID)
+		if gErr != nil {
+			continue
+		}
+		tags, tErr := r.getGameTags(ctx, m.ID)
+		if tErr != nil {
+			continue
+		}
+
 		game, err := r.modelToAggregate(&m, genres, tags)
 		if err != nil {
 			continue
@@ -141,7 +147,7 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
 	// 计算总数
 	countQuery := `SELECT COUNT(*) FROM games WHERE status = 1 AND (name LIKE ? OR short_description LIKE ?)`
 	searchTerm := "%" + query + "%"
-	
+
 	var total int64
 	err := r.db.QueryRowContext(ctx, countQuery, searchTerm, searchTerm).Scan(&total)
 	if err != nil {
@@ -163,7 +169,7 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
 	if err != nil {
 		return nil, 0, fmt.Errorf("search games: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var games []*gameAgg.GameAgg
 	for rows.Next() {
@@ -178,9 +184,15 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
 			continue
 		}
 
-		genres, _ := r.getGameGenres(ctx, m.ID)
-		tags, _ := r.getGameTags(ctx, m.ID)
-		
+		genres, gErr := r.getGameGenres(ctx, m.ID)
+		if gErr != nil {
+			continue
+		}
+		tags, tErr := r.getGameTags(ctx, m.ID)
+		if tErr != nil {
+			continue
+		}
+
 		game, err := r.modelToAggregate(&m, genres, tags)
 		if err != nil {
 			continue
@@ -203,22 +215,26 @@ func (r *MySQLGameRepository) Save(ctx context.Context, game *gameAgg.GameAgg) e
 
 		if err == sql.ErrNoRows {
 			// 插入新记录
-			result, err := tx.ExecContext(ctx, `
-				INSERT INTO games (steam_app_id, name, description, release_date, developer, publisher,
-				                   metacritic_score, opencritic_score, current_price, current_currency, status)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
-			`,
+			result, insertErr := tx.ExecContext(ctx, `
+			INSERT INTO games (steam_app_id, name, description, release_date, developer, publisher,
+			                   metacritic_score, opencritic_score, current_price, current_currency, status)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+		`,
 				game.ID(), game.Name(), game.Description(),
 				nullTime(game.ReleaseDate()), game.Developer(), game.Publisher(),
 				nullInt(game.MetacriticScore()), nullInt(game.OpenCriticScore()),
 				nullFloat(game.CurrentPrice().GetPrice()),
 				nullString(game.CurrentPrice().GetCurrency().Code()),
 			)
-			if err != nil {
-				return fmt.Errorf("insert game: %w", err)
+			if insertErr != nil {
+				return fmt.Errorf("insert game: %w", insertErr)
 			}
 
-			existingID, _ = result.LastInsertId()
+			lastID, idErr := result.LastInsertId()
+			if idErr != nil {
+				return fmt.Errorf("get last insert id: %w", idErr)
+			}
+			existingID = lastID
 		} else if err != nil {
 			return fmt.Errorf("check existing: %w", err)
 		} else {
@@ -298,7 +314,7 @@ func (r *MySQLGameRepository) getGameGenres(ctx context.Context, gameID int64) (
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var genres []string
 	for rows.Next() {
@@ -319,7 +335,7 @@ func (r *MySQLGameRepository) getGameTags(ctx context.Context, gameID int64) ([]
 	if err != nil {
 		return nil, err
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	var tags []string
 	for rows.Next() {
@@ -388,13 +404,19 @@ func (r *MySQLGameRepository) modelToAggregate(m *GameModel, genres, tags []stri
 		game.SetPublisher(m.Publisher.String)
 	}
 	if m.ReleaseDate.Valid {
-		_ = game.SetReleaseDate(m.ReleaseDate.Time)
+		if err := game.SetReleaseDate(m.ReleaseDate.Time); err != nil {
+			return nil, fmt.Errorf("set release date: %w", err)
+		}
 	}
 	if m.MetacriticScore.Valid {
-		_ = game.SetMetacriticScore(int(m.MetacriticScore.Int32))
+		if err := game.SetMetacriticScore(int(m.MetacriticScore.Int32)); err != nil {
+			return nil, fmt.Errorf("set metacritic score: %w", err)
+		}
 	}
 	if m.OpenCriticScore.Valid {
-		_ = game.SetOpenCriticScore(int(m.OpenCriticScore.Int32))
+		if err := game.SetOpenCriticScore(int(m.OpenCriticScore.Int32)); err != nil {
+			return nil, fmt.Errorf("set opencritic score: %w", err)
+		}
 	}
 
 	game.SetGenres(genres)
@@ -402,11 +424,13 @@ func (r *MySQLGameRepository) modelToAggregate(m *GameModel, genres, tags []stri
 
 	// 设置当前价格
 	if m.CurrentPrice.Valid && m.CurrentCurrency.Valid {
-		currency, err := valueObject.NewCurrency(m.CurrentCurrency.String)
-		if err == nil {
-			priceHistory, err := valueObject.NewPriceHistory(m.CurrentPrice.Float64, currency)
-			if err == nil {
-				_ = game.UpdatePrice(priceHistory)
+		currency, currErr := valueObject.NewCurrency(m.CurrentCurrency.String)
+		if currErr == nil {
+			priceHistory, priceErr := valueObject.NewPriceHistory(m.CurrentPrice.Float64, currency)
+			if priceErr == nil {
+				if err := game.UpdatePrice(priceHistory); err != nil {
+					return nil, fmt.Errorf("restore price: %w", err)
+				}
 			}
 		}
 	}
@@ -424,6 +448,9 @@ func nullString(s string) sql.NullString {
 
 func nullInt(i int) sql.NullInt32 {
 	if i == 0 {
+		return sql.NullInt32{}
+	}
+	if i > 2147483647 || i < -2147483648 {
 		return sql.NullInt32{}
 	}
 	return sql.NullInt32{Int32: int32(i), Valid: true}

@@ -18,8 +18,8 @@ func NewNoopEventPublisher() *NoopEventPublisher {
 // Publish 发布事件（记录日志但不实际发送）
 func (p *NoopEventPublisher) Publish(ctx context.Context, events []gameAgg.DomainEvent) error {
 	for _, event := range events {
-		log.Printf("[EVENT] %s: %s (aggregate: %s)", 
-			event.EventName(), 
+		log.Printf("[EVENT] %s: %s (aggregate: %s)",
+			event.EventName(),
 			event.OccurredAt().Format("2006-01-02 15:04:05"),
 			event.AggregateID())
 	}

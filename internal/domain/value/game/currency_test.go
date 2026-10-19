@@ -69,10 +69,10 @@ func TestCurrency_IsZero(t *testing.T) {
 
 func TestCurrency_Equals(t *testing.T) {
 	tests := []struct {
-		name  string
-		c1    Currency
-		c2    Currency
-		want  bool
+		name string
+		c1   Currency
+		c2   Currency
+		want bool
 	}{
 		{"Same currency", USD, USD, true},
 		{"Different currency", USD, CNY, false},
@@ -147,7 +147,7 @@ func TestMustCurrency(t *testing.T) {
 			t.Errorf("MustCurrency panicked for valid currency: %v", r)
 		}
 	}()
-	
+
 	c := MustCurrency("USD")
 	if !c.Equals(USD) {
 		t.Errorf("MustCurrency() = %v, want %v", c, USD)
@@ -160,7 +160,7 @@ func TestMustCurrency_Panic(t *testing.T) {
 			t.Errorf("MustCurrency should panic for invalid currency")
 		}
 	}()
-	
+
 	MustCurrency("INVALID")
 }
 
@@ -170,6 +170,6 @@ func TestMustCurrency_PanicEmpty(t *testing.T) {
 			t.Errorf("MustCurrency should panic for empty currency")
 		}
 	}()
-	
+
 	MustCurrency("")
 }

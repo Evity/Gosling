@@ -95,7 +95,7 @@ func (c *MySQLClient) WithTransaction(ctx context.Context, fn func(tx *sql.Tx) e
 
 	defer func() {
 		if p := recover(); p != nil {
-			_ = tx.Rollback()
+			_ = tx.Rollback() //nolint:errcheck // best-effort rollback during panic
 			panic(p)
 		}
 	}()

@@ -9,11 +9,11 @@ import (
 
 func TestNewGameAgg(t *testing.T) {
 	tests := []struct {
-		name    string
-		id      string
+		name     string
+		id       string
 		gameName string
-		wantErr bool
-		errMsg  string
+		wantErr  bool
+		errMsg   string
 	}{
 		// 正常情况
 		{"valid game", "123", "Test Game", false, ""},
@@ -174,7 +174,7 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
 
 	// 第一次设置价格不产生事件
 	price1 := mustNewPriceHistory(60, valueObject.USD)
-	_ = game.UpdatePrice(price1)
+	mustUpdatePrice(game, price1)
 	events := game.PullEvents()
 	if len(events) != 0 {
 		t.Errorf("First price update should not produce events, got %d", len(events))
@@ -182,7 +182,7 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
 
 	// 第二次更新价格产生事件
 	price2 := mustNewPriceHistory(30, valueObject.USD)
-	_ = game.UpdatePrice(price2)
+	mustUpdatePrice(game, price2)
 	events = game.PullEvents()
 	if len(events) != 1 {
 		t.Errorf("Second price update should produce 1 event, got %d", len(events))
@@ -211,43 +211,43 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
 
 func TestGameAgg_IsOnSale(t *testing.T) {
 	tests := []struct {
-		name   string
-		setup  func(*GameAgg)
-		want   bool
+		name  string
+		setup func(*GameAgg)
+		want  bool
 	}{
 		{
-			name: "no price history",
+			name:  "no price history",
 			setup: func(g *GameAgg) {},
 			want:  false,
 		},
 		{
 			name: "single price",
 			setup: func(g *GameAgg) {
-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
 			},
 			want: false,
 		},
 		{
 			name: "on sale",
 			setup: func(g *GameAgg) {
-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
-				_ = g.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(30, valueObject.USD))
 			},
 			want: true,
 		},
 		{
 			name: "price increased",
 			setup: func(g *GameAgg) {
-				_ = g.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(30, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
 			},
 			want: false,
 		},
 		{
 			name: "same price",
 			setup: func(g *GameAgg) {
-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
 			},
 			want: false,
 		},
@@ -309,8 +309,8 @@ func TestGameAgg_HasEvents(t *testing.T) {
 		t.Errorf("New game should not have events")
 	}
 
-	_ = game.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
-	_ = game.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
+	mustUpdatePrice(game, mustNewPriceHistory(60, valueObject.USD))
+	mustUpdatePrice(game, mustNewPriceHistory(30, valueObject.USD))
 
 	if !game.HasEvents() {
 		t.Errorf("Game should have events after price change")
@@ -359,4 +359,10 @@ func mustNewPriceHistory(price float64, currency valueObject.Currency) valueObje
 		panic(err)
 	}
 	return p
+}
+
+func mustUpdatePrice(g *GameAgg, price valueObject.PriceHistory) {
+	if err := g.UpdatePrice(price); err != nil {
+		panic(err)
+	}
 }

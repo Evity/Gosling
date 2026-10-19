@@ -89,15 +89,21 @@ func (d *GameDocument) ToAggregate() (*gameAgg.GameAgg, error) {
 	game.SetTags(d.Tags)
 
 	if d.ReleaseDate != nil {
-		_ = game.SetReleaseDate(*d.ReleaseDate)
+		if err := game.SetReleaseDate(*d.ReleaseDate); err != nil {
+			return nil, err
+		}
 	}
 
 	if d.MetacriticScore > 0 {
-		_ = game.SetMetacriticScore(d.MetacriticScore)
+		if err := game.SetMetacriticScore(d.MetacriticScore); err != nil {
+			return nil, err
+		}
 	}
 
 	if d.OpenCriticScore > 0 {
-		_ = game.SetOpenCriticScore(d.OpenCriticScore)
+		if err := game.SetOpenCriticScore(d.OpenCriticScore); err != nil {
+			return nil, err
+		}
 	}
 
 	// 恢复价格历史
@@ -110,7 +116,9 @@ func (d *GameDocument) ToAggregate() (*gameAgg.GameAgg, error) {
 		if err != nil {
 			continue
 		}
-		_ = game.UpdatePrice(priceHistory)
+		if err = game.UpdatePrice(priceHistory); err != nil {
+			return nil, err
+		}
 	}
 
 	return game, nil

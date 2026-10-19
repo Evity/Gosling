@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log"
 	"time"
 
 	"GList/internal/domain/repo"
@@ -108,7 +109,7 @@ func (c *RedisCache) GetOrSet(ctx context.Context, key string, ttl time.Duration
 
 	// 设置缓存
 	if err := c.Set(ctx, key, result, ttl); err != nil {
-		// 设置失败不影响返回值
+		log.Printf("[redis-cache] set %s: %v", key, err)
 	}
 
 	return result, nil
@@ -129,12 +130,15 @@ func (c *RedisCache) GetOrSetJSON(ctx context.Context, key string, dest interfac
 	}
 
 	// 设置缓存
-	if err := c.SetJSON(ctx, key, result, ttl); err != nil {
-		// 设置失败不影响返回值
+	if err = c.SetJSON(ctx, key, result, ttl); err != nil {
+		log.Printf("[redis-cache] set json %s: %v", key, err)
 	}
 
 	// 将结果反序列化到 dest
-	data, _ := json.Marshal(result)
+	data, err := json.Marshal(result)
+	if err != nil {
+		return fmt.Errorf("marshal result: %w", err)
+	}
 	return json.Unmarshal(data, dest)
 }
 

@@ -97,7 +97,7 @@ func (r *MySQLReviewRepository) FindByUUID(ctx context.Context, uuid string) (*R
 }
 
 // FindByGameID 根据游戏 ID 查找评测
-func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, limit, offset int) ([]*Review, int64, error) {
+func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, limit, offset int) ([]*Review, int64, error) { //nolint:dupl // 与 FindByUserID 结构相似
 	// 计算总数
 	countQuery := `SELECT COUNT(*) FROM reviews WHERE game_id = ? AND status = 1`
 	var total int64
@@ -119,7 +119,7 @@ func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, 
 	if err != nil {
 		return nil, 0, fmt.Errorf("query reviews: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	reviews, err := r.scanReviews(rows)
 	if err != nil {
@@ -130,7 +130,7 @@ func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, 
 }
 
 // FindByUserID 根据用户 ID 查找评测
-func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, limit, offset int) ([]*Review, int64, error) {
+func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, limit, offset int) ([]*Review, int64, error) { //nolint:dupl // 与 FindByGameID 结构相似
 	// 计算总数
 	countQuery := `SELECT COUNT(*) FROM reviews WHERE user_id = ? AND status >= 0`
 	var total int64
@@ -152,7 +152,7 @@ func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, 
 	if err != nil {
 		return nil, 0, fmt.Errorf("query reviews: %w", err)
 	}
-	defer rows.Close()
+	defer rows.Close() //nolint:errcheck // best-effort cleanup
 
 	reviews, err := r.scanReviews(rows)
 	if err != nil {

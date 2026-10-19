@@ -12,8 +12,8 @@ import (
 
 // MemoryCache 内存缓存实现
 type MemoryCache struct {
-	data  map[string]*cacheItem
-	mu    sync.RWMutex
+	data map[string]*cacheItem
+	mu   sync.RWMutex
 }
 
 type cacheItem struct {
@@ -197,8 +197,11 @@ func (c *MemoryCache) GetJSON(ctx context.Context, key string, dest interface{})
 
 	data, ok := val.([]byte)
 	if !ok {
-		// 尝试直接赋值
-		data, _ = json.Marshal(val)
+		b, err := json.Marshal(val)
+		if err != nil {
+			return fmt.Errorf("marshal cache value: %w", err)
+		}
+		data = b
 	}
 
 	return json.Unmarshal(data, dest)

@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	valueObject "GList/internal/domain/value/game"
@@ -42,7 +43,7 @@ type PriceChangedEvent struct {
 	ChangedAt   time.Time
 }
 
-func (e PriceChangedEvent) EventName() string    { return "game.price_changed" }
+func (e PriceChangedEvent) EventName() string     { return "game.price_changed" }
 func (e PriceChangedEvent) OccurredAt() time.Time { return e.ChangedAt }
 func (e PriceChangedEvent) AggregateID() string   { return e.GameID }
 
@@ -63,19 +64,19 @@ func NewGameAgg(id, name string) (*GameAgg, error) {
 }
 
 // Getters
-func (g *GameAgg) ID() string                              { return g.id }
-func (g *GameAgg) Name() string                            { return g.name }
-func (g *GameAgg) Description() string                     { return g.description }
-func (g *GameAgg) ReleaseDate() time.Time                  { return g.releaseDate }
-func (g *GameAgg) Developer() string                       { return g.developer }
-func (g *GameAgg) Publisher() string                       { return g.publisher }
-func (g *GameAgg) Genres() []string                        { return g.genres }
-func (g *GameAgg) Tags() []string                          { return g.tags }
-func (g *GameAgg) MetacriticScore() int                    { return g.metacriticScore }
-func (g *GameAgg) OpenCriticScore() int                    { return g.openCriticScore }
-func (g *GameAgg) PriceHistories() []valueObject.PriceHistory { return g.priceHistories }
-func (g *GameAgg) CurrentPrice() valueObject.PriceHistory  { return g.currentPrice }
-func (g *GameAgg) UpdatedAt() time.Time                    { return g.updatedAt }
+func (g *GameAgg) ID() string                                 { return g.id }
+func (g *GameAgg) Name() string                               { return g.name }
+func (g *GameAgg) Description() string                        { return g.description }
+func (g *GameAgg) ReleaseDate() time.Time                     { return g.releaseDate }
+func (g *GameAgg) Developer() string                          { return g.developer }
+func (g *GameAgg) Publisher() string                          { return g.publisher }
+func (g *GameAgg) Genres() []string                           { return slices.Clone(g.genres) }
+func (g *GameAgg) Tags() []string                             { return slices.Clone(g.tags) }
+func (g *GameAgg) MetacriticScore() int                       { return g.metacriticScore }
+func (g *GameAgg) OpenCriticScore() int                       { return g.openCriticScore }
+func (g *GameAgg) PriceHistories() []valueObject.PriceHistory { return slices.Clone(g.priceHistories) }
+func (g *GameAgg) CurrentPrice() valueObject.PriceHistory     { return g.currentPrice }
+func (g *GameAgg) UpdatedAt() time.Time                       { return g.updatedAt }
 
 // SetDescription 设置描述
 func (g *GameAgg) SetDescription(desc string) {
@@ -107,13 +108,13 @@ func (g *GameAgg) SetPublisher(publisher string) {
 
 // SetGenres 设置游戏类型
 func (g *GameAgg) SetGenres(genres []string) {
-	g.genres = genres
+	g.genres = slices.Clone(genres)
 	g.updatedAt = time.Now()
 }
 
 // SetTags 设置标签
 func (g *GameAgg) SetTags(tags []string) {
-	g.tags = tags
+	g.tags = slices.Clone(tags)
 	g.updatedAt = time.Now()
 }
 
@@ -170,7 +171,7 @@ func (g *GameAgg) IsOnSale() bool {
 	if len(g.priceHistories) < 2 {
 		return false
 	}
-	
+
 	// 比较当前价格与历史最高价
 	var maxPrice float64
 	for _, ph := range g.priceHistories[:len(g.priceHistories)-1] {
@@ -178,7 +179,7 @@ func (g *GameAgg) IsOnSale() bool {
 			maxPrice = ph.GetPrice()
 		}
 	}
-	
+
 	return g.currentPrice.GetPrice() < maxPrice
 }
 

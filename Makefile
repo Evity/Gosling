@@ -1,7 +1,8 @@
-.PHONY: all build test lint clean run docker help
+.PHONY: all build test lint clean run docker docker-app-up frontend-build frontend-dev learning-up learning-down help
 
 # Variables
 APP_NAME := gosling
+GOSLING_PORT ?= 8080
 MAIN_PATH := ./cmd/main.go
 BIN_DIR := bin
 COVERAGE_FILE := coverage.out
@@ -25,6 +26,22 @@ build:
 run:
 	$(GO) run $(MAIN_PATH)
 
+## frontend-build: Install and build the learning workspace UI
+frontend-build:
+	cd web/frontend && npm ci --no-bin-links && npm run build
+
+## frontend-dev: Start Vite (set VITE_API_TARGET for a different API port)
+frontend-dev:
+	cd web/frontend && npm run dev
+
+## learning-up: Build and start the standalone learning workspace on 127.0.0.1:8081
+learning-up:
+	docker compose -f docker-compose.learning.yml up -d --build
+
+## learning-down: Stop the learning workspace while keeping its persisted data
+learning-down:
+	docker compose -f docker-compose.learning.yml down
+
 ## test: Run tests
 test:
 	@echo "Running tests..."
@@ -44,8 +61,8 @@ test-coverage-html: test-coverage
 ## lint: Run linter
 lint:
 	@echo "Running linter..."
-	@which golangci-lint > /dev/null || (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest)
-	golangci-lint run ./...
+	@which golangci-lint > /dev/null || (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest)
+	golangci-lint run ./cmd/... ./internal/... ./pkg/...
 
 ## fmt: Format code
 fmt:
@@ -91,6 +108,10 @@ docker-run:
 ## docker-up: Start all services with docker-compose
 docker-up:
 	docker-compose up -d
+
+## docker-app-up: Start only Gosling (set GOSLING_PORT=8081 if host port 8080 is busy)
+docker-app-up:
+	GOSLING_PORT=$(GOSLING_PORT) docker-compose up -d gosling
 
 ## docker-down: Stop all services
 docker-down:

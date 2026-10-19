@@ -1,8 +1,8 @@
 package assembler
 
 import (
-	gameAgg "GList/internal/domain/aggregate/game"
 	"GList/internal/application/dto"
+	gameAgg "GList/internal/domain/aggregate/game"
 )
 
 // GameAssembler 游戏对象转换器

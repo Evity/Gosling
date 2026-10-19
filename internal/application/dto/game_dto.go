@@ -1,6 +1,11 @@
 package dto
 
-import "time"
+import (
+	"fmt"
+	"time"
+
+	pkgErrors "GList/pkg/errors"
+)
 
 // GameDTO 游戏数据传输对象
 type GameDTO struct {
@@ -76,11 +81,18 @@ type PriceUpdateRequest struct {
 
 // Validate 验证搜索请求参数
 func (r *GameSearchRequest) Validate() error {
+	if r == nil {
+		return pkgErrors.ErrInvalidInput
+	}
 	if r.Page <= 0 {
 		r.Page = 1
 	}
 	if r.PageSize <= 0 || r.PageSize > 100 {
 		r.PageSize = 20
+	}
+	maxInt := int(^uint(0) >> 1)
+	if r.Page-1 > maxInt/r.PageSize {
+		return fmt.Errorf("page offset exceeds integer range: %w", pkgErrors.ErrInvalidInput)
 	}
 	return nil
 }

@@ -11,20 +11,29 @@ type Currency struct {
 
 // 预定义货币常量
 var (
-	USD = Currency{code: "USD", name: "US Dollar", symbol: "$"}
-	CNY = Currency{code: "CNY", name: "Chinese Yuan", symbol: "¥"}
-	EUR = Currency{code: "EUR", name: "Euro", symbol: "€"}
-	GBP = Currency{code: "GBP", name: "British Pound", symbol: "£"}
-	JPY = Currency{code: "JPY", name: "Japanese Yen", symbol: "¥"}
+	USD = Currency{code: currencyCodeUSD, name: "US Dollar", symbol: "$"}
+	CNY = Currency{code: currencyCodeCNY, name: "Chinese Yuan", symbol: "¥"}
+	EUR = Currency{code: currencyCodeEUR, name: "Euro", symbol: "€"}
+	GBP = Currency{code: currencyCodeGBP, name: "British Pound", symbol: "£"}
+	JPY = Currency{code: currencyCodeJPY, name: "Japanese Yen", symbol: "¥"}
+)
+
+// 货币代码
+const (
+	currencyCodeUSD = "USD"
+	currencyCodeCNY = "CNY"
+	currencyCodeEUR = "EUR"
+	currencyCodeGBP = "GBP"
+	currencyCodeJPY = "JPY"
 )
 
 // 货币映射
 var currencyMap = map[string]Currency{
-	"USD": USD,
-	"CNY": CNY,
-	"EUR": EUR,
-	"GBP": GBP,
-	"JPY": JPY,
+	currencyCodeUSD: USD,
+	currencyCodeCNY: CNY,
+	currencyCodeEUR: EUR,
+	currencyCodeGBP: GBP,
+	currencyCodeJPY: JPY,
 }
 
 // Code 返回货币代码

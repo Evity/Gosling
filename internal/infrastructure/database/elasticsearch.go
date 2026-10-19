@@ -42,7 +42,7 @@ func NewElasticsearchClient(cfg config.ElasticsearchConfig) (*ElasticsearchClien
 	if err != nil {
 		return nil, fmt.Errorf("failed to get elasticsearch info: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() {
 		return nil, fmt.Errorf("elasticsearch error: %s", res.String())
@@ -68,7 +68,7 @@ func (c *ElasticsearchClient) HealthCheck(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() {
 		return fmt.Errorf("cluster health error: %s", res.String())
@@ -102,7 +102,7 @@ func (c *ElasticsearchClient) Index(ctx context.Context, index, id string, body 
 	if err != nil {
 		return fmt.Errorf("index request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() {
 		return fmt.Errorf("index error: %s", res.String())
@@ -120,7 +120,7 @@ func (c *ElasticsearchClient) Get(ctx context.Context, index, id string) ([]byte
 	if err != nil {
 		return nil, fmt.Errorf("get request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.StatusCode == 404 {
 		return nil, nil
@@ -158,7 +158,7 @@ func (c *ElasticsearchClient) Search(ctx context.Context, index string, query ma
 	if err != nil {
 		return nil, 0, fmt.Errorf("search request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() {
 		return nil, 0, fmt.Errorf("search error: %s", res.String())
@@ -203,7 +203,7 @@ func (c *ElasticsearchClient) Delete(ctx context.Context, index, id string) erro
 	if err != nil {
 		return fmt.Errorf("delete request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() && res.StatusCode != 404 {
 		return fmt.Errorf("delete error: %s", res.String())
@@ -221,7 +221,7 @@ func (c *ElasticsearchClient) Exists(ctx context.Context, index, id string) (boo
 	if err != nil {
 		return false, fmt.Errorf("exists request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	return res.StatusCode == 200, nil
 }
@@ -238,8 +238,14 @@ func (c *ElasticsearchClient) BulkIndex(ctx context.Context, index string, docs 
 				"_id":    id,
 			},
 		}
-		metaJSON, _ := json.Marshal(meta)
-		docJSON, _ := json.Marshal(doc)
+		metaJSON, err := json.Marshal(meta)
+		if err != nil {
+			return fmt.Errorf("marshal meta: %w", err)
+		}
+		docJSON, err := json.Marshal(doc)
+		if err != nil {
+			return fmt.Errorf("marshal doc: %w", err)
+		}
 
 		buf.Write(metaJSON)
 		buf.WriteString("\n")
@@ -255,7 +261,7 @@ func (c *ElasticsearchClient) BulkIndex(ctx context.Context, index string, docs 
 	if err != nil {
 		return fmt.Errorf("bulk request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() {
 		return fmt.Errorf("bulk error: %s", res.String())
@@ -278,7 +284,7 @@ func (c *ElasticsearchClient) CreateIndex(ctx context.Context, index string, map
 	if err != nil {
 		return fmt.Errorf("create index request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	if res.IsError() {
 		return fmt.Errorf("create index error: %s", res.String())
@@ -295,7 +301,7 @@ func (c *ElasticsearchClient) IndexExists(ctx context.Context, index string) (bo
 	if err != nil {
 		return false, fmt.Errorf("index exists request: %w", err)
 	}
-	defer res.Body.Close()
+	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
 
 	return res.StatusCode == 200, nil
 }

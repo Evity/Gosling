@@ -1,0 +1,28 @@
+name: gosling-learning
+services:
+  gosling:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${GOSLING_LEARNING_PORT:-8081}:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+      GIN_MODE: release
+      GOSLING_DATA_DIR: /app/data
+      GOSLING_APP_URL: "http://127.0.0.1:${GOSLING_LEARNING_PORT:-8081}"
+      GOSLING_ALLOW_LIVE: "${GOSLING_ALLOW_LIVE:-false}"
+      GOSLING_ADMIN_TOKEN: "${GOSLING_ADMIN_TOKEN:-}"
+    volumes:
+      - learning_data:/app/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+volumes:
+  learning_data:

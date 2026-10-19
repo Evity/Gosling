@@ -13,17 +13,17 @@ import (
 
 // ProviderSet 依赖注入 provider 集合
 var ProviderSet = wire.NewSet(
-	// 基础设施层
-	// persistence.NewESGameRepository,
-	// cache.NewRedisCache,
-	// mq.NewRabbitMQPublisher,
+// 基础设施层
+// persistence.NewESGameRepository,
+// cache.NewRedisCache,
+// mq.NewRabbitMQPublisher,
 
-	// 应用层
-	// service.NewGameService,
+// 应用层
+// service.NewGameService,
 
-	// 接口层
-	// rest.NewGameHandler,
-	// api.NewGameHandler,
+// 接口层
+// rest.NewGameHandler,
+// api.NewGameHandler,
 )
 
 // InitializeGameHandler 初始化游戏处理器
