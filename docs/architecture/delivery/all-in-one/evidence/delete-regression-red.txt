@@ -1,0 +1,5 @@
+--- FAIL: TestEmptyDeleteStillChecksOrigin (0.00s)
+    learning_access_test.go:55: origin="" status=415 want=204
+FAIL
+FAIL	GList/internal/infrastructure/interfaces/rest	0.009s
+FAIL

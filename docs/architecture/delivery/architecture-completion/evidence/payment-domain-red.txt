@@ -1,0 +1,15 @@
+--- FAIL: TestOrderReserveCheckoutMovesPendingOrderToCheckoutPending (0.00s)
+    order_test.go:19: reserved={ID:order-1 Lines:[{ProductID:product-1 Title: Quantity:1 UnitAmountMinor:1250}] AmountMinor:1250 Currency:USD Mode:live Status:checkout_pending CreatedAt:0001-01-01 00:00:00 +0000 UTC IntentID:order-1.checkout SessionID: CheckoutURL:} intent={ID:order-1.checkout OrderID:order-1 AmountMinor:1250 Currency:USD Lines:[{ProductID:product-1 Title: Quantity:1 UnitAmountMinor:1250}]}
+--- FAIL: TestOrderAttachCheckoutRejectsEmptySessionAndPaidBlankSession (0.00s)
+    order_test.go:51: empty session err=platform state conflict
+FAIL
+FAIL	GList/internal/domain/platform	0.008s
+--- FAIL: TestStorePaymentTransitionsCheckoutOrderAndDeduplicatesEvents (0.00s)
+    store_test.go:75: reserved order={ID:live-order Lines:[{ProductID:live-product Title:Live Quantity:1 UnitAmountMinor:100}] AmountMinor:100 Currency:USD Mode:live Status:checkout_pending CreatedAt:2026-10-10 10:32:05.168382377 +0000 UTC IntentID:live-order.checkout SessionID: CheckoutURL:} err=<nil>
+--- FAIL: TestStorePaymentValidatesInvalidDuplicateBeforeDeduplication (0.00s)
+    store_test.go:137: invalid duplicate accepted=false err=<nil>
+--- FAIL: TestStoreApplyPaymentRollsBackWhenPersistenceFails (0.00s)
+    store_test.go:181: order after rollback={ID:live-order Lines:[{ProductID:live-product Title:Live Quantity:1 UnitAmountMinor:100}] AmountMinor:100 Currency:USD Mode:live Status:checkout_pending CreatedAt:2026-10-10 10:32:05.168887571 +0000 UTC IntentID:live-order.checkout SessionID:session-1 CheckoutURL:} err=<nil>
+FAIL
+FAIL	GList/internal/infrastructure/persistence/platformfile	0.009s
+FAIL

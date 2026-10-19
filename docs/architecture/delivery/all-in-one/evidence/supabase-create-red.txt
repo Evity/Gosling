@@ -1,0 +1,5 @@
+--- FAIL: TestCreateRecordRequestsRepresentation (0.00s)
+    client_test.go:71: result={Summary: Items:[] Text: Products:[]} err=provider request failed
+FAIL
+FAIL	GList/internal/infrastructure/client/supabaselearning	0.006s
+FAIL

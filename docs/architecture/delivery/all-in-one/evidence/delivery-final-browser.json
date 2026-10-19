@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-09",
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "files": 173,
+    "date": "2026-10-09",
+    "baseline_diff_sha256": "4af01205a9cea1442b3183cef36e4719d82588aef00ca40b22c7dbfafd9dc637"
+  },
+  "records": [
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\".stat-card\").length===4 || document.body.innerText.includes(\"41\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Files",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "snapshot",
+        "-i"
+      ],
+      "exit": 0,
+      "output": "- generic \"GGoslinglearning workspaceWORKSPACEOverviewIntegrationsCommerce / OrdersBillingNotificationsAISupaba\" [ref=e106] clickable [onclick]\n  - button \"Overview\" [ref=e111]\n  - button \"Integrations\" [ref=e112]\n  - button \"Commerce / Orders\" [ref=e113]\n  - button \"Billing\" [ref=e114]\n  - button \"Notifications\" [ref=e115]\n  - button \"AI\" [ref=e116]\n  - button \"Supabase\" [ref=e117]\n  - button \"Files\" [ref=e118]\n  - button \"Games\" [ref=e119]\n  - button \"Activity\" [ref=e120]\n  - textbox \"Admin token\" [ref=e107]\n  - button \"保存并刷新\" [ref=e108]\n  - button \"清除\" [ref=e109]\n  - button \"刷新\" [ref=e121]\n  - heading \"Files\" [level=1, ref=e125]\n  - LabelText \"上传文件\" [ref=e126] clickable [cursor:pointer]\n    - button \"上传文件\" [ref=e127]: No file chosen\n  - heading \"文件列表\" [level=2, ref=e128]\n  - button \"下载\" [ref=e129]\n  - button \"下载\" [ref=e130]",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "document.body.innerText.includes(\"Files\") && document.body.innerText.includes(\"上传\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "errors"
+      ],
+      "exit": 0,
+      "output": "",
+      "error": ""
+    },
+    {
+      "command": [
+        "console"
+      ],
+      "exit": 0,
+      "output": "",
+      "error": ""
+    }
+  ],
+  "completed": true
+}

@@ -1,0 +1,91 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "03d84d63a47831d7cf5d6902b0d0cf6bf76807fc7e4c702b98b95d6397308a3d",
+    "files": 185,
+    "date": "2026-10-12",
+    "previous_worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "baseline_diff_sha256": "67a19ce725344c3e6f2fa43e3569a461cc93050240b315e3760a6273de60fd5e"
+  },
+  "completed": true,
+  "checks": [
+    {
+      "case": "products HTTP200",
+      "pass": true
+    },
+    {
+      "case": "products exact serialized snapshot",
+      "pass": true
+    },
+    {
+      "case": "orders HTTP200",
+      "pass": true
+    },
+    {
+      "case": "orders exact serialized snapshot",
+      "pass": true
+    },
+    {
+      "case": "runs HTTP200",
+      "pass": true
+    },
+    {
+      "case": "runs exact serialized snapshot",
+      "pass": true
+    },
+    {
+      "case": "files HTTP200",
+      "pass": true
+    },
+    {
+      "case": "files exact serialized snapshot",
+      "pass": true
+    },
+    {
+      "case": "webhooks HTTP200",
+      "pass": true
+    },
+    {
+      "case": "webhooks exact serialized snapshot",
+      "pass": true
+    },
+    {
+      "case": "download persisted file 0d8d3f838adf552c8edb769911c7590a",
+      "pass": true
+    },
+    {
+      "case": "download persisted file b8cb03c81279f6c1044fbd006af57e30",
+      "pass": true
+    },
+    {
+      "case": "platform.json bytes unchanged",
+      "pass": true
+    },
+    {
+      "case": "game remains documented in-memory path",
+      "pass": true
+    }
+  ],
+  "passed": 14,
+  "total": 14,
+  "collection_counts": {
+    "products": 9,
+    "orders": 6,
+    "runs": 37,
+    "files": 2,
+    "webhooks": 4
+  },
+  "file_checksums": {
+    "0d8d3f838adf552c8edb769911c7590a": {
+      "bytes": 29,
+      "sha256": "356b9ef9cba1240ba3f68bacddb8dc283056679bd188f3a579a010e37feeea95"
+    },
+    "b8cb03c81279f6c1044fbd006af57e30": {
+      "bytes": 37,
+      "sha256": "a6acf22310db46e0f92c95aea24cdc8ffd835bfc7f14dfce76c2cb6b58ae90dd"
+    }
+  },
+  "platform_json_sha256": "5047a232150d38125cb165f97e34d28847c32541cf88207bdecddddcd94176b1",
+  "new_public_pid": 42742,
+  "scope": "same owned runtime restarted; learning JSON/files persist, games intentionally memory only"
+}

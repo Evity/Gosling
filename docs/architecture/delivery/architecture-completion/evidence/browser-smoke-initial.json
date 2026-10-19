@@ -1,0 +1,803 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "f94500cb2f2dcc165f13925e051fceb669bb3addd8407ed00c1647882645b4d6",
+    "files": 185,
+    "date": "2026-10-12",
+    "previous_worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "baseline_diff_sha256": "67a19ce725344c3e6f2fa43e3569a461cc93050240b315e3760a6273de60fd5e"
+  },
+  "records": [
+    {
+      "command": [
+        "open",
+        "http://127.0.0.1:19094/?qa=final-browser#games"
+      ],
+      "exit": 0,
+      "output": "✓ Gosling Learning Workspace\n  http://127.0.0.1:19094/?qa=final-browser#games",
+      "error": ""
+    },
+    {
+      "command": [
+        "set",
+        "viewport",
+        "1280",
+        "900"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "console",
+        "--clear"
+      ],
+      "exit": 0,
+      "output": "✓ Console log cleared",
+      "error": ""
+    },
+    {
+      "command": [
+        "errors",
+        "--clear"
+      ],
+      "exit": 0,
+      "output": "",
+      "error": ""
+    },
+    {
+      "command": [
+        "snapshot",
+        "-i"
+      ],
+      "exit": 0,
+      "output": "- generic \"GGoslinglearning workspaceWORKSPACEOverviewIntegrationsCommerce / OrdersBillingNotificationsAISupaba\" [ref=e1] clickable [onclick]\n  - button \"Overview\" [ref=e7]\n  - button \"Integrations\" [ref=e8]\n  - button \"Commerce / Orders\" [ref=e9]\n  - button \"Billing\" [ref=e10]\n  - button \"Notifications\" [ref=e11]\n  - button \"AI\" [ref=e12]\n  - button \"Supabase\" [ref=e13]\n  - button \"Files\" [ref=e14]\n  - button \"Games\" [ref=e15]\n  - button \"Activity\" [ref=e16]\n  - textbox \"Admin token\" [ref=e2]\n  - button \"保存并刷新\" [ref=e3]\n  - button \"清除\" [ref=e4]\n  - button \"刷新\" [ref=e17]\n  - heading \"Games\" [level=1, ref=e5]\n  - button \"添加游戏\" [ref=e6]\n  - heading \"游戏目录\" [level=2, ref=e18]\n  - textbox \"搜索游戏\" [ref=e21]\n  - button \"搜索\" [ref=e22]\n  - button \"上一页\" [disabled, ref=e19]\n  - button \"下一页\" [disabled, ref=e20]",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "添加游戏",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "fill",
+        "#id",
+        "999903"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "fill",
+        "#name",
+        "最终浏览器游戏"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "fill",
+        "#description",
+        "游戏创建和编辑验收"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "添加",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\"[role=dialog]\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.body.innerText.includes(\"最终浏览器游戏\"))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "verified": "game created",
+      "pass": true
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "编辑",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"#name\").disabled)"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "verified": "game name immutable",
+      "pass": true
+    },
+    {
+      "command": [
+        "fill",
+        "#description",
+        "游戏描述编辑已验证"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "保存",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\"[role=dialog]\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.body.innerText.includes(\"游戏描述编辑已验证\"))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "verified": "game description updated",
+      "pass": true
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "价格",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "fill",
+        "#price",
+        "9.99"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "select",
+        "#currency",
+        "USD"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "snapshot",
+        "-i"
+      ],
+      "exit": 0,
+      "output": "- generic \"GGoslinglearning workspaceWORKSPACEOverviewIntegrationsCommerce / OrdersBillingNotificationsAISupaba\" [ref=e1] clickable [onclick]\n  - button \"Overview\" [ref=e7]\n  - button \"Integrations\" [ref=e8]\n  - button \"Commerce / Orders\" [ref=e9]\n  - button \"Billing\" [ref=e10]\n  - button \"Notifications\" [ref=e11]\n  - button \"AI\" [ref=e12]\n  - button \"Supabase\" [ref=e13]\n  - button \"Files\" [ref=e14]\n  - button \"Games\" [ref=e15]\n  - button \"Activity\" [ref=e16]\n  - textbox \"Admin token\" [ref=e2]\n  - button \"保存并刷新\" [ref=e3]\n  - button \"清除\" [ref=e4]\n  - button \"刷新\" [ref=e17]\n  - heading \"Games\" [level=1, ref=e5]\n  - button \"添加游戏\" [ref=e6]\n  - heading \"游戏目录\" [level=2, ref=e18]\n  - textbox \"搜索游戏\" [ref=e21]\n  - button \"搜索\" [ref=e22]\n  - heading \"最终浏览器游戏\" [level=3, ref=e29]\n  - button \"价格\" [ref=e30]\n  - button \"编辑\" [ref=e31]\n  - button \"删除\" [ref=e32]\n  - button \"上一页\" [disabled, ref=e33]\n  - button \"下一页\" [disabled, ref=e34]\n  - dialog \"更新价格 - 最终浏览器游戏\" [ref=e28] clickable [onclick]\n    - heading \"更新价格 - 最终浏览器游戏\" [level=2, ref=e35]\n    - combobox \"货币\" [expanded=false, ref=e38]: USD\n      - option \"USD\" [selected, ref=e40]\n      - option \"CNY\" [ref=e41]\n      - option \"EUR\" [ref=e42]\n      - option \"JPY\" [ref=e43]\n      - option \"GBP\" [ref=e44]\n    - spinbutton \"价格\" [required, ref=e39]: 9.989999771118164\n    - button \"取消\" [ref=e36]\n    - button \"更新价格\" [ref=e37]",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "更新价格",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\"[role=dialog]\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.body.innerText.includes(\"9.99\"))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "verified": "price updated",
+      "pass": true
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Commerce / Orders",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "商品名称",
+        "fill",
+        "浏览器商品",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "价格（USD）",
+        "fill",
+        "12.34",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "创建商品",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "商品已创建"
+      ],
+      "exit": 0,
+      "output": "商品已创建",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "浏览器商品"
+      ],
+      "exit": 0,
+      "output": "浏览器商品",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "[...document.querySelectorAll(\".product-row\")].find(r=>r.innerText.includes(\"浏览器商品\")).setAttribute(\"data-qa\",\"browser-product\")"
+      ],
+      "exit": 0,
+      "output": "null",
+      "error": ""
+    },
+    {
+      "command": [
+        "click",
+        "[data-qa=browser-product] button"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "Demo 订单已创建"
+      ],
+      "exit": 0,
+      "output": "Demo 订单已创建",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Billing",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "浏览器商品 ×1"
+      ],
+      "exit": 0,
+      "output": "浏览器商品 ×1",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "[...document.querySelectorAll(\".order-row\")].find(r=>r.innerText.includes(\"浏览器商品\")).setAttribute(\"data-qa\",\"browser-order\")"
+      ],
+      "exit": 0,
+      "output": "null",
+      "error": ""
+    },
+    {
+      "command": [
+        "click",
+        "[data-qa=browser-order] button"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\".order-row:has(button)\").length===0"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean([...document.querySelectorAll(\".order-row\")].some(r=>r.innerText.includes(\"浏览器商品\")&&r.innerText.includes(\"paid\")&&!r.querySelector(\"button\")))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "verified": "browser commerce paid",
+      "pass": true
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Notifications",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "消息正文",
+        "fill",
+        "最终浏览器 Slack Demo",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "select",
+        ".utility-form label:first-child select",
+        "demo"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "select",
+        ".utility-form label:nth-child(2) select",
+        "slack"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelectorAll(\".utility-form select\").length===2)"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "verified": "provider remains selectable",
+      "pass": true
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "发送 Demo 通知",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "demo notification accepted"
+      ],
+      "exit": 0,
+      "output": "demo notification accepted",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "AI",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "文本",
+        "fill",
+        "最终浏览器 AI 中文摘要",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "生成摘要",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "demo summary: 最终浏览器 AI 中文摘要"
+      ],
+      "exit": 0,
+      "output": "demo summary: 最终浏览器 AI 中文摘要",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Supabase",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "登录",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "已登录 learner@example.test"
+      ],
+      "exit": 0,
+      "output": "已登录 learner@example.test",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "Title",
+        "fill",
+        "最终浏览器 Supabase record",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "Body",
+        "fill",
+        "Demo 不写云数据库",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Create record",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "Supabase learning note"
+      ],
+      "exit": 0,
+      "output": "Supabase learning note",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "label",
+        "Text",
+        "fill",
+        "最终浏览器 Storage text",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Upload text",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "demo upload:"
+      ],
+      "exit": 0,
+      "output": "demo upload:",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "GitHub"
+      ],
+      "exit": 0,
+      "output": "GitHub",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Releases",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "fill",
+        "[role=dialog] input",
+        "microsoft/TypeScript"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "select",
+        "[role=dialog] select",
+        "demo"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "运行 action",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--text",
+        "github releases"
+      ],
+      "exit": 1,
+      "output": "",
+      "error": "✗ Wait timed out after 25000ms"
+    }
+  ]
+}

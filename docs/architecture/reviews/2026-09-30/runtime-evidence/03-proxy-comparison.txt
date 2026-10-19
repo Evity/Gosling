@@ -1,0 +1,16 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Source snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+
+daemon_http-proxy=http://192.168.5.11:7890
+daemon_http-proxy_registry_http=000 exit=28
+daemon_https-proxy=http://192.168.5.11:7890
+daemon_https-proxy_registry_http=000 exit=28
+shell_http_proxy=http://192.168.5.24:7890
+shell_https_proxy=http://192.168.5.24:7890
+shell_all_proxy=socks5://192.168.5.24:7890
+shell_registry_http=401 exit=0
+
+exit/session: {"session_id":14193}
+exit/session: {"exit_code":0}
+

@@ -1,0 +1,15 @@
+{
+  "session": "gosling-independent-qa-oct4",
+  "owner": "/root/qa_gate_oct4",
+  "purpose": "bounded independent final manual QA",
+  "registered_at": "2026-10-04T01:27:41.588955+00:00",
+  "registered_before_open": true,
+  "runtime_base": "http://127.0.0.1:19085",
+  "public_base": "http://127.0.0.1:19084",
+  "fixture_credential": "<redacted fixture>",
+  "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+  "worktree_manifest_sha256": "241ed7224a4e45c36ccd55bc2f20324bf0ad735cf9afd78f44588850dd6d2f94",
+  "files": 173,
+  "status": "registered",
+  "only_owned_session_may_be_closed": true
+}

@@ -1,0 +1,4 @@
+flag provided but not defined: -unsupported
+Usage of /tmp/gosling-delivery-v7sbanj5/gosling:
+  -config string
+    	Configuration file path (default "configs/config.yaml")

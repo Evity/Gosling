@@ -1,0 +1,1 @@
+ok  	GList/test/architecture	0.090s

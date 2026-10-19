@@ -1,0 +1,179 @@
+{
+  "checked_at": "2026-10-09T07:01:06.622479+00:00",
+  "session": "gosling-final-independent-qa",
+  "viewport": {
+    "width": 375,
+    "height": 900
+  },
+  "credential_hygiene": "Fixture command omitted; password DOM field blanked only for screenshots after successful save; Clear used for final credential removal.",
+  "steps": [
+    {
+      "action": "set viewport 375 900",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": "[agent-browser] launched browser\n"
+    },
+    {
+      "action": "open http://127.0.0.1:19085/?qa=independent#overview",
+      "exit_code": 0,
+      "output": "✓ Gosling Learning Workspace\n  http://127.0.0.1:19085/?qa=independent#overview\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 400",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text main",
+      "exit_code": 0,
+      "output": "GOSLING / OVERVIEW\n刷新\nWORKSPACE OVERVIEW\nGood morning, builder.\n\n这是你的 Gosling 学习工作台，所有运行结果都带有来源和模式。\n\n10月9日周五\n\n需要管理员令牌，请在设置中配置后重试。\n\n重试\n",
+      "stderr": ""
+    },
+    {
+      "action": "screenshot docs/architecture/delivery/all-in-one/evidence/final-independent-qa-unauthorized.png",
+      "exit_code": 0,
+      "output": "✓ Screenshot saved to docs/architecture/delivery/all-in-one/evidence/final-independent-qa-unauthorized.png\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name 保存并刷新",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 500",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text main",
+      "exit_code": 0,
+      "output": "GOSLING / OVERVIEW\n刷新\nWORKSPACE OVERVIEW\nGood morning, builder.\n\n这是你的 Gosling 学习工作台，所有运行结果都带有来源和模式。\n\n10月9日周五\nProducts\n3\n来自当前工作区\nOrders\n0\n来自当前工作区\nRuns\n2\n来自当前工作区\nProviders\n19\n来自当前工作区\nACTIVITY\n最近运行\nreleases\nunknown-provider · 2026/10/9 14:59:23\nDEMO\nunknown-action\ngithub · 2026/10/9 14:59:23\nDEMO\nCOMMERCE\nRevenue\n还没有收入记录\n",
+      "stderr": ""
+    },
+    {
+      "action": "screenshot docs/architecture/delivery/all-in-one/evidence/final-independent-qa-overview.png",
+      "exit_code": 0,
+      "output": "✓ Screenshot saved to docs/architecture/delivery/all-in-one/evidence/final-independent-qa-overview.png\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name Integrations",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 400",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name Releases",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "eval JSON.stringify({liveDisabled:document.querySelector(\"option[value=live]\")?.disabled,overflow:document.documentElement.scrollWidth>innerWidth})",
+      "exit_code": 0,
+      "output": "\"{\\\"liveDisabled\\\":true,\\\"overflow\\\":false}\"\n",
+      "stderr": ""
+    },
+    {
+      "action": "screenshot docs/architecture/delivery/all-in-one/evidence/final-independent-qa-dialog.png",
+      "exit_code": 0,
+      "output": "✓ Screenshot saved to docs/architecture/delivery/all-in-one/evidence/final-independent-qa-dialog.png\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name 运行 action",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 400",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text [role=dialog]",
+      "exit_code": 0,
+      "output": "GitHub\nReleases\n×\n\nList repository releases\n\n运行模式\nDemo，安全演示\nLive，真实请求\nRepository\n\nLive 当前由服务端关闭；请使用 Demo 或配置服务端环境变量。\n\n查看结果\nDEMO\nsucceeded\n0 ms\n\ndemo: github/releases\n\ngithub demo result\nsample data\n关闭\n再次运行\n",
+      "stderr": ""
+    },
+    {
+      "action": "screenshot docs/architecture/delivery/all-in-one/evidence/final-independent-qa-demo-result.png",
+      "exit_code": 0,
+      "output": "✓ Screenshot saved to docs/architecture/delivery/all-in-one/evidence/final-independent-qa-demo-result.png\n",
+      "stderr": ""
+    },
+    {
+      "action": "press Escape",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "eval JSON.stringify({dialogClosed:!document.querySelector(\"[role=dialog]\")})",
+      "exit_code": 0,
+      "output": "\"{\\\"dialogClosed\\\":true}\"\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name 清除",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 300",
+      "exit_code": 0,
+      "output": "✓ Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text main",
+      "exit_code": 0,
+      "output": "GOSLING / INTEGRATIONS\n刷新\nCONNECTOR CATALOG\nIntegrations\n\n用 action 练习调用外部服务。凭据只在后端，通过环境变量配置。\n\nDemo workspace\n连接器目录\n\nAdministrator token required\n\n重试\n",
+      "stderr": ""
+    },
+    {
+      "action": "eval JSON.stringify({tokenFieldEmpty:document.querySelector(\"input[aria-label=\\\"Admin token\\\"]\").value===\"\",storageEmpty:localStorage.length===0,overflow:document.documentElement.scrollWidth>innerWidth})",
+      "exit_code": 0,
+      "output": "\"{\\\"tokenFieldEmpty\\\":true,\\\"storageEmpty\\\":true,\\\"overflow\\\":false}\"\n",
+      "stderr": ""
+    },
+    {
+      "action": "screenshot docs/architecture/delivery/all-in-one/evidence/final-independent-qa-cleared.png",
+      "exit_code": 0,
+      "output": "✓ Screenshot saved to docs/architecture/delivery/all-in-one/evidence/final-independent-qa-cleared.png\n",
+      "stderr": ""
+    },
+    {
+      "action": "errors",
+      "exit_code": 0,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "action": "console",
+      "exit_code": 0,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "action": "close",
+      "exit_code": 0,
+      "output": "✓ Browser closed\n",
+      "stderr": ""
+    }
+  ]
+}

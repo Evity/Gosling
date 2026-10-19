@@ -1,0 +1,6 @@
+2026-10-02: tools.mcp__lsp__diagnostics, severity=error
+internal/application: 10 files scanned, 0 files with errors, 0 diagnostics
+internal/infrastructure/persistence/memory: 7 files scanned, 0 files with errors, 0 diagnostics
+internal/domain: 14 files scanned, 0 files with errors, 0 diagnostics
+internal/infrastructure/interfaces/rest: 2 files scanned, 0 files with errors, 0 diagnostics
+All four calls returned isError=false. Counts are the LSP tool reported scan counts, not a claim that every Go test file was scanned.

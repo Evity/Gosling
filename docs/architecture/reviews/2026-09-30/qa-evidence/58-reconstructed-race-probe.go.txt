@@ -1,0 +1,52 @@
+package service_test
+
+import (
+	"context"
+	"sync"
+	"testing"
+
+	gameAgg "GList/internal/domain/aggregate/game"
+	valueObject "GList/internal/domain/value/game"
+	persistence "GList/internal/infrastructure/persistence/memory"
+)
+
+func TestManualQASharedPointerRace(t *testing.T) {
+	ctx := context.Background()
+	repository := persistence.NewMemoryGameRepository()
+	game, err := gameAgg.NewGameAgg("race-1", "Race Game")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := repository.Save(ctx, game); err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 1000; i++ {
+			price, err := valueObject.NewPriceHistory(float64(i%100+1), valueObject.USD)
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			if err := game.UpdatePrice(price); err != nil {
+				t.Error(err)
+				return
+			}
+		}
+	}()
+	go func() {
+		defer wg.Done()
+		for i := 0; i < 1000; i++ {
+			loaded, err := repository.FindByID(ctx, "race-1")
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			_ = loaded.CurrentPrice().GetPrice()
+			_ = len(loaded.PriceHistories())
+		}
+	}()
+	wg.Wait()
+}

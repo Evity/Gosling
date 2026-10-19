@@ -1,0 +1,11 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Source snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+
+services=17
+gosling_published=8081
+gosling_depends_on={}
+GOSLING_PORT=8081 docker-compose up -d gosling
+
+exit/session: {"exit_code":0}
+

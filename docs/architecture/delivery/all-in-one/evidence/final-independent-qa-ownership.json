@@ -1,0 +1,14 @@
+{
+  "session": "gosling-final-independent-qa",
+  "owner": "/root/manual_qa_approval",
+  "registered_at": "2026-10-09T06:59:23.701586+00:00",
+  "registered_before_open": true,
+  "source_binding_sha256": "6ecccadf42e60413a2b20a270c0615f05df19baee2f46cb1be1e1f7acdb5cdc1",
+  "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+  "source_files": 173,
+  "status": "closed",
+  "only_owned_session_may_be_closed": true,
+  "closed_at": "2026-10-09T07:01:54.092934+00:00",
+  "token_cleared": true,
+  "storage_empty": true
+}

@@ -1,0 +1,7 @@
+Command:
+go test -race -shuffle=on -count=1 ./internal/domain/platform ./internal/infrastructure/persistence/platformfile ./internal/application/service
+
+Result:
+ok   GList/internal/domain/platform 1.006s
+ok   GList/internal/infrastructure/persistence/platformfile 1.015s
+ok   GList/internal/application/service 1.086s

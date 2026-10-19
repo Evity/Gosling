@@ -1,0 +1,442 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "source_manifest_sha256": "03d84d63a47831d7cf5d6902b0d0cf6bf76807fc7e4c702b98b95d6397308a3d",
+    "source_files": 185
+  },
+  "base": "http://127.0.0.1:19095",
+  "proxy": "urllib.request.ProxyHandler({})",
+  "credential_hygiene": "fixture supplied on stdin; authorization headers, token values, cookie values, passwords and access tokens are not recorded",
+  "checks": [
+    {
+      "name": "protected health",
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "mode": "learning",
+        "status": "ok"
+      }
+    },
+    {
+      "name": "learning runtime healthy",
+      "pass": true,
+      "details": {
+        "mode": "learning",
+        "status": "ok"
+      }
+    },
+    {
+      "name": "public meta",
+      "method": "GET",
+      "path": "/api/v1/platform/meta",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "allow_live": false,
+        "auth_required": true,
+        "persistence": "json_file"
+      }
+    },
+    {
+      "name": "Live disabled metadata",
+      "pass": true,
+      "details": {
+        "allow_live": false,
+        "auth_required": true,
+        "persistence": "json_file"
+      }
+    },
+    {
+      "name": "missing bearer",
+      "method": "GET",
+      "path": "/api/v1/platform/integrations",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "UNAUTHORIZED",
+        "message": "Administrator token required"
+      }
+    },
+    {
+      "name": "wrong bearer",
+      "method": "GET",
+      "path": "/api/v1/platform/integrations",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "UNAUTHORIZED",
+        "message": "Administrator token required"
+      }
+    },
+    {
+      "name": "valid bearer catalog",
+      "method": "GET",
+      "path": "/api/v1/platform/integrations",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "kind": "list",
+        "items_count": 19
+      }
+    },
+    {
+      "name": "catalog available with valid bearer",
+      "pass": true,
+      "details": {
+        "kind": "list",
+        "items_count": 19
+      }
+    },
+    {
+      "name": "Live integration disabled",
+      "method": "POST",
+      "path": "/api/v1/platform/integrations/github/run",
+      "status": 403,
+      "expected": 403,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "live_disabled",
+        "message": "live requests disabled"
+      }
+    },
+    {
+      "name": "unknown provider boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/integrations/unknown/run",
+      "status": 404,
+      "expected": 404,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "not_found",
+        "message": "platform resource not found"
+      }
+    },
+    {
+      "name": "unknown action boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/integrations/github/run",
+      "status": 404,
+      "expected": 404,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "not_found",
+        "message": "platform resource not found"
+      }
+    },
+    {
+      "name": "invalid mode boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/integrations/github/run",
+      "status": 400,
+      "expected": 400,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "invalid_input",
+        "message": "invalid platform input"
+      }
+    },
+    {
+      "name": "malformed JSON boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/import/shopify",
+      "status": 400,
+      "expected": 400,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "invalid_input",
+        "message": "invalid platform input"
+      }
+    },
+    {
+      "name": "Supabase Demo login",
+      "method": "POST",
+      "path": "/api/v1/platform/auth/login",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "mode": "demo",
+        "authenticated": true,
+        "user": {
+          "id": "demo-user",
+          "email": "learner@example.test"
+        }
+      },
+      "set_cookie_names": [
+        "gosling_supabase_session"
+      ]
+    },
+    {
+      "name": "safe Demo auth projection",
+      "pass": true,
+      "details": {
+        "mode": "demo",
+        "authenticated": true,
+        "user": {
+          "id": "demo-user",
+          "email": "learner@example.test"
+        }
+      }
+    },
+    {
+      "name": "safe session cookie name",
+      "pass": true,
+      "details": {
+        "cookie_names": [
+          "gosling_supabase_session"
+        ]
+      }
+    },
+    {
+      "name": "Supabase session",
+      "method": "GET",
+      "path": "/api/v1/platform/auth/session",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "mode": "demo",
+        "authenticated": true,
+        "user": {
+          "id": "demo-user",
+          "email": "learner@example.test"
+        }
+      }
+    },
+    {
+      "name": "session exposes user metadata",
+      "pass": true,
+      "details": {
+        "mode": "demo",
+        "authenticated": true,
+        "user": {
+          "id": "demo-user",
+          "email": "learner@example.test"
+        }
+      }
+    },
+    {
+      "name": "Supabase logout",
+      "method": "POST",
+      "path": "/api/v1/platform/auth/logout",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "mode": "demo",
+        "authenticated": false
+      },
+      "set_cookie_names": [
+        "gosling_supabase_session"
+      ]
+    },
+    {
+      "name": "session after logout",
+      "method": "GET",
+      "path": "/api/v1/platform/auth/session",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "mode": "demo",
+        "authenticated": false
+      }
+    },
+    {
+      "name": "logout clears session",
+      "pass": true,
+      "details": {
+        "mode": "demo",
+        "authenticated": false
+      }
+    },
+    {
+      "name": "invalid Demo login boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/auth/login",
+      "status": 401,
+      "expected": 401,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "INVALID_CREDENTIALS",
+        "message": "invalid demo credentials"
+      }
+    },
+    {
+      "name": "Demo product create",
+      "method": "POST",
+      "path": "/api/v1/platform/products",
+      "status": 201,
+      "expected": 201,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "id": "product-ba7f33145bb56de8",
+        "mode": "demo",
+        "amount_minor": 1234,
+        "currency": "USD",
+        "stock": 3,
+        "title": "Independent QA 58645119"
+      }
+    },
+    {
+      "name": "product amount integer",
+      "pass": true,
+      "details": {
+        "id": "product-ba7f33145bb56de8",
+        "mode": "demo",
+        "amount_minor": 1234,
+        "currency": "USD",
+        "stock": 3,
+        "title": "Independent QA 58645119"
+      }
+    },
+    {
+      "name": "Demo order create",
+      "method": "POST",
+      "path": "/api/v1/platform/orders",
+      "status": 201,
+      "expected": 201,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "id": "order-06a344f7d841497e",
+        "mode": "demo",
+        "status": "pending",
+        "amount_minor": 2468,
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "server order amount",
+      "pass": true,
+      "details": {
+        "id": "order-06a344f7d841497e",
+        "mode": "demo",
+        "status": "pending",
+        "amount_minor": 2468,
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "Demo order pay",
+      "method": "POST",
+      "path": "/api/v1/platform/orders/order-06a344f7d841497e/demo-pay",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "id": "order-06a344f7d841497e",
+        "mode": "demo",
+        "status": "paid",
+        "amount_minor": 2468,
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "Demo order pay retry",
+      "method": "POST",
+      "path": "/api/v1/platform/orders/order-06a344f7d841497e/demo-pay",
+      "status": 200,
+      "expected": 200,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "id": "order-06a344f7d841497e",
+        "mode": "demo",
+        "status": "paid",
+        "amount_minor": 2468,
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "pay retry is idempotent",
+      "pass": true,
+      "details": {
+        "id": "order-06a344f7d841497e",
+        "mode": "demo",
+        "status": "paid",
+        "amount_minor": 2468,
+        "currency": "USD"
+      }
+    },
+    {
+      "name": "Demo checkout unavailable",
+      "method": "POST",
+      "path": "/api/v1/platform/orders/order-06a344f7d841497e/checkout",
+      "status": 403,
+      "expected": 403,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "live_disabled",
+        "message": "live requests disabled"
+      }
+    },
+    {
+      "name": "negative product amount",
+      "method": "POST",
+      "path": "/api/v1/platform/products",
+      "status": 400,
+      "expected": 400,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "invalid_input",
+        "message": "invalid platform input"
+      }
+    },
+    {
+      "name": "oversized order quantity boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/orders",
+      "status": 400,
+      "expected": 400,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "invalid_input",
+        "message": "invalid platform input"
+      }
+    },
+    {
+      "name": "stock unavailable boundary",
+      "method": "POST",
+      "path": "/api/v1/platform/orders",
+      "status": 409,
+      "expected": 409,
+      "pass": true,
+      "content_type": "application/json",
+      "response": {
+        "code": "conflict",
+        "message": "platform state conflict"
+      }
+    }
+  ],
+  "passed": 33,
+  "total": 33,
+  "all_passed": true
+}

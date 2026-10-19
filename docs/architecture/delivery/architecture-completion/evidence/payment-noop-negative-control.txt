@@ -1,0 +1,9 @@
+--- FAIL: TestStoreReserveCheckoutNoOpRetrySkipsPersistence (0.00s)
+    payment_noop_test.go:23: idempotent retry failed: mkdir /tmp/TestStoreReserveCheckoutNoOpRetrySkipsPersistence2471943984/002/file: not a directory
+--- FAIL: TestStorePayDemoNoOpRetrySkipsPersistence (0.00s)
+    payment_noop_test.go:41: idempotent retry failed: mkdir /tmp/TestStorePayDemoNoOpRetrySkipsPersistence2310397261/002/file: not a directory
+--- FAIL: TestStoreExpireNoOpRetrySkipsPersistence (0.00s)
+    payment_noop_test.go:59: idempotent retry failed: mkdir /tmp/TestStoreExpireNoOpRetrySkipsPersistence1640111968/002/file: not a directory
+FAIL
+FAIL	GList/internal/infrastructure/persistence/platformfile	0.002s
+FAIL

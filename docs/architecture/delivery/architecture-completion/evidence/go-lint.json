@@ -1,0 +1,19 @@
+{
+  "name": "go-lint",
+  "command": [
+    "make",
+    "lint"
+  ],
+  "toolchain": "go1.26.4",
+  "date": "2026-10-12",
+  "exit": 0,
+  "seconds": 7.521,
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "f94500cb2f2dcc165f13925e051fceb669bb3addd8407ed00c1647882645b4d6",
+    "files": 185,
+    "date": "2026-10-12",
+    "previous_worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "baseline_diff_sha256": "67a19ce725344c3e6f2fa43e3569a461cc93050240b315e3760a6273de60fd5e"
+  }
+}

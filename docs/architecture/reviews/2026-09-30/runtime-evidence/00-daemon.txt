@@ -1,0 +1,13 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Source snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+
+DockerServer=29.8.1 ProxyHTTP=configured ProxyHTTPS=configured
+NAME      IMAGE                           COMMAND                  SERVICE   CREATED         STATUS    PORTS
+jenkins   jenkins/jenkins:2.426.3-jdk17   "/usr/bin/tini -- /u…"   jenkins   14 months ago   Created   
+ActiveState=active
+SubState=running
+UnitFileState=bad
+
+exit/session: {"exit_code":0}
+

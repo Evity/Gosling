@@ -1,0 +1,11 @@
+Running linter...
+golangci-lint run ./cmd/... ./internal/... ./pkg/...
+internal/domain/factory/game_factory.go:4:2: could not import time (/usr/lib/go/src/time/format.go:8:2: could not import errors (/usr/lib/go/src/errors/wrap.go:8:2: could not import internal/reflectlite (/usr/lib/go/src/internal/reflectlite/swapper.go:8:2: could not import internal/goarch (-: could not load export data: internal error in importing "internal/goarch" (cannot decode "internal/goarch", export data version 5 is greater than maximum supported version 4); please report an issue)))) (typecheck)
+	"time"
+	^
+internal/domain/service/game_service.go:4:2: could not import context (/usr/lib/go/src/context/context.go:61:2: could not import errors (/usr/lib/go/src/errors/wrap.go:8:2: could not import internal/reflectlite (/usr/lib/go/src/internal/reflectlite/swapper.go:8:2: could not import internal/goarch (-: could not load export data: internal error in importing "internal/goarch" (cannot decode "internal/goarch", export data version 5 is greater than maximum supported version 4); please report an issue)))) (typecheck)
+	"context"
+	^
+2 issues:
+* typecheck: 2
+make: *** [Makefile:65: lint] Error 1

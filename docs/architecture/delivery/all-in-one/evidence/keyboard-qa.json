@@ -1,0 +1,550 @@
+{
+  "completed": true,
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "files": 173,
+    "date": "2026-10-09",
+    "baseline_diff_sha256": "4af01205a9cea1442b3183cef36e4719d82588aef00ca40b22c7dbfafd9dc637"
+  },
+  "note": "busy submit uses a 3-second delay around the actual Demo fetch, then restores native fetch; file chooser activation observes a trusted native click",
+  "records": [
+    {
+      "command": [
+        "open",
+        "http://127.0.0.1:19084/?qa=keyboard-final#integrations"
+      ],
+      "exit": 0,
+      "output": "✓ Gosling Learning Workspace\n  http://127.0.0.1:19084/?qa=keyboard-final#integrations",
+      "error": ""
+    },
+    {
+      "command": [
+        "set",
+        "viewport",
+        "375",
+        "900"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "errors",
+        "--clear"
+      ],
+      "exit": 0,
+      "output": "",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\".provider-card\").length===19"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Releases",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "press",
+        "Shift+Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "initial reverse Tab remains in modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.activeElement.getAttribute(\"aria-label\")===\"关闭\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "forward boundary wraps to first enabled control",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog]\").contains(document.activeElement))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Tab remains within modal",
+      "pass": true
+    },
+    {
+      "command": [
+        "eval",
+        "window.__qaOriginalFetch=window.fetch;window.fetch=async function(...args){const response=await window.__qaOriginalFetch(...args);if(String(args[0]).includes(\"/integrations/github/run\"))await new Promise(resolve=>setTimeout(resolve,3000));return response;}"
+      ],
+      "exit": 0,
+      "output": "{}",
+      "error": ""
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "运行 action",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.querySelector(\"[role=dialog] button[type=submit], [role=dialog] .form-actions button:last-child\").disabled)"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "controlled latency produces disabled busy submit",
+      "pass": true
+    },
+    {
+      "command": [
+        "focus",
+        "[role=dialog] .form-actions button[type=button]"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.activeElement.getAttribute(\"aria-label\")===\"关闭\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "busy disabled submit is skipped and focus stays contained",
+      "pass": true
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\"[role=dialog] .execution-items li\").length>0"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "window.fetch=window.__qaOriginalFetch;delete window.__qaOriginalFetch"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "focus",
+        "[role=dialog] summary"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.activeElement.matches(\"[role=dialog] .form-actions button\"))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "result summary participates in normal Tab sequence",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Escape"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(!document.querySelector(\"[role=dialog]\") && document.activeElement.innerText===\"Releases\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "Escape closes and returns focus to trigger",
+      "pass": true
+    },
+    {
+      "command": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Files",
+        "--exact"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "command": [
+        "focus",
+        ".topbar button"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "press",
+        "Tab"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.activeElement.matches(\"input[type=file]\"))"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "file upload is reachable through Tab",
+      "pass": true
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(document.activeElement.getAttribute(\"aria-label\")===\"上传文件\" && getComputedStyle(document.querySelector(\".file-upload\")).outlineStyle!==\"none\")"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "upload has accessible name and visible affordance focus ring",
+      "pass": true
+    },
+    {
+      "command": [
+        "eval",
+        "window.__qaUploadClick=false;document.querySelector(\"input[type=file]\").addEventListener(\"click\",event=>{window.__qaUploadClick=event.isTrusted},{once:true})"
+      ],
+      "exit": 0,
+      "output": "null",
+      "error": ""
+    },
+    {
+      "command": [
+        "press",
+        "Enter"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "eval",
+        "Boolean(window.__qaUploadClick===true)"
+      ],
+      "exit": 0,
+      "output": "true",
+      "error": ""
+    },
+    {
+      "assertion": "native file control activates through keyboard",
+      "pass": true
+    },
+    {
+      "command": [
+        "press",
+        "Escape"
+      ],
+      "exit": 0,
+      "output": "✓ Done",
+      "error": ""
+    },
+    {
+      "command": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/keyboard-upload-focus.png"
+      ],
+      "exit": 0,
+      "output": "✓ Screenshot saved to docs/architecture/delivery/all-in-one/evidence/keyboard-upload-focus.png",
+      "error": ""
+    },
+    {
+      "command": [
+        "errors"
+      ],
+      "exit": 0,
+      "output": "",
+      "error": ""
+    }
+  ]
+}

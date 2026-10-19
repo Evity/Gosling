@@ -1,0 +1,2 @@
+ok  	GList/internal/infrastructure/client/connectors	0.003s
+ok  	GList/internal/infrastructure/client/supabaselearning	0.010s

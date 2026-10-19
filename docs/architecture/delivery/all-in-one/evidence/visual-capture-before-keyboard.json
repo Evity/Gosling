@@ -1,0 +1,4163 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "6ecccadf42e60413a2b20a270c0615f05df19baee2f46cb1be1e1f7acdb5cdc1",
+    "files": 173,
+    "date": "2026-10-09",
+    "baseline_diff_sha256": "4af01205a9cea1442b3183cef36e4719d82588aef00ca40b22c7dbfafd9dc637"
+  },
+  "date": "2026-10-09",
+  "surface": "native production Go-served React build",
+  "references": "DESIGN.md only; no external screenshot or pixel-match target",
+  "pages": [
+    "overview",
+    "integrations",
+    "commerce",
+    "billing",
+    "notifications",
+    "ai",
+    "supabase",
+    "files",
+    "games",
+    "activity"
+  ],
+  "viewports": [
+    375,
+    768,
+    1280
+  ],
+  "captures": [
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-overview-page.png",
+      "page": "overview",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "c87731215192a2186fc8f21bdaf833b990cfaf47972524f1985b8082e270ac8c",
+      "bytes": 49524,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1692,
+        "scrollY": 0,
+        "heading": "Good morning, builder.",
+        "active": "Overview",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-overview-full.png",
+      "page": "overview",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        1692
+      ],
+      "full_page": true,
+      "sha256": "816887f29d161a1ce7325f5af372c6ebbc788bff79bb6c54ebb9e282a25be856",
+      "bytes": 93261,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1692,
+        "scrollY": 0,
+        "heading": "Good morning, builder.",
+        "active": "Overview",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-page.png",
+      "page": "integrations",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "7179e4c6c183fa23d94d753a7646b8ba9557c983ffd73d5f0082770d1be310ce",
+      "bytes": 50924,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 5314,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-full.png",
+      "page": "integrations",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        5314
+      ],
+      "full_page": true,
+      "sha256": "0a6e7e7dde1cacd8be73ee748e0b33e83cee72571ffc7b609e25bded2dbbdc95",
+      "bytes": 246088,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 5314,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-commerce-page.png",
+      "page": "commerce",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "e8711550d865dff0ba8348a5360dd6ad6375d5f2aa074a7115131582624c57ae",
+      "bytes": 45010,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 2803,
+        "scrollY": 0,
+        "heading": "Commerce / Orders",
+        "active": "Commerce / Orders",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-commerce-full.png",
+      "page": "commerce",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        2803
+      ],
+      "full_page": true,
+      "sha256": "09a7be27fef573b3d5b8c21b7ec846014b98525593ba29525ebea70be6522a2b",
+      "bytes": 174200,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 2803,
+        "scrollY": 0,
+        "heading": "Commerce / Orders",
+        "active": "Commerce / Orders",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-billing-page.png",
+      "page": "billing",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "e7883c1d456fb35e5186166a675121f8a6c1ad3b898033decd0441e863415d8d",
+      "bytes": 58064,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1934,
+        "scrollY": 0,
+        "heading": "Billing",
+        "active": "Billing",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-billing-full.png",
+      "page": "billing",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        1934
+      ],
+      "full_page": true,
+      "sha256": "3a5b486b29b4ddae268091b7fa3cedb370ebe9ca56c4c412e2becfadae4dd268",
+      "bytes": 143761,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1934,
+        "scrollY": 0,
+        "heading": "Billing",
+        "active": "Billing",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-notifications-page.png",
+      "page": "notifications",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "47bff228a72d04af57c0bfcc677a735a2c09f54f9a7fed130ca6a467c2d99b10",
+      "bytes": 41662,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1071,
+        "scrollY": 0,
+        "heading": "Notifications",
+        "active": "Notifications",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-notifications-full.png",
+      "page": "notifications",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        1071
+      ],
+      "full_page": true,
+      "sha256": "7162e84b13fbc506be21e9575ee61dee17b9b3e5e1ce98cd158279aac2919df4",
+      "bytes": 45599,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1071,
+        "scrollY": 0,
+        "heading": "Notifications",
+        "active": "Notifications",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-ai-page.png",
+      "page": "ai",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "151067705dda9f7405e664a6c89c119b4f6ed71b86457e4bac7e4937ab4fd86e",
+      "bytes": 35649,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 916,
+        "scrollY": 0,
+        "heading": "AI",
+        "active": "AI",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-ai-full.png",
+      "page": "ai",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        916
+      ],
+      "full_page": true,
+      "sha256": "77930d37f75fc3f2a5512a225b2b14b09801e4f93fd38285687e04043d0d0bb1",
+      "bytes": 35725,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 916,
+        "scrollY": 0,
+        "heading": "AI",
+        "active": "AI",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-supabase-page.png",
+      "page": "supabase",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "81b70e1476b9b3031c400f14312a91dc41fa4270d65bf5e9356294b12167cb70",
+      "bytes": 44259,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 2165,
+        "scrollY": 0,
+        "heading": "Supabase",
+        "active": "Supabase",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-supabase-full.png",
+      "page": "supabase",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        2165
+      ],
+      "full_page": true,
+      "sha256": "f10e9fa556846acd66fdab71d8a882529112a8e7e3925b70bdc755765303fd1e",
+      "bytes": 100376,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 2165,
+        "scrollY": 0,
+        "heading": "Supabase",
+        "active": "Supabase",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-files-page.png",
+      "page": "files",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "3a500f7870d7dd57c540eb30bfb656603e0965f48a624b0a6763f3f5e3bd20cd",
+      "bytes": 43259,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Files",
+        "active": "Files",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-files-full.png",
+      "page": "files",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": true,
+      "sha256": "3a500f7870d7dd57c540eb30bfb656603e0965f48a624b0a6763f3f5e3bd20cd",
+      "bytes": 43259,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Files",
+        "active": "Files",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-games-page.png",
+      "page": "games",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "0b6038ae0814f7d3e16dd599e2d9b9f40487e594e6111e089e6f4026f3d359b9",
+      "bytes": 46812,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1187,
+        "scrollY": 0,
+        "heading": "Games",
+        "active": "Games",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-games-full.png",
+      "page": "games",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        1187
+      ],
+      "full_page": true,
+      "sha256": "bbe9c702f5967998c2e639c3b82c53ee330dafddd58cbe248ea1a40e6fbe1fb0",
+      "bytes": 59256,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 1187,
+        "scrollY": 0,
+        "heading": "Games",
+        "active": "Games",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-activity-page.png",
+      "page": "activity",
+      "state": "page",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "85f2f1b01d7c845c634fda093dbb192b6fd62c0f7c62b12a1b8e63ff04ec2c94",
+      "bytes": 47915,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 8483,
+        "scrollY": 0,
+        "heading": "Activity",
+        "active": "Activity",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-activity-full.png",
+      "page": "activity",
+      "state": "full",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        8483
+      ],
+      "full_page": true,
+      "sha256": "7201293489bfaf99530954d9f7cbfb284011a46df65071d5c5af4ad831c3b280",
+      "bytes": 446042,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 8483,
+        "scrollY": 0,
+        "heading": "Activity",
+        "active": "Activity",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-action-form.png",
+      "page": "integrations",
+      "state": "action-form",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "c8ae73bf8fd27a1ee1247d293b9106e86ea352dbe6ce05c06262dc9fb3bc1ae3",
+      "bytes": 45961,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 5314,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "dialog": "GitHub Releases",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-demo-result.png",
+      "page": "integrations",
+      "state": "demo-result",
+      "viewport": [
+        375,
+        900
+      ],
+      "image": [
+        375,
+        900
+      ],
+      "full_page": false,
+      "sha256": "a4f312ab3f6a390f1a6bdef8ca7a0735efae79702a9a886bbd745d492236faf8",
+      "bytes": 46461,
+      "geometry": {
+        "viewport": 375,
+        "documentWidth": 375,
+        "documentHeight": 5314,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "dialog": "GitHub Releases",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-overview-page.png",
+      "page": "overview",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "3efa4c0354a8649e38772d7d7ab9e5ebd9a5015a2f73f6bafa830304979ddcd9",
+      "bytes": 54140,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1669,
+        "scrollY": 0,
+        "heading": "Good morning, builder.",
+        "active": "Overview",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-overview-full.png",
+      "page": "overview",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        1669
+      ],
+      "full_page": true,
+      "sha256": "adf5653e0b2be274658efe3f9a621fae46f42837c0c18bb0f8e4e5217ffec6f5",
+      "bytes": 98704,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1669,
+        "scrollY": 0,
+        "heading": "Good morning, builder.",
+        "active": "Overview",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-page.png",
+      "page": "integrations",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "362b85c20709972421fdde7998a1fe2306632df8d946a4ee8c5747b4f29c6897",
+      "bytes": 66209,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 3065,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-full.png",
+      "page": "integrations",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        3065
+      ],
+      "full_page": true,
+      "sha256": "c996f0c676869fc4fa567b31c6f5ae5290f0552b083a479da5ef83899dcc1438",
+      "bytes": 210234,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 3065,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-commerce-page.png",
+      "page": "commerce",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "438736931a9f84ad89c02d5e166c8838cd1cb0043a413f969fc4758ee463affe",
+      "bytes": 50757,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 2756,
+        "scrollY": 0,
+        "heading": "Commerce / Orders",
+        "active": "Commerce / Orders",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-commerce-full.png",
+      "page": "commerce",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        2756
+      ],
+      "full_page": true,
+      "sha256": "e06de621bce32dc502ab0ee2fb5e9121f3a5289e503ba1db92b6fbce16e59966",
+      "bytes": 186221,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 2756,
+        "scrollY": 0,
+        "heading": "Commerce / Orders",
+        "active": "Commerce / Orders",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-billing-page.png",
+      "page": "billing",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "ae8b3ffa2668f4452380f1d89ea251ac41f7166d96da10ae499f63d49ef4e3f2",
+      "bytes": 68564,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1911,
+        "scrollY": 0,
+        "heading": "Billing",
+        "active": "Billing",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-billing-full.png",
+      "page": "billing",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        1911
+      ],
+      "full_page": true,
+      "sha256": "eb2a546ff691d58d29701f6d6cd14b4ce149433efdfafb90fe041cd19eb69b92",
+      "bytes": 155030,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1911,
+        "scrollY": 0,
+        "heading": "Billing",
+        "active": "Billing",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-notifications-page.png",
+      "page": "notifications",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "5f64e8e8494dcb80c33f8aa9d1e687ca4245a100a9024c2e15a1be3a4e4f12d5",
+      "bytes": 47486,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1071,
+        "scrollY": 0,
+        "heading": "Notifications",
+        "active": "Notifications",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-notifications-full.png",
+      "page": "notifications",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        1071
+      ],
+      "full_page": true,
+      "sha256": "e45411be261d79fb40068b7f6514fc2ec02373bf107443b8a8d97ea97e5a59c4",
+      "bytes": 51736,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1071,
+        "scrollY": 0,
+        "heading": "Notifications",
+        "active": "Notifications",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-ai-page.png",
+      "page": "ai",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "5e3e22aea1fc1bd90545c01fab46c7d1458a95d6f524773a2f977df5dc46a99c",
+      "bytes": 41246,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 916,
+        "scrollY": 0,
+        "heading": "AI",
+        "active": "AI",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-ai-full.png",
+      "page": "ai",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        916
+      ],
+      "full_page": true,
+      "sha256": "5071f077052ed282ce2af4098cd1f54456d8df0c08653f89af1f7bf75a7a70c3",
+      "bytes": 41341,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 916,
+        "scrollY": 0,
+        "heading": "AI",
+        "active": "AI",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-supabase-page.png",
+      "page": "supabase",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "b6f57bf09b60f6bdba96a73dac9fbcb85a31ccd411ad97201d3678ae8d7c5887",
+      "bytes": 50572,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 2076,
+        "scrollY": 0,
+        "heading": "Supabase",
+        "active": "Supabase",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-supabase-full.png",
+      "page": "supabase",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        2076
+      ],
+      "full_page": true,
+      "sha256": "7eb630be18e33cc97cf9f99908f52f675ee7aa4333a15d4a5ae19bf83678c3cd",
+      "bytes": 109546,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 2076,
+        "scrollY": 0,
+        "heading": "Supabase",
+        "active": "Supabase",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-files-page.png",
+      "page": "files",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "2aebf0c893031c6efb27d1ebaa84f5e33d09eea03e53fcf45d730ee9e9f6975f",
+      "bytes": 49392,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Files",
+        "active": "Files",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-files-full.png",
+      "page": "files",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": true,
+      "sha256": "2aebf0c893031c6efb27d1ebaa84f5e33d09eea03e53fcf45d730ee9e9f6975f",
+      "bytes": 49392,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Files",
+        "active": "Files",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-games-page.png",
+      "page": "games",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "a622333e0d055645e29b036a8e1635518c6fadbae93bf94decc2dc820ee93614",
+      "bytes": 55993,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1120,
+        "scrollY": 0,
+        "heading": "Games",
+        "active": "Games",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-games-full.png",
+      "page": "games",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        1120
+      ],
+      "full_page": true,
+      "sha256": "065b133995661e0412b37f820a9e77ca2d54dfa0c26c94821104c28e41967b50",
+      "bytes": 66159,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 1120,
+        "scrollY": 0,
+        "heading": "Games",
+        "active": "Games",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-activity-page.png",
+      "page": "activity",
+      "state": "page",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "ea24a01ef2a62f2a529533985e0fb9a2558b2ddb385678c0cf11cbcba32f5c75",
+      "bytes": 54049,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 8597,
+        "scrollY": 0,
+        "heading": "Activity",
+        "active": "Activity",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-activity-full.png",
+      "page": "activity",
+      "state": "full",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        8597
+      ],
+      "full_page": true,
+      "sha256": "16853cb39d6e782461d4e2c29bb2cea504d10118245dd23b07fe6f0be59daf77",
+      "bytes": 482095,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 8597,
+        "scrollY": 0,
+        "heading": "Activity",
+        "active": "Activity",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-action-form.png",
+      "page": "integrations",
+      "state": "action-form",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "587353969324532f6b7927c0e2b4cc9f4dc102b868f36485167fdcdc6b0a3cd5",
+      "bytes": 76380,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 3065,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "dialog": "GitHub Releases",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-demo-result.png",
+      "page": "integrations",
+      "state": "demo-result",
+      "viewport": [
+        768,
+        900
+      ],
+      "image": [
+        768,
+        900
+      ],
+      "full_page": false,
+      "sha256": "89844cc611b2441583de231cfb108a81b8c35c8e6dcfcb0f9822689ae7cd4da0",
+      "bytes": 80501,
+      "geometry": {
+        "viewport": 768,
+        "documentWidth": 768,
+        "documentHeight": 3065,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "dialog": "GitHub Releases",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-overview-page.png",
+      "page": "overview",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "6cfb015c8a8221e99a75ba31f0df79a590449278af06990860f738363865e11a",
+      "bytes": 93447,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 1045,
+        "scrollY": 0,
+        "heading": "Good morning, builder.",
+        "active": "Overview",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-overview-full.png",
+      "page": "overview",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        1045
+      ],
+      "full_page": true,
+      "sha256": "6818ba9fad2c5a9404b4260dfdc01a781a427e7afce0a05758f8c9c7625fa551",
+      "bytes": 104678,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 1045,
+        "scrollY": 0,
+        "heading": "Good morning, builder.",
+        "active": "Overview",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-page.png",
+      "page": "integrations",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "5313c2a73aca559c655e8c009f3771d5d4686c1304b6f18e2f8414ccbd1b2ea8",
+      "bytes": 106472,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 2225,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-full.png",
+      "page": "integrations",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        2225
+      ],
+      "full_page": true,
+      "sha256": "ee280a8b05e21f68512151f5e87aa3d11e6024788a568dc034075c6cd5a16f7c",
+      "bytes": 238064,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 2225,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-commerce-page.png",
+      "page": "commerce",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "d3a0463a5d2ce00b89681b032ec31af559a96fd5cf24a750e78bd2135baeb7d5",
+      "bytes": 94117,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 2197,
+        "scrollY": 0,
+        "heading": "Commerce / Orders",
+        "active": "Commerce / Orders",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-commerce-full.png",
+      "page": "commerce",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        2197
+      ],
+      "full_page": true,
+      "sha256": "f7f57b7ace0aa5ce74b01b0fd52201587a1589a0268fd8e4ee37d586e1146805",
+      "bytes": 198876,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 2197,
+        "scrollY": 0,
+        "heading": "Commerce / Orders",
+        "active": "Commerce / Orders",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-billing-page.png",
+      "page": "billing",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "6fbcfd9164045c57ef1c53cbce71cd446e867bb34c1c9bad805c52d7aa7ceb08",
+      "bytes": 91673,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 1693,
+        "scrollY": 0,
+        "heading": "Billing",
+        "active": "Billing",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-billing-full.png",
+      "page": "billing",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        1693
+      ],
+      "full_page": true,
+      "sha256": "2f05da1d203cef0d37fbcec501c9f45271a43fc68c3a2da19b357f1875308189",
+      "bytes": 168614,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 1693,
+        "scrollY": 0,
+        "heading": "Billing",
+        "active": "Billing",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-notifications-page.png",
+      "page": "notifications",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "e0d4339e5e49e54b29ac480aa853d3665d92926362cb06d141da5b234dcfb696",
+      "bytes": 60203,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Notifications",
+        "active": "Notifications",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-notifications-full.png",
+      "page": "notifications",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": true,
+      "sha256": "e0d4339e5e49e54b29ac480aa853d3665d92926362cb06d141da5b234dcfb696",
+      "bytes": 60203,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Notifications",
+        "active": "Notifications",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-ai-page.png",
+      "page": "ai",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "7783e2db4f4322e6644d45cd378f8c42087bb1da4e3fe2122ba102654dbd11d0",
+      "bytes": 49556,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "AI",
+        "active": "AI",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-ai-full.png",
+      "page": "ai",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": true,
+      "sha256": "7783e2db4f4322e6644d45cd378f8c42087bb1da4e3fe2122ba102654dbd11d0",
+      "bytes": 49556,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "AI",
+        "active": "AI",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-supabase-page.png",
+      "page": "supabase",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "95e4ccb630f5589923541901c3deb14c0c99f3be79bd78472400082daefbf2b6",
+      "bytes": 86489,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 1258,
+        "scrollY": 0,
+        "heading": "Supabase",
+        "active": "Supabase",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-supabase-full.png",
+      "page": "supabase",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        1258
+      ],
+      "full_page": true,
+      "sha256": "98809212da91b21e34828c9615567d0ddf3f569edd835b24083ce5316435ddcd",
+      "bytes": 108864,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 1258,
+        "scrollY": 0,
+        "heading": "Supabase",
+        "active": "Supabase",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-files-page.png",
+      "page": "files",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "d18077c7b910f95433668f4c054cc0d0a66a1787bf171a6848957af299f51518",
+      "bytes": 58217,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Files",
+        "active": "Files",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-files-full.png",
+      "page": "files",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": true,
+      "sha256": "20e363fb2343d99671ffa3b6eebd11a20eda95804355db2b22dff7152e0400d9",
+      "bytes": 58210,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Files",
+        "active": "Files",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-games-page.png",
+      "page": "games",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "656235285ea8e67c7c7f617ef107f9b5c790199674fe7ac6476616894d988f5d",
+      "bytes": 74473,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Games",
+        "active": "Games",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-games-full.png",
+      "page": "games",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": true,
+      "sha256": "12486b543edec9485f5b54cbbe9ad9677d945d80bf2083feab9070698956c269",
+      "bytes": 74465,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 900,
+        "scrollY": 0,
+        "heading": "Games",
+        "active": "Games",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-activity-page.png",
+      "page": "activity",
+      "state": "page",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "7146657ea47126e915579d5fe05affc4864e85ff01b425b350a8fd3797c36983",
+      "bytes": 71682,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 8481,
+        "scrollY": 0,
+        "heading": "Activity",
+        "active": "Activity",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-activity-full.png",
+      "page": "activity",
+      "state": "full",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        8481
+      ],
+      "full_page": true,
+      "sha256": "f9cce0875f93e35efb0ba020dafa48139496e2a66b82385441938a57145fe629",
+      "bytes": 527803,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 8481,
+        "scrollY": 0,
+        "heading": "Activity",
+        "active": "Activity",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-action-form.png",
+      "page": "integrations",
+      "state": "action-form",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "98b0fbd5b791bb17a40eee72206473421ba38a6f1bbeaccad84f875b0e28860f",
+      "bytes": 107445,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 2225,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "dialog": "GitHub Releases",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    },
+    {
+      "path": "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-demo-result.png",
+      "page": "integrations",
+      "state": "demo-result",
+      "viewport": [
+        1280,
+        900
+      ],
+      "image": [
+        1280,
+        900
+      ],
+      "full_page": false,
+      "sha256": "cac1f0d1127e95fc01fcdf9b159c5d71814e54c27ca10cbcda56de48fd06f66b",
+      "bytes": 107775,
+      "geometry": {
+        "viewport": 1280,
+        "documentWidth": 1280,
+        "documentHeight": 2225,
+        "scrollY": 0,
+        "heading": "Integrations",
+        "active": "Integrations",
+        "dialog": "GitHub Releases",
+        "scripts": [
+          "http://127.0.0.1:19084/assets/index-ffpl7WyV.js"
+        ],
+        "fonts": "loaded"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "args": [
+        "open",
+        "http://127.0.0.1:19084/?qa=complete-captures#overview"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "console",
+        "--clear"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "errors",
+        "--clear"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "set",
+        "viewport",
+        "375",
+        "900"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Overview",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-overview-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-overview-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Commerce / Orders",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-commerce-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-commerce-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Billing",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-billing-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-billing-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Notifications",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-notifications-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-notifications-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "AI",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-ai-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-ai-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Supabase",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-supabase-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-supabase-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Files",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-files-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-files-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Games",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-games-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-games-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Activity",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-activity-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-activity-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\".provider-card\").length===19"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Releases",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-action-form.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "运行 action",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\"[role=dialog] .execution-items li\").length>0"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/375-integrations-demo-result.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "press",
+        "Escape"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(Boolean(document.querySelector(\"[role=dialog]\")))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "set",
+        "viewport",
+        "768",
+        "900"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Overview",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-overview-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-overview-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Commerce / Orders",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-commerce-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-commerce-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Billing",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-billing-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-billing-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Notifications",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-notifications-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-notifications-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "AI",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-ai-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-ai-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Supabase",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-supabase-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-supabase-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Files",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-files-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-files-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Games",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-games-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-games-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Activity",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-activity-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-activity-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\".provider-card\").length===19"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Releases",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-action-form.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "运行 action",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\"[role=dialog] .execution-items li\").length>0"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/768-integrations-demo-result.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "press",
+        "Escape"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(Boolean(document.querySelector(\"[role=dialog]\")))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "set",
+        "viewport",
+        "1280",
+        "900"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Overview",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-overview-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-overview-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Commerce / Orders",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-commerce-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-commerce-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Billing",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-billing-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-billing-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Notifications",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-notifications-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-notifications-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "AI",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-ai-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-ai-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Supabase",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-supabase-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-supabase-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Files",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-files-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-files-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Games",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-games-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-games-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Activity",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "!document.querySelector(\".spinner\") && document.fonts.status === \"loaded\""
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "window.scrollTo(0,0)"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-activity-page.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-activity-full.png",
+        "--full"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Integrations",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\".provider-card\").length===19"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "Releases",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-action-form.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "find",
+        "role",
+        "button",
+        "click",
+        "--name",
+        "运行 action",
+        "--exact"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "wait",
+        "--fn",
+        "document.querySelectorAll(\"[role=dialog] .execution-items li\").length>0"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "screenshot",
+        "docs/architecture/delivery/all-in-one/evidence/screenshots/1280-integrations-demo-result.png"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(({viewport:innerWidth,documentWidth:document.documentElement.scrollWidth,documentHeight:document.documentElement.scrollHeight,scrollY,heading:document.querySelector(\"h1\")?.innerText,active:document.querySelector(\"nav [aria-current=page]\")?.getAttribute(\"aria-label\"),dialog:document.querySelector(\"[role=dialog]\")?.getAttribute(\"aria-label\"),scripts:[...document.scripts].map(s=>s.src),fonts:document.fonts.status}))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "press",
+        "Escape"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "eval",
+        "JSON.stringify(Boolean(document.querySelector(\"[role=dialog]\")))"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "errors"
+      ],
+      "exit": 0,
+      "error": ""
+    },
+    {
+      "args": [
+        "console"
+      ],
+      "exit": 0,
+      "error": ""
+    }
+  ],
+  "runtime_errors": "",
+  "console": "",
+  "completed": true
+}

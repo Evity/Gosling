@@ -1,0 +1,46 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Snapshot: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+Surface: live QA HTTP service on 127.0.0.1:19081
+Root agent personally drove this surface.
+
+SCENARIO: health
+METHOD: GET /health
+curl: (7) Failed to connect to 127.0.0.1:19081 after 0 ms: Could not connect to server
+
+CURL_EXIT=7
+
+
+SCENARIO: create-without-credentials
+METHOD: POST /api/v1/games
+curl: (7) Failed to connect to 127.0.0.1:19081 after 0 ms: Could not connect to server
+
+CURL_EXIT=7
+
+
+SCENARIO: search
+METHOD: GET /api/v1/games?query=RootReview&page=1&page_size=20
+curl: (7) Failed to connect to 127.0.0.1:19081 after 0 ms: Could not connect to server
+
+CURL_EXIT=7
+
+
+SCENARIO: bad-json
+METHOD: POST /api/v1/games
+curl: (7) Failed to connect to 127.0.0.1:19081 after 0 ms: Could not connect to server
+
+CURL_EXIT=7
+
+
+SCENARIO: metrics
+METHOD: GET /metrics
+curl: (7) Failed to connect to 127.0.0.1:19081 after 0 ms: Could not connect to server
+
+CURL_EXIT=7
+
+
+SCENARIO: cleanup-delete
+METHOD: DELETE /api/v1/games/root-review-20261001
+curl: (7) Failed to connect to 127.0.0.1:19081 after 0 ms: Could not connect to server
+
+CURL_EXIT=7

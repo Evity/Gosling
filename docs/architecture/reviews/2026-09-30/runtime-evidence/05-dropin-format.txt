@@ -1,0 +1,6 @@
+Captured: 2026-10-01 Asia/Shanghai
+Read-only structural inspection of /etc/systemd/system/docker.service.d/http-proxy.conf
+dropin_exists=true
+dropin_noncomment_lines=1
+line=1 section_header_valid=false
+No raw Environment values were emitted.

@@ -1,0 +1,21 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Source snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+
+go version go1.27.1-X:nodwarf5 linux/amd64
+golangci-lint has version 2.12.2 built with go1.26.4-X:nodwarf5 from (unknown, modified: ?, mod sum: "h1:7+d1uY0bq1MU2UV3R5pW5Q7QWdcoq4naMRXM+gsJKrs=") on (unknown)
+Running linter...
+golangci-lint run ./cmd/... ./internal/... ./pkg/...
+../../../usr/lib/go/src/crypto/internal/randutil/randutil.go:11:2: could not import math/rand/v2 (/usr/lib/go/src/math/rand/v2/rand.go:213:17: method must have no type parameters) (typecheck)
+	"math/rand/v2"
+	^
+../../../usr/lib/go/src/crypto/internal/randutil/randutil.go:21:5: undefined: rand (typecheck)
+	if rand.Uint64()&1 == 1 {
+	   ^
+2 issues:
+* typecheck: 2
+make: *** [Makefile:49: lint] Error 1
+
+exit/session: {"session_id":44247}
+exit/session: {"exit_code":2}
+

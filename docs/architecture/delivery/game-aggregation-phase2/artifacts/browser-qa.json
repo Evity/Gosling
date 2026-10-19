@@ -1,0 +1,155 @@
+{
+  "observed_at": "2026-10-18T15:34:13.464Z",
+  "observations": {
+    "game_id": "game_08e6e9d6719689e239e7b3305c9f1f4f",
+    "ratings": [
+      {
+        "provider": "steam",
+        "external_id": "570",
+        "source_url": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/?input_json=%7B%22appid%22%3A570%2C%22languages%22%3A%5B%22all%22%5D%2C%22num_per_page%22%3A1%2C%22review_type%22%3A0%2C%22purchase_type%22%3A1%7D",
+        "metric": "steam_review",
+        "value": 80.42900986431962,
+        "scale_max": 100,
+        "normalized_100": 80.42900986431962,
+        "sample_count": 2799889,
+        "positive_count": 2251923,
+        "negative_count": 547966,
+        "observed_at": "2026-10-18T15:34:03.614453177Z",
+        "fetched_at": "2026-10-18T15:34:02.815823238Z"
+      }
+    ],
+    "players": [
+      {
+        "provider": "steam",
+        "external_id": "570",
+        "app_id": "570",
+        "player_count": 993579,
+        "sampled_at": "2026-10-18T15:34:02.815317899Z",
+        "fetched_at": "2026-10-18T15:34:02.594326789Z"
+      }
+    ],
+    "news": [
+      {
+        "title": "Inside the Trove of Terror",
+        "url": "https://store.steampowered.com/news/externalpost/steam_community_announcements/1846018067924633"
+      },
+      {
+        "title": "7.41f Gameplay Patch",
+        "url": "https://store.steampowered.com/news/externalpost/steam_community_announcements/1843481262705400"
+      },
+      {
+        "title": "The International 2026 Grand Champions",
+        "url": "https://store.steampowered.com/news/externalpost/steam_community_announcements/1842212951298513"
+      }
+    ],
+    "source_states": [
+      {
+        "provider": "steam",
+        "capability": "metadata",
+        "status": "not_supported",
+        "last_attempt_at": "2026-10-18T15:33:54.298550823Z"
+      },
+      {
+        "provider": "steam",
+        "capability": "ratings",
+        "status": "succeeded",
+        "last_attempt_at": "2026-10-18T15:34:03.614453177Z",
+        "last_data_at": "2026-10-18T15:34:02.815823238Z"
+      },
+      {
+        "provider": "steam",
+        "capability": "offers",
+        "status": "not_supported",
+        "last_attempt_at": "2026-10-18T15:33:54.089229318Z"
+      },
+      {
+        "provider": "steam",
+        "capability": "news",
+        "status": "succeeded",
+        "last_attempt_at": "2026-10-18T15:34:02.594182155Z",
+        "last_data_at": "2026-10-18T15:33:54.298710937Z"
+      },
+      {
+        "provider": "steam",
+        "capability": "players",
+        "status": "succeeded",
+        "last_attempt_at": "2026-10-18T15:34:02.815317899Z",
+        "last_data_at": "2026-10-18T15:34:02.594326789Z"
+      }
+    ]
+  },
+  "widths": [
+    {
+      "label": "detail",
+      "width": 1280,
+      "actual": 1280
+    },
+    {
+      "label": "jobs",
+      "width": 1280,
+      "actual": 1280
+    },
+    {
+      "label": "discover",
+      "width": 1280,
+      "actual": 1280
+    },
+    {
+      "label": "library",
+      "width": 1280,
+      "actual": 1280
+    },
+    {
+      "label": "detail",
+      "width": 768,
+      "actual": 768
+    },
+    {
+      "label": "jobs",
+      "width": 768,
+      "actual": 768
+    },
+    {
+      "label": "discover",
+      "width": 768,
+      "actual": 768
+    },
+    {
+      "label": "library",
+      "width": 768,
+      "actual": 768
+    },
+    {
+      "label": "detail",
+      "width": 375,
+      "actual": 375
+    },
+    {
+      "label": "jobs",
+      "width": 375,
+      "actual": 375
+    },
+    {
+      "label": "discover",
+      "width": 375,
+      "actual": 375
+    },
+    {
+      "label": "library",
+      "width": 375,
+      "actual": 375
+    }
+  ],
+  "missingIGDB": "DISCOVER\n发现并导入 LIVE\n\n候选结果只用于匹配建议，确认后才会写入目录。\n\nigdb 尚未配置\nsteam public\nitad not_checked\nopencritic permission_pending\nmetacritic access_unverified\n来源\n游戏名称\n搜索来源\n\nigdb · search / import / metadata / ratings / sync · 此来源缺少服务端凭据，请先配置后再读取。\n\n[SOURCE_NOT_CONFIGURED] 此来源在当前模式下不可用。\n\n重试",
+  "uncaught": [],
+  "console_errors": [],
+  "flows": [
+    "Live Steam search/import/sync",
+    "real review/player/news render",
+    "edit/restore",
+    "replace candidate Escape preserves mapping",
+    "Demo isolated empty",
+    "IGDB missing credentials",
+    "AppID zero rejected"
+  ]
+}

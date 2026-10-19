@@ -1,0 +1,10 @@
+Recorded 74 browser commands/checks
+Traceback (most recent call last):
+  File "/home/evity/Repos/Gosling/docs/architecture/delivery/architecture-completion/evidence/browser-smoke.py", line 96, in <module>
+    ui('wait','--text','github releases')
+    ~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/evity/Repos/Gosling/docs/architecture/delivery/architecture-completion/evidence/browser-smoke.py", line 14, in ui
+    if result.returncode: raise RuntimeError(result.stderr or result.stdout)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: ✗ Wait timed out after 25000ms
+

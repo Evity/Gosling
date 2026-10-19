@@ -1,0 +1,126 @@
+ M .gitignore
+ M .golangci.yml
+ M Dockerfile
+ M Makefile
+ M README.md
+ M cmd/main.go
+ M docker-compose.yml
+ M docs/api/games.md
+ M internal/app/app.go
+ M internal/application/assembler/game_assembler.go
+ M internal/application/dto/game_dto.go
+ M internal/application/service/game_service.go
+ M internal/domain/aggregate/game/game.go
+ M internal/domain/aggregate/game/game_test.go
+ M internal/domain/event/event.go
+ M internal/domain/repo/cache.go
+ M internal/domain/service/game_service.go
+ M internal/domain/value/game/currency.go
+ M internal/domain/value/game/currency_test.go
+ M internal/domain/value/game/price_history_test.go
+ M internal/infrastructure/cache/memory_cache.go
+ M internal/infrastructure/client/noop_steam.go
+ M internal/infrastructure/config/config.go
+ M internal/infrastructure/database/clickhouse.go
+ M internal/infrastructure/database/elasticsearch.go
+ M internal/infrastructure/database/mysql.go
+ M internal/infrastructure/database/redis.go
+ M internal/infrastructure/interfaces/rest/game_handler.go
+ M internal/infrastructure/mq/noop_publisher.go
+ M internal/infrastructure/persistence/clickhouse/analytics_repository.go
+ M internal/infrastructure/persistence/es/game_document.go
+ M internal/infrastructure/persistence/memory/game_repository.go
+ M internal/infrastructure/persistence/mysql/game_repository.go
+ M internal/infrastructure/persistence/mysql/review_repository.go
+ M internal/infrastructure/persistence/mysql/user_repository.go
+ M internal/infrastructure/persistence/redis/cache.go
+ M internal/infrastructure/persistence/redis/lock.go
+ M internal/infrastructure/wire/wire.go
+ M pkg/errors/errors.go
+ M web/frontend/index.html
+ M web/frontend/package.json
+ M web/frontend/src/App.css
+ M web/frontend/src/App.tsx
+ M web/frontend/src/api/gameApi.ts
+ M web/frontend/src/components/GameCard.tsx
+ M web/frontend/src/components/GameForm.tsx
+ M web/frontend/src/components/PriceModal.tsx
+ M web/frontend/src/hooks/useGames.ts
+ M web/frontend/src/index.css
+ M web/frontend/src/main.tsx
+ M web/frontend/src/types/game.ts
+ M web/frontend/vite.config.ts
+?? .dockerignore
+?? .env.example
+?? .github/prompts/
+?? .github/skills/
+?? .omo/
+?? .opencode/
+?? AGENTS.md
+?? DESIGN.md
+?? docker-compose.learning.yml
+?? docs/api/platform.md
+?? docs/architecture/
+?? docs/setup/
+?? docs/superpowers/
+?? internal/app/frontend_test.go
+?? internal/app/learning.go
+?? internal/app/learning_test.go
+?? internal/app/router.go
+?? internal/application/assembler/file_assembler.go
+?? internal/application/assembler/platform.go
+?? internal/application/dto/file_dto.go
+?? internal/application/dto/game_dto_test.go
+?? internal/application/dto/platform.go
+?? internal/application/platformfiles/
+?? internal/application/service/game_commands.go
+?? internal/application/service/game_commands_test.go
+?? internal/application/service/game_concurrency_test.go
+?? internal/application/service/game_queries.go
+?? internal/application/service/game_search_test.go
+?? internal/application/service/game_sync.go
+?? internal/application/service/platform.go
+?? internal/application/service/platform_orders.go
+?? internal/application/service/platform_orders_test.go
+?? internal/application/service/platform_payment_test.go
+?? internal/application/service/platform_payments.go
+?? internal/application/service/platform_runs.go
+?? internal/application/service/platform_runs_test.go
+?? internal/domain/aggregate/game/snapshot.go
+?? internal/domain/aggregate/game/snapshot_test.go
+?? internal/domain/platform/
+?? internal/domain/repo/game_store.go
+?? internal/infrastructure/client/connectors/
+?? internal/infrastructure/client/stripelearning/
+?? internal/infrastructure/client/supabaselearning/
+?? internal/infrastructure/config/learning.go
+?? internal/infrastructure/config/learning_test.go
+?? internal/infrastructure/interfaces/rest/files_handler.go
+?? internal/infrastructure/interfaces/rest/game_handler_test.go
+?? internal/infrastructure/interfaces/rest/learning_access.go
+?? internal/infrastructure/interfaces/rest/learning_access_test.go
+?? internal/infrastructure/interfaces/rest/learning_contract.go
+?? internal/infrastructure/interfaces/rest/platform.go
+?? internal/infrastructure/interfaces/rest/platform_errors.go
+?? internal/infrastructure/interfaces/rest/supabase_auth.go
+?? internal/infrastructure/interfaces/rest/supabase_auth_test.go
+?? internal/infrastructure/observability/
+?? internal/infrastructure/persistence/localfiles/
+?? internal/infrastructure/persistence/memory/game_mutation_test.go
+?? internal/infrastructure/persistence/memory/game_query.go
+?? internal/infrastructure/persistence/memory/game_query_repository.go
+?? internal/infrastructure/persistence/memory/game_query_test.go
+?? internal/infrastructure/persistence/memory/game_repository_test.go
+?? internal/infrastructure/persistence/memory/game_store_boundary_test.go
+?? internal/infrastructure/persistence/platformfile/
+?? opencode.json
+?? openspec/
+?? package.json
+?? web/frontend/src/api/platform.ts
+?? web/frontend/src/api/platformClient.ts
+?? web/frontend/src/api/platformParserPrimitives.ts
+?? web/frontend/src/api/platformParsers.ts
+?? web/frontend/src/components/ExecutionDetails.tsx
+?? web/frontend/src/components/ui.tsx
+?? web/frontend/src/navigation.ts
+?? web/frontend/src/pages/

@@ -1,0 +1,6 @@
+time="2026-10-04T09:26:13+08:00" level=warning msg="buildx Docker CLI plugin not found: falling back to the classic builder. BuildKit-only build features (multi-arch, secrets, ssh, additional contexts, ...) will not be available"
+ Image gosling-learning-gosling Building 
+ Image gosling-learning-gosling Building 
+Sending build context to Docker daemon  524.5kBSending build context to Docker daemon  1.049MBSending build context to Docker daemon  1.573MBSending build context to Docker daemon  2.098MBSending build context to Docker daemon  3.147MBSending build context to Docker daemon  3.602MB
+Step 1/26 : FROM node:22-alpine AS frontend
+

@@ -1,0 +1,13 @@
+{
+  "session": "gosling-final-binding-qa",
+  "owner": "/root/manual_qa_final_binding",
+  "registered_at": "2026-10-09T12:10:47.787720+00:00",
+  "registered_before_open": true,
+  "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+  "source_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+  "status": "closed",
+  "only_owned_session_may_be_closed": true,
+  "closed_at": "2026-10-09T12:11:36.642710+00:00",
+  "token_cleared": true,
+  "storage_empty": true
+}

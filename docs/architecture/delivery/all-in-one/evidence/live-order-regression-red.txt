@@ -1,0 +1,5 @@
+--- FAIL: TestExistingLiveProductCannotOrderWhenLiveDisabled (0.00s)
+    platform_orders_test.go:22: error=<nil>, want live disabled
+FAIL
+FAIL	GList/internal/application/service	0.003s
+FAIL

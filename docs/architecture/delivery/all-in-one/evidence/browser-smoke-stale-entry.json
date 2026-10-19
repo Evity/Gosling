@@ -1,0 +1,507 @@
+[
+  {
+    "command": [
+      "open",
+      "http://127.0.0.1:19084/#games"
+    ],
+    "exit": 0,
+    "output": "✓ Gosling Learning Workspace\n  http://127.0.0.1:19084/#games",
+    "error": ""
+  },
+  {
+    "command": [
+      "set",
+      "viewport",
+      "1280",
+      "900"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "console",
+      "--clear"
+    ],
+    "exit": 0,
+    "output": "✓ Console log cleared",
+    "error": ""
+  },
+  {
+    "command": [
+      "errors",
+      "--clear"
+    ],
+    "exit": 0,
+    "output": "",
+    "error": ""
+  },
+  {
+    "command": [
+      "snapshot",
+      "-i"
+    ],
+    "exit": 0,
+    "output": "- generic \"GGoslinglearning workspaceWORKSPACEOverviewIntegrationsCommerce / OrdersBillingNotificationsAISupaba\" [ref=e239] clickable [onclick]\n  - button \"Overview\" [ref=e245]\n  - button \"Integrations\" [ref=e246]\n  - button \"Commerce / Orders\" [ref=e247]\n  - button \"Billing\" [ref=e248]\n  - button \"Notifications\" [ref=e249]\n  - button \"AI\" [ref=e250]\n  - button \"Supabase\" [ref=e251]\n  - button \"Files\" [ref=e252]\n  - button \"Games\" [ref=e253]\n  - button \"Activity\" [ref=e254]\n  - textbox \"Admin token\" [ref=e240]\n  - button \"保存并刷新\" [ref=e241]\n  - button \"清除\" [ref=e242]\n  - button \"刷新\" [ref=e255]\n  - heading \"Games\" [level=1, ref=e243]\n  - button \"添加游戏\" [ref=e244]\n  - heading \"游戏目录\" [level=2, ref=e256]\n  - textbox \"搜索游戏\" [ref=e259]\n  - button \"搜索\" [ref=e260]\n  - button \"上一页\" [disabled, ref=e257]\n  - button \"下一页\" [disabled, ref=e258]",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "添加游戏",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "fill",
+      "#id",
+      "999903"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "fill",
+      "#name",
+      "最终浏览器游戏"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "fill",
+      "#description",
+      "游戏创建和编辑验收"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "添加",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--fn",
+      "!document.querySelector(\"[role=dialog]\")"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "command": [
+      "eval",
+      "Boolean(document.body.innerText.includes(\"最终浏览器游戏\"))"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "verified": "game created",
+    "pass": true
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "编辑",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "eval",
+      "Boolean(document.querySelector(\"#name\").disabled)"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "verified": "game name immutable",
+    "pass": true
+  },
+  {
+    "command": [
+      "fill",
+      "#description",
+      "游戏描述编辑已验证"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "保存",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--fn",
+      "!document.querySelector(\"[role=dialog]\")"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "command": [
+      "eval",
+      "Boolean(document.body.innerText.includes(\"游戏描述编辑已验证\"))"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "verified": "game description updated",
+    "pass": true
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "价格",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "fill",
+      "#price",
+      "9.99"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "select",
+      "#currency",
+      "USD"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "snapshot",
+      "-i"
+    ],
+    "exit": 0,
+    "output": "- generic \"GGoslinglearning workspaceWORKSPACEOverviewIntegrationsCommerce / OrdersBillingNotificationsAISupaba\" [ref=e239] clickable [onclick]\n  - button \"Overview\" [ref=e245]\n  - button \"Integrations\" [ref=e246]\n  - button \"Commerce / Orders\" [ref=e247]\n  - button \"Billing\" [ref=e248]\n  - button \"Notifications\" [ref=e249]\n  - button \"AI\" [ref=e250]\n  - button \"Supabase\" [ref=e251]\n  - button \"Files\" [ref=e252]\n  - button \"Games\" [ref=e253]\n  - button \"Activity\" [ref=e254]\n  - textbox \"Admin token\" [ref=e240]\n  - button \"保存并刷新\" [ref=e241]\n  - button \"清除\" [ref=e242]\n  - button \"刷新\" [ref=e255]\n  - heading \"Games\" [level=1, ref=e243]\n  - button \"添加游戏\" [ref=e244]\n  - heading \"游戏目录\" [level=2, ref=e256]\n  - textbox \"搜索游戏\" [ref=e259]\n  - button \"搜索\" [ref=e260]\n  - heading \"最终浏览器游戏\" [level=3, ref=e267]\n  - button \"价格\" [ref=e268]\n  - button \"编辑\" [ref=e269]\n  - button \"删除\" [ref=e270]\n  - button \"上一页\" [disabled, ref=e271]\n  - button \"下一页\" [disabled, ref=e272]\n  - dialog \"更新价格 - 最终浏览器游戏\" [ref=e266] clickable [onclick]\n    - heading \"更新价格 - 最终浏览器游戏\" [level=2, ref=e273]\n    - combobox \"货币\" [expanded=false, ref=e276]: USD\n      - option \"USD\" [selected, ref=e278]\n      - option \"CNY\" [ref=e279]\n      - option \"EUR\" [ref=e280]\n      - option \"JPY\" [ref=e281]\n      - option \"GBP\" [ref=e282]\n    - spinbutton \"价格\" [required, ref=e277]: 9.989999771118164\n    - button \"取消\" [ref=e274]\n    - button \"更新价格\" [ref=e275]",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "更新价格",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--fn",
+      "!document.querySelector(\"[role=dialog]\")"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "command": [
+      "eval",
+      "Boolean(document.body.innerText.includes(\"9.99\"))"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "verified": "price updated",
+    "pass": true
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Notifications",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "label",
+      "消息正文",
+      "fill",
+      "最终浏览器 Slack Demo",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "select",
+      ".utility-form label:first-child select",
+      "demo"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "select",
+      ".utility-form label:nth-child(2) select",
+      "slack"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "eval",
+      "Boolean(document.querySelectorAll(\".utility-form select\").length===2)"
+    ],
+    "exit": 0,
+    "output": "true",
+    "error": ""
+  },
+  {
+    "verified": "provider remains selectable",
+    "pass": true
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "发送 Demo 通知",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--text",
+      "demo notification accepted"
+    ],
+    "exit": 0,
+    "output": "demo notification accepted",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "AI",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "label",
+      "文本",
+      "fill",
+      "最终浏览器 AI 中文摘要",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "生成摘要",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--text",
+      "demo summary: 最终浏览器 AI 中文摘要"
+    ],
+    "exit": 0,
+    "output": "demo summary: 最终浏览器 AI 中文摘要",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Supabase",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "登录",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--text",
+      "已登录 learner@example.test"
+    ],
+    "exit": 0,
+    "output": "已登录 learner@example.test",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "label",
+      "Title",
+      "fill",
+      "最终浏览器 Supabase record",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "label",
+      "Body",
+      "fill",
+      "Demo 不写云数据库",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "find",
+      "role",
+      "button",
+      "click",
+      "--name",
+      "Create record",
+      "--exact"
+    ],
+    "exit": 0,
+    "output": "✓ Done",
+    "error": ""
+  },
+  {
+    "command": [
+      "wait",
+      "--text",
+      "Supabase learning note"
+    ],
+    "exit": 1,
+    "output": "",
+    "error": "✗ Wait timed out after 25000ms"
+  }
+]

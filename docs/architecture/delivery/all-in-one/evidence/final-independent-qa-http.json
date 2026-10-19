@@ -1,0 +1,1653 @@
+{
+  "checked_at": "2026-10-09T06:59:23.721441+00:00",
+  "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+  "source_binding_sha256": "6ecccadf42e60413a2b20a270c0615f05df19baee2f46cb1be1e1f7acdb5cdc1",
+  "proxy": "disabled via ProxyHandler({})",
+  "results": [
+    {
+      "id": "health",
+      "port": 19084,
+      "path": "/health",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 63,
+      "response": {
+        "mode": "learning",
+        "status": "ok",
+        "time": "2026-10-09T06:59:23Z"
+      }
+    },
+    {
+      "id": "public-meta",
+      "port": 19084,
+      "path": "/api/v1/platform/meta",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 91,
+      "response": {
+        "allow_live": true,
+        "auth_required": false,
+        "game_storage": "memory",
+        "persistence": "json_file"
+      }
+    },
+    {
+      "id": "public-catalog",
+      "port": 19084,
+      "path": "/api/v1/platform/integrations",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 10820,
+      "response": [
+        {
+          "id": "github",
+          "name": "GitHub",
+          "category": "development",
+          "description": "Public repository and release data",
+          "documentation_url": "https://docs.github.com/en/rest",
+          "required_env": [],
+          "missing_env": [],
+          "configuration": "public",
+          "actions": [
+            {
+              "id": "releases",
+              "label": "Releases",
+              "description": "List repository releases",
+              "mutating": false,
+              "required_env": [],
+              "fields": [
+                {
+                  "key": "repo",
+                  "label": "Repository",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "golang/go",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shopify",
+          "name": "Shopify",
+          "category": "commerce",
+          "description": "Products from a Shopify store",
+          "documentation_url": "https://shopify.dev/docs/api/admin-graphql",
+          "required_env": [
+            "SHOPIFY_STORE_DOMAIN",
+            "SHOPIFY_ACCESS_TOKEN"
+          ],
+          "missing_env": [
+            "SHOPIFY_STORE_DOMAIN",
+            "SHOPIFY_ACCESS_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "products",
+              "label": "Products",
+              "description": "Read the first ten products",
+              "mutating": false,
+              "required_env": [
+                "SHOPIFY_STORE_DOMAIN",
+                "SHOPIFY_ACCESS_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "stripe",
+          "name": "Stripe",
+          "category": "payments",
+          "description": "Test balance information",
+          "documentation_url": "https://docs.stripe.com/api/balance",
+          "required_env": [
+            "STRIPE_SECRET_KEY"
+          ],
+          "missing_env": [
+            "STRIPE_SECRET_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "balance",
+              "label": "Balance",
+              "description": "Read test balance",
+              "mutating": false,
+              "required_env": [
+                "STRIPE_SECRET_KEY"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "supabase",
+          "name": "Supabase",
+          "category": "database",
+          "description": "Auth, PostgREST notes, and private learning assets",
+          "documentation_url": "https://supabase.com/docs",
+          "required_env": [
+            "SUPABASE_URL",
+            "SUPABASE_PUBLISHABLE_KEY"
+          ],
+          "missing_env": [
+            "SUPABASE_URL",
+            "SUPABASE_PUBLISHABLE_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "profile",
+              "label": "Profile",
+              "description": "Read the authenticated Supabase user",
+              "mutating": false,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": []
+            },
+            {
+              "id": "list_records",
+              "label": "List records",
+              "description": "List owned learning notes",
+              "mutating": false,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": []
+            },
+            {
+              "id": "create_record",
+              "label": "Create record",
+              "description": "Create an owned learning note",
+              "mutating": true,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Title",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "body",
+                  "label": "Body",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            },
+            {
+              "id": "list_files",
+              "label": "List files",
+              "description": "List owned learning assets",
+              "mutating": false,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "path",
+                  "label": "Path",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            },
+            {
+              "id": "upload_text",
+              "label": "Upload text",
+              "description": "Upload a text asset under the user's folder",
+              "mutating": true,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "path",
+                  "label": "Filename",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "text",
+                  "label": "Text",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "igdb",
+          "name": "IGDB",
+          "category": "games",
+          "description": "Game catalog search",
+          "documentation_url": "https://api-docs.igdb.com",
+          "required_env": [
+            "TWITCH_CLIENT_ID",
+            "TWITCH_CLIENT_SECRET"
+          ],
+          "missing_env": [
+            "TWITCH_CLIENT_ID",
+            "TWITCH_CLIENT_SECRET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "games",
+              "label": "Games",
+              "description": "Search games",
+              "mutating": false,
+              "required_env": [
+                "TWITCH_CLIENT_ID",
+                "TWITCH_CLIENT_SECRET"
+              ],
+              "fields": [
+                {
+                  "key": "query",
+                  "label": "Query",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tmdb",
+          "name": "TMDB",
+          "category": "movies",
+          "description": "Popular movie titles",
+          "documentation_url": "https://developer.themoviedb.org/docs",
+          "required_env": [
+            "TMDB_API_KEY"
+          ],
+          "missing_env": [
+            "TMDB_API_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "popular",
+              "label": "Popular",
+              "description": "List popular movies",
+              "mutating": false,
+              "required_env": [
+                "TMDB_API_KEY"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "category": "video",
+          "description": "Video search",
+          "documentation_url": "https://developers.google.com/youtube/v3",
+          "required_env": [
+            "YOUTUBE_API_KEY"
+          ],
+          "missing_env": [
+            "YOUTUBE_API_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "search",
+              "label": "Search",
+              "description": "Search public videos",
+              "mutating": false,
+              "required_env": [
+                "YOUTUBE_API_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "query",
+                  "label": "Query",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "notion",
+          "name": "Notion",
+          "category": "productivity",
+          "description": "Search Notion pages",
+          "documentation_url": "https://developers.notion.com",
+          "required_env": [
+            "NOTION_API_KEY"
+          ],
+          "missing_env": [
+            "NOTION_API_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "search",
+              "label": "Search",
+              "description": "Search pages",
+              "mutating": false,
+              "required_env": [
+                "NOTION_API_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "query",
+                  "label": "Query",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "resend",
+          "name": "Resend",
+          "category": "messaging",
+          "description": "Send transactional email",
+          "documentation_url": "https://resend.com/docs",
+          "required_env": [
+            "RESEND_API_KEY",
+            "RESEND_FROM"
+          ],
+          "missing_env": [
+            "RESEND_API_KEY",
+            "RESEND_FROM"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "email",
+              "label": "Email",
+              "description": "Send an email",
+              "mutating": true,
+              "required_env": [
+                "RESEND_API_KEY",
+                "RESEND_FROM"
+              ],
+              "fields": [
+                {
+                  "key": "to",
+                  "label": "To",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "subject",
+                  "label": "Subject",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "body",
+                  "label": "Body",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slack",
+          "name": "Slack",
+          "category": "messaging",
+          "description": "Send a Slack notification",
+          "documentation_url": "https://api.slack.com",
+          "required_env": [
+            "SLACK_BOT_TOKEN",
+            "SLACK_CHANNEL"
+          ],
+          "missing_env": [
+            "SLACK_BOT_TOKEN",
+            "SLACK_CHANNEL"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "notify",
+              "label": "Notify",
+              "description": "Send a message",
+              "mutating": true,
+              "required_env": [
+                "SLACK_BOT_TOKEN",
+                "SLACK_CHANNEL"
+              ],
+              "fields": [
+                {
+                  "key": "message",
+                  "label": "Message",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "channel",
+                  "label": "Channel",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "discord",
+          "name": "Discord",
+          "category": "messaging",
+          "description": "Send a Discord notification",
+          "documentation_url": "https://discord.com/developers/docs",
+          "required_env": [
+            "DISCORD_WEBHOOK_URL"
+          ],
+          "missing_env": [
+            "DISCORD_WEBHOOK_URL"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "notify",
+              "label": "Notify",
+              "description": "Send a message",
+              "mutating": true,
+              "required_env": [
+                "DISCORD_WEBHOOK_URL"
+              ],
+              "fields": [
+                {
+                  "key": "message",
+                  "label": "Message",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "twilio",
+          "name": "Twilio",
+          "category": "messaging",
+          "description": "Read Twilio account status",
+          "documentation_url": "https://www.twilio.com/docs/usage/api",
+          "required_env": [
+            "TWILIO_ACCOUNT_SID",
+            "TWILIO_AUTH_TOKEN"
+          ],
+          "missing_env": [
+            "TWILIO_ACCOUNT_SID",
+            "TWILIO_AUTH_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "account",
+              "label": "Account",
+              "description": "Read account status",
+              "mutating": false,
+              "required_env": [
+                "TWILIO_ACCOUNT_SID",
+                "TWILIO_AUTH_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "cloudinary",
+          "name": "Cloudinary",
+          "category": "media",
+          "description": "List Cloudinary resources",
+          "documentation_url": "https://cloudinary.com/documentation/admin_api",
+          "required_env": [
+            "CLOUDINARY_CLOUD_NAME",
+            "CLOUDINARY_API_KEY",
+            "CLOUDINARY_API_SECRET"
+          ],
+          "missing_env": [
+            "CLOUDINARY_CLOUD_NAME",
+            "CLOUDINARY_API_KEY",
+            "CLOUDINARY_API_SECRET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "resources",
+              "label": "Resources",
+              "description": "List resources",
+              "mutating": false,
+              "required_env": [
+                "CLOUDINARY_CLOUD_NAME",
+                "CLOUDINARY_API_KEY",
+                "CLOUDINARY_API_SECRET"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "openai",
+          "name": "OpenAI",
+          "category": "ai",
+          "description": "Summarize supplied text",
+          "documentation_url": "https://platform.openai.com/docs/api-reference/responses",
+          "required_env": [
+            "OPENAI_API_KEY",
+            "OPENAI_MODEL"
+          ],
+          "missing_env": [
+            "OPENAI_API_KEY",
+            "OPENAI_MODEL"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "summarize",
+              "label": "Summarize",
+              "description": "Summarize text",
+              "mutating": true,
+              "required_env": [
+                "OPENAI_API_KEY",
+                "OPENAI_MODEL"
+              ],
+              "fields": [
+                {
+                  "key": "text",
+                  "label": "Text",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "google-calendar",
+          "name": "Google Calendar",
+          "category": "productivity",
+          "description": "Read calendar events",
+          "documentation_url": "https://developers.google.com/calendar/api",
+          "required_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "missing_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "events",
+              "label": "Events",
+              "description": "List events",
+              "mutating": false,
+              "required_env": [
+                "GOOGLE_ACCESS_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "google-drive",
+          "name": "Google Drive",
+          "category": "storage",
+          "description": "Read Drive files",
+          "documentation_url": "https://developers.google.com/drive/api",
+          "required_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "missing_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "files",
+              "label": "Files",
+              "description": "List files",
+              "mutating": false,
+              "required_env": [
+                "GOOGLE_ACCESS_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "name": "Amazon S3",
+          "category": "storage",
+          "description": "List S3 objects",
+          "documentation_url": "https://docs.aws.amazon.com/AmazonS3/latest/API",
+          "required_env": [
+            "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY",
+            "AWS_REGION",
+            "AWS_S3_BUCKET"
+          ],
+          "missing_env": [
+            "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY",
+            "AWS_REGION",
+            "AWS_S3_BUCKET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "objects",
+              "label": "Objects",
+              "description": "List objects",
+              "mutating": false,
+              "required_env": [
+                "AWS_ACCESS_KEY_ID",
+                "AWS_SECRET_ACCESS_KEY",
+                "AWS_REGION",
+                "AWS_S3_BUCKET"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "name": "Cloudflare R2",
+          "category": "storage",
+          "description": "List R2 objects",
+          "documentation_url": "https://developers.cloudflare.com/r2/api/s3/api",
+          "required_env": [
+            "CLOUDFLARE_ACCOUNT_ID",
+            "R2_ACCESS_KEY_ID",
+            "R2_SECRET_ACCESS_KEY",
+            "R2_BUCKET"
+          ],
+          "missing_env": [
+            "CLOUDFLARE_ACCOUNT_ID",
+            "R2_ACCESS_KEY_ID",
+            "R2_SECRET_ACCESS_KEY",
+            "R2_BUCKET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "objects",
+              "label": "Objects",
+              "description": "List objects",
+              "mutating": false,
+              "required_env": [
+                "CLOUDFLARE_ACCOUNT_ID",
+                "R2_ACCESS_KEY_ID",
+                "R2_SECRET_ACCESS_KEY",
+                "R2_BUCKET"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "paypal",
+          "name": "PayPal",
+          "category": "payments",
+          "description": "Get sandbox token status",
+          "documentation_url": "https://developer.paypal.com/api/rest/",
+          "required_env": [
+            "PAYPAL_CLIENT_ID",
+            "PAYPAL_CLIENT_SECRET"
+          ],
+          "missing_env": [
+            "PAYPAL_CLIENT_ID",
+            "PAYPAL_CLIENT_SECRET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "token",
+              "label": "Token",
+              "description": "Get sandbox token status",
+              "mutating": false,
+              "required_env": [
+                "PAYPAL_CLIENT_ID",
+                "PAYPAL_CLIENT_SECRET"
+              ],
+              "fields": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "protected-unauthorized",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations",
+      "expected_status": 401,
+      "actual_status": 401,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 64,
+      "response": {
+        "code": "UNAUTHORIZED",
+        "message": "Administrator token required"
+      }
+    },
+    {
+      "id": "protected-wrong-token",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations",
+      "expected_status": 401,
+      "actual_status": 401,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 64,
+      "response": {
+        "code": "UNAUTHORIZED",
+        "message": "Administrator token required"
+      }
+    },
+    {
+      "id": "protected-authorized",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 10820,
+      "response": [
+        {
+          "id": "github",
+          "name": "GitHub",
+          "category": "development",
+          "description": "Public repository and release data",
+          "documentation_url": "https://docs.github.com/en/rest",
+          "required_env": [],
+          "missing_env": [],
+          "configuration": "public",
+          "actions": [
+            {
+              "id": "releases",
+              "label": "Releases",
+              "description": "List repository releases",
+              "mutating": false,
+              "required_env": [],
+              "fields": [
+                {
+                  "key": "repo",
+                  "label": "Repository",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "golang/go",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "shopify",
+          "name": "Shopify",
+          "category": "commerce",
+          "description": "Products from a Shopify store",
+          "documentation_url": "https://shopify.dev/docs/api/admin-graphql",
+          "required_env": [
+            "SHOPIFY_STORE_DOMAIN",
+            "SHOPIFY_ACCESS_TOKEN"
+          ],
+          "missing_env": [
+            "SHOPIFY_STORE_DOMAIN",
+            "SHOPIFY_ACCESS_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "products",
+              "label": "Products",
+              "description": "Read the first ten products",
+              "mutating": false,
+              "required_env": [
+                "SHOPIFY_STORE_DOMAIN",
+                "SHOPIFY_ACCESS_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "stripe",
+          "name": "Stripe",
+          "category": "payments",
+          "description": "Test balance information",
+          "documentation_url": "https://docs.stripe.com/api/balance",
+          "required_env": [
+            "STRIPE_SECRET_KEY"
+          ],
+          "missing_env": [
+            "STRIPE_SECRET_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "balance",
+              "label": "Balance",
+              "description": "Read test balance",
+              "mutating": false,
+              "required_env": [
+                "STRIPE_SECRET_KEY"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "supabase",
+          "name": "Supabase",
+          "category": "database",
+          "description": "Auth, PostgREST notes, and private learning assets",
+          "documentation_url": "https://supabase.com/docs",
+          "required_env": [
+            "SUPABASE_URL",
+            "SUPABASE_PUBLISHABLE_KEY"
+          ],
+          "missing_env": [
+            "SUPABASE_URL",
+            "SUPABASE_PUBLISHABLE_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "profile",
+              "label": "Profile",
+              "description": "Read the authenticated Supabase user",
+              "mutating": false,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": []
+            },
+            {
+              "id": "list_records",
+              "label": "List records",
+              "description": "List owned learning notes",
+              "mutating": false,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": []
+            },
+            {
+              "id": "create_record",
+              "label": "Create record",
+              "description": "Create an owned learning note",
+              "mutating": true,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "title",
+                  "label": "Title",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "body",
+                  "label": "Body",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            },
+            {
+              "id": "list_files",
+              "label": "List files",
+              "description": "List owned learning assets",
+              "mutating": false,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "path",
+                  "label": "Path",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            },
+            {
+              "id": "upload_text",
+              "label": "Upload text",
+              "description": "Upload a text asset under the user's folder",
+              "mutating": true,
+              "required_env": [
+                "SUPABASE_URL",
+                "SUPABASE_PUBLISHABLE_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "path",
+                  "label": "Filename",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "text",
+                  "label": "Text",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "igdb",
+          "name": "IGDB",
+          "category": "games",
+          "description": "Game catalog search",
+          "documentation_url": "https://api-docs.igdb.com",
+          "required_env": [
+            "TWITCH_CLIENT_ID",
+            "TWITCH_CLIENT_SECRET"
+          ],
+          "missing_env": [
+            "TWITCH_CLIENT_ID",
+            "TWITCH_CLIENT_SECRET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "games",
+              "label": "Games",
+              "description": "Search games",
+              "mutating": false,
+              "required_env": [
+                "TWITCH_CLIENT_ID",
+                "TWITCH_CLIENT_SECRET"
+              ],
+              "fields": [
+                {
+                  "key": "query",
+                  "label": "Query",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tmdb",
+          "name": "TMDB",
+          "category": "movies",
+          "description": "Popular movie titles",
+          "documentation_url": "https://developer.themoviedb.org/docs",
+          "required_env": [
+            "TMDB_API_KEY"
+          ],
+          "missing_env": [
+            "TMDB_API_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "popular",
+              "label": "Popular",
+              "description": "List popular movies",
+              "mutating": false,
+              "required_env": [
+                "TMDB_API_KEY"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "youtube",
+          "name": "YouTube",
+          "category": "video",
+          "description": "Video search",
+          "documentation_url": "https://developers.google.com/youtube/v3",
+          "required_env": [
+            "YOUTUBE_API_KEY"
+          ],
+          "missing_env": [
+            "YOUTUBE_API_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "search",
+              "label": "Search",
+              "description": "Search public videos",
+              "mutating": false,
+              "required_env": [
+                "YOUTUBE_API_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "query",
+                  "label": "Query",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "notion",
+          "name": "Notion",
+          "category": "productivity",
+          "description": "Search Notion pages",
+          "documentation_url": "https://developers.notion.com",
+          "required_env": [
+            "NOTION_API_KEY"
+          ],
+          "missing_env": [
+            "NOTION_API_KEY"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "search",
+              "label": "Search",
+              "description": "Search pages",
+              "mutating": false,
+              "required_env": [
+                "NOTION_API_KEY"
+              ],
+              "fields": [
+                {
+                  "key": "query",
+                  "label": "Query",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "resend",
+          "name": "Resend",
+          "category": "messaging",
+          "description": "Send transactional email",
+          "documentation_url": "https://resend.com/docs",
+          "required_env": [
+            "RESEND_API_KEY",
+            "RESEND_FROM"
+          ],
+          "missing_env": [
+            "RESEND_API_KEY",
+            "RESEND_FROM"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "email",
+              "label": "Email",
+              "description": "Send an email",
+              "mutating": true,
+              "required_env": [
+                "RESEND_API_KEY",
+                "RESEND_FROM"
+              ],
+              "fields": [
+                {
+                  "key": "to",
+                  "label": "To",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "subject",
+                  "label": "Subject",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "body",
+                  "label": "Body",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "slack",
+          "name": "Slack",
+          "category": "messaging",
+          "description": "Send a Slack notification",
+          "documentation_url": "https://api.slack.com",
+          "required_env": [
+            "SLACK_BOT_TOKEN",
+            "SLACK_CHANNEL"
+          ],
+          "missing_env": [
+            "SLACK_BOT_TOKEN",
+            "SLACK_CHANNEL"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "notify",
+              "label": "Notify",
+              "description": "Send a message",
+              "mutating": true,
+              "required_env": [
+                "SLACK_BOT_TOKEN",
+                "SLACK_CHANNEL"
+              ],
+              "fields": [
+                {
+                  "key": "message",
+                  "label": "Message",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                },
+                {
+                  "key": "channel",
+                  "label": "Channel",
+                  "placeholder": "",
+                  "required": false,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "discord",
+          "name": "Discord",
+          "category": "messaging",
+          "description": "Send a Discord notification",
+          "documentation_url": "https://discord.com/developers/docs",
+          "required_env": [
+            "DISCORD_WEBHOOK_URL"
+          ],
+          "missing_env": [
+            "DISCORD_WEBHOOK_URL"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "notify",
+              "label": "Notify",
+              "description": "Send a message",
+              "mutating": true,
+              "required_env": [
+                "DISCORD_WEBHOOK_URL"
+              ],
+              "fields": [
+                {
+                  "key": "message",
+                  "label": "Message",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "twilio",
+          "name": "Twilio",
+          "category": "messaging",
+          "description": "Read Twilio account status",
+          "documentation_url": "https://www.twilio.com/docs/usage/api",
+          "required_env": [
+            "TWILIO_ACCOUNT_SID",
+            "TWILIO_AUTH_TOKEN"
+          ],
+          "missing_env": [
+            "TWILIO_ACCOUNT_SID",
+            "TWILIO_AUTH_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "account",
+              "label": "Account",
+              "description": "Read account status",
+              "mutating": false,
+              "required_env": [
+                "TWILIO_ACCOUNT_SID",
+                "TWILIO_AUTH_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "cloudinary",
+          "name": "Cloudinary",
+          "category": "media",
+          "description": "List Cloudinary resources",
+          "documentation_url": "https://cloudinary.com/documentation/admin_api",
+          "required_env": [
+            "CLOUDINARY_CLOUD_NAME",
+            "CLOUDINARY_API_KEY",
+            "CLOUDINARY_API_SECRET"
+          ],
+          "missing_env": [
+            "CLOUDINARY_CLOUD_NAME",
+            "CLOUDINARY_API_KEY",
+            "CLOUDINARY_API_SECRET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "resources",
+              "label": "Resources",
+              "description": "List resources",
+              "mutating": false,
+              "required_env": [
+                "CLOUDINARY_CLOUD_NAME",
+                "CLOUDINARY_API_KEY",
+                "CLOUDINARY_API_SECRET"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "openai",
+          "name": "OpenAI",
+          "category": "ai",
+          "description": "Summarize supplied text",
+          "documentation_url": "https://platform.openai.com/docs/api-reference/responses",
+          "required_env": [
+            "OPENAI_API_KEY",
+            "OPENAI_MODEL"
+          ],
+          "missing_env": [
+            "OPENAI_API_KEY",
+            "OPENAI_MODEL"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "summarize",
+              "label": "Summarize",
+              "description": "Summarize text",
+              "mutating": true,
+              "required_env": [
+                "OPENAI_API_KEY",
+                "OPENAI_MODEL"
+              ],
+              "fields": [
+                {
+                  "key": "text",
+                  "label": "Text",
+                  "placeholder": "",
+                  "required": true,
+                  "default": "",
+                  "secret": false
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "google-calendar",
+          "name": "Google Calendar",
+          "category": "productivity",
+          "description": "Read calendar events",
+          "documentation_url": "https://developers.google.com/calendar/api",
+          "required_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "missing_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "events",
+              "label": "Events",
+              "description": "List events",
+              "mutating": false,
+              "required_env": [
+                "GOOGLE_ACCESS_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "google-drive",
+          "name": "Google Drive",
+          "category": "storage",
+          "description": "Read Drive files",
+          "documentation_url": "https://developers.google.com/drive/api",
+          "required_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "missing_env": [
+            "GOOGLE_ACCESS_TOKEN"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "files",
+              "label": "Files",
+              "description": "List files",
+              "mutating": false,
+              "required_env": [
+                "GOOGLE_ACCESS_TOKEN"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "s3",
+          "name": "Amazon S3",
+          "category": "storage",
+          "description": "List S3 objects",
+          "documentation_url": "https://docs.aws.amazon.com/AmazonS3/latest/API",
+          "required_env": [
+            "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY",
+            "AWS_REGION",
+            "AWS_S3_BUCKET"
+          ],
+          "missing_env": [
+            "AWS_ACCESS_KEY_ID",
+            "AWS_SECRET_ACCESS_KEY",
+            "AWS_REGION",
+            "AWS_S3_BUCKET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "objects",
+              "label": "Objects",
+              "description": "List objects",
+              "mutating": false,
+              "required_env": [
+                "AWS_ACCESS_KEY_ID",
+                "AWS_SECRET_ACCESS_KEY",
+                "AWS_REGION",
+                "AWS_S3_BUCKET"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "r2",
+          "name": "Cloudflare R2",
+          "category": "storage",
+          "description": "List R2 objects",
+          "documentation_url": "https://developers.cloudflare.com/r2/api/s3/api",
+          "required_env": [
+            "CLOUDFLARE_ACCOUNT_ID",
+            "R2_ACCESS_KEY_ID",
+            "R2_SECRET_ACCESS_KEY",
+            "R2_BUCKET"
+          ],
+          "missing_env": [
+            "CLOUDFLARE_ACCOUNT_ID",
+            "R2_ACCESS_KEY_ID",
+            "R2_SECRET_ACCESS_KEY",
+            "R2_BUCKET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "objects",
+              "label": "Objects",
+              "description": "List objects",
+              "mutating": false,
+              "required_env": [
+                "CLOUDFLARE_ACCOUNT_ID",
+                "R2_ACCESS_KEY_ID",
+                "R2_SECRET_ACCESS_KEY",
+                "R2_BUCKET"
+              ],
+              "fields": []
+            }
+          ]
+        },
+        {
+          "id": "paypal",
+          "name": "PayPal",
+          "category": "payments",
+          "description": "Get sandbox token status",
+          "documentation_url": "https://developer.paypal.com/api/rest/",
+          "required_env": [
+            "PAYPAL_CLIENT_ID",
+            "PAYPAL_CLIENT_SECRET"
+          ],
+          "missing_env": [
+            "PAYPAL_CLIENT_ID",
+            "PAYPAL_CLIENT_SECRET"
+          ],
+          "configuration": "not_configured",
+          "actions": [
+            {
+              "id": "token",
+              "label": "Token",
+              "description": "Get sandbox token status",
+              "mutating": false,
+              "required_env": [
+                "PAYPAL_CLIENT_ID",
+                "PAYPAL_CLIENT_SECRET"
+              ],
+              "fields": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "protected-meta",
+      "port": 19085,
+      "path": "/api/v1/platform/meta",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 91,
+      "response": {
+        "allow_live": false,
+        "auth_required": true,
+        "game_storage": "memory",
+        "persistence": "json_file"
+      }
+    },
+    {
+      "id": "protected-overview",
+      "port": 19085,
+      "path": "/api/v1/platform/overview",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 99,
+      "response": {
+        "product_count": 3,
+        "order_count": 0,
+        "run_count": 0,
+        "provider_count": 19,
+        "revenue": [],
+        "recent_runs": []
+      }
+    },
+    {
+      "id": "live-disabled",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations/github/run",
+      "expected_status": 403,
+      "actual_status": 403,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 59,
+      "response": {
+        "code": "live_disabled",
+        "message": "live requests disabled"
+      }
+    },
+    {
+      "id": "unknown-provider",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations/unknown-provider/run",
+      "expected_status": 404,
+      "actual_status": 404,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 60,
+      "response": {
+        "code": "not_found",
+        "message": "platform resource not found"
+      }
+    },
+    {
+      "id": "unknown-action",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations/github/run",
+      "expected_status": 404,
+      "actual_status": 404,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 60,
+      "response": {
+        "code": "not_found",
+        "message": "platform resource not found"
+      }
+    },
+    {
+      "id": "malformed-json",
+      "port": 19085,
+      "path": "/api/v1/platform/integrations/github/run",
+      "expected_status": 400,
+      "actual_status": 400,
+      "pass": true,
+      "content_type": "application/json; charset=utf-8",
+      "cache_control": null,
+      "bytes": 59,
+      "response": {
+        "code": "invalid_input",
+        "message": "invalid platform input"
+      }
+    },
+    {
+      "id": "index-no-store",
+      "port": 19084,
+      "path": "/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "bytes": 569
+    },
+    {
+      "id": "future-modified-since",
+      "port": 19084,
+      "path": "/",
+      "expected_status": 200,
+      "actual_status": 200,
+      "pass": true,
+      "content_type": "text/html; charset=utf-8",
+      "cache_control": "no-store",
+      "bytes": 569
+    }
+  ]
+}

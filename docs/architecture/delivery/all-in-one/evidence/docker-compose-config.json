@@ -1,0 +1,5 @@
+{
+  "date": "2026-10-09",
+  "command": "docker compose -f docker-compose.learning.yml config --quiet",
+  "exit": 0
+}

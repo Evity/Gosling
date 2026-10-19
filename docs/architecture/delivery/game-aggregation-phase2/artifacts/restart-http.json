@@ -1,0 +1,30 @@
+{
+  "observed_at": "2026-10-18T15:39:11Z",
+  "restart": "PASS",
+  "live_total": 1,
+  "demo_total": 0,
+  "sync_status": "succeeded",
+  "results": [
+    {
+      "provider": "steam",
+      "capability": "news",
+      "status": "succeeded",
+      "fetched_at": "2026-10-18T15:39:06.110623209Z"
+    },
+    {
+      "provider": "steam",
+      "capability": "players",
+      "status": "succeeded",
+      "fetched_at": "2026-10-18T15:39:09.12272763Z"
+    },
+    {
+      "provider": "steam",
+      "capability": "ratings",
+      "status": "succeeded",
+      "fetched_at": "2026-10-18T15:39:09.432606369Z"
+    }
+  ],
+  "ratings_count": 1,
+  "players_count": 1,
+  "news_count": 3
+}

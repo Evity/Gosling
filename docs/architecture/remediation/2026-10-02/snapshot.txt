@@ -1,0 +1,5 @@
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Source manifest SHA-256: 249aad8e9dbc951f866c91395b9f31f9f2f2823dc3a498e31e1d55d17528f4c6
+Tracked diff SHA-256: 4af01205a9cea1442b3183cef36e4719d82588aef00ca40b22c7dbfafd9dc637
+Manifest covers 64 Go/product config files, including untracked new Go files.
+Post-review correction: 3 test diagnostic strings cancelled -> canceled; no product code or test condition changed.

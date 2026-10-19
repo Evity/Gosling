@@ -1,0 +1,47 @@
+--- before/web/frontend/src/App.css
++++ after/web/frontend/src/App.css
+@@ -162,6 +162,10 @@
+ 	padding: 8px;
+ 	font-size: 12px;
+ }
++.sidebar .button {
++	color: inherit;
++	border-color: #34564e;
++}
+ .main-content {
+ 	min-width: 0;
+ }
+--- before/internal/infrastructure/client/connectors/catalog.go
++++ after/internal/infrastructure/client/connectors/catalog.go
+@@ -9,7 +9,7 @@
+ }
+ 
+ var specs = []providerSpec{
+-	{providerGitHub, "GitHub", "development", "Public repository and release data", "https://docs.github.com/en/rest", []string{githubTokenEnv}, []platform.Action{{ID: actionReleases, Label: "Releases", Description: "List repository releases", RequiredEnv: []string{githubTokenEnv}, Fields: []platform.InputField{{Key: "repo", Label: "Repository", Default: "golang/go"}}}}},
++	{providerGitHub, "GitHub", "development", "Public repository and release data", "https://docs.github.com/en/rest", nil, []platform.Action{{ID: actionReleases, Label: "Releases", Description: "List repository releases", Fields: []platform.InputField{{Key: "repo", Label: "Repository", Default: "golang/go"}}}}},
+ 	{providerShopify, "Shopify", "commerce", "Products from a Shopify store", "https://shopify.dev/docs/api/admin-graphql", []string{shopifyStoreDomainEnv, shopifyAccessTokenEnv}, []platform.Action{{ID: "products", Label: "Products", Description: "Read the first ten products", RequiredEnv: []string{shopifyStoreDomainEnv, shopifyAccessTokenEnv}}}},
+ 	{"stripe", "Stripe", "payments", "Test balance information", "https://docs.stripe.com/api/balance", []string{"STRIPE_SECRET_KEY"}, []platform.Action{{ID: "balance", Label: "Balance", Description: "Read test balance", RequiredEnv: []string{"STRIPE_SECRET_KEY"}}}},
+ 	{providerSupabase, "Supabase", "database", "Supabase data and storage", "https://supabase.com/docs", []string{supabaseURLEnv, "SUPABASE_PUBLISHABLE_KEY"}, []platform.Action{{ID: "auth", Label: "Auth", Description: "Supabase authentication"}, {ID: "records", Label: "Records", Description: "Read PostgREST records"}, {ID: storageAction, Label: "Storage", Description: "List storage objects"}}},
+@@ -50,7 +50,7 @@
+ 		if len(p.MissingEnv) == 0 {
+ 			p.Configuration = configuredState
+ 		}
+-		if spec.id == providerGitHub && len(p.MissingEnv) == 1 && p.MissingEnv[0] == githubTokenEnv {
++		if spec.id == providerGitHub && lookup(githubTokenEnv) == "" {
+ 			p.Configuration = "public"
+ 		}
+ 		result = append(result, p)
+--- before/internal/infrastructure/client/connectors/connectors_test.go
++++ after/internal/infrastructure/client/connectors/connectors_test.go
+@@ -68,6 +68,11 @@
+ }
+ 
+ func TestGitHubPublicLiveWithoutToken(t *testing.T) {
++	for _, provider := range New(Options{}).Catalog() {
++		if provider.ID == providerGitHub && (provider.Configuration != "public" || len(provider.RequiredEnv) != 0 || len(provider.MissingEnv) != 0 || len(provider.Actions[0].RequiredEnv) != 0) {
++			t.Fatalf("public GitHub must not require credentials: %+v", provider)
++		}
++	}
+ 	client := &http.Client{Transport: roundTrip(func(req *http.Request) (*http.Response, error) {
+ 		if req.Header.Get("Authorization") != "" {
+ 			t.Fatalf("public request sent authorization")

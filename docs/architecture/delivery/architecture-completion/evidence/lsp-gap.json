@@ -1,0 +1,13 @@
+{
+  "date": "2026-10-12",
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "LSP daemon unreachable: LSP daemon did not become reachable at /home/evity/.omo/lsp-daemon/v0.1.0/daemon.sock.\nThe MCP server is a thin proxy and never runs language servers in-process.\nSocket: /home/evity/.omo/lsp-daemon/v0.1.0/daemon.sock\nLogs: /home/evity/.omo/lsp-daemon/v0.1.0/daemon.log\nThe daemon is auto-started on demand and will be retried on the next request."
+      }
+    ],
+    "isError": true
+  },
+  "alternative": "Go build, vet, lint and race/shuffle tests using GOTOOLCHAIN=go1.26.4"
+}

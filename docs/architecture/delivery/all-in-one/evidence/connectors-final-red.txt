@@ -1,0 +1,14 @@
+--- FAIL: TestS3SignatureMatchesIndependentDerivation (0.00s)
+    objects_signing_test.go:39: signature does not match independent derivation: got AWS4-HMAC-SHA256 Credential=access/20261003/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=3c64534a79ed5a1cc2331cbbc66540e61996239e7e9be145a4b8985611988aa2 want AWS4-HMAC-SHA256 Credential=access/20261003/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=c9a15d5b992e460579d4752304ea3e2ebb28c92a1d476a8960851138bf7398a7
+--- FAIL: TestR2ListsConfiguredBucket (0.00s)
+    objects_signing_test.go:46: wrong R2 bucket URL: https://account.r2.cloudflarestorage.com?list-type=2&max-keys=10
+--- FAIL: TestOpenAIProjectsTextAcrossTypedOutput (0.00s)
+    --- FAIL: TestOpenAIProjectsTextAcrossTypedOutput/reasoning_before_text (0.00s)
+        openai_test.go:37: result={Summary: Items:[] Text: Products:[]} err=provider request failed
+    --- FAIL: TestOpenAIProjectsTextAcrossTypedOutput/refusal_has_no_usable_text (0.00s)
+        openai_test.go:34: expected upstream error, got {Summary:openai summary Items:[] Text: Products:[]} <nil>
+    --- FAIL: TestOpenAIProjectsTextAcrossTypedOutput/empty_text_is_not_success (0.00s)
+        openai_test.go:34: expected upstream error, got {Summary:openai summary Items:[] Text:   Products:[]} <nil>
+FAIL
+FAIL	GList/internal/infrastructure/client/connectors	0.015s
+FAIL

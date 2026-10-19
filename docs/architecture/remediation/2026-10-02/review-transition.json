@@ -1,0 +1,25 @@
+{
+  "date": "2026-10-02",
+  "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+  "reviewed_source_manifest_sha256": "f62b2c5262a842e6170633bd1b4942fef63761f3c5c8d076d8b82853a9e0cd12",
+  "final_source_manifest_sha256": "249aad8e9dbc951f866c91395b9f31f9f2f2823dc3a498e31e1d55d17528f4c6",
+  "changed_file": "internal/infrastructure/persistence/memory/game_store_boundary_test.go",
+  "reviewed_file_sha256": "aecd20e267d746c397f3f3e700034d1adf9418ce7d750a42bd03d3deebf72c6e",
+  "final_file_sha256": "9553a5eaee18f3fb03f6f8a1bf59efe27c51259dd8ad7c5573a349027cfb260d",
+  "changes": [
+    {
+      "before": "cancelled callback error=",
+      "after": "canceled callback error="
+    },
+    {
+      "before": "cancelled mutation committed state:",
+      "after": "canceled mutation committed state:"
+    },
+    {
+      "before": "cancelled repository access error=",
+      "after": "canceled repository access error="
+    }
+  ],
+  "proof": "Reverse only these three diagnostic strings and recompute the manifest: it matches the exact reviewer-attested manifest hash. Product code and test predicates are unchanged.",
+  "verified_by": "/root"
+}

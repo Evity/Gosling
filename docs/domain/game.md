@@ -259,3 +259,21 @@ type GameQueryRepository interface {
 - ✅ 解耦业务逻辑
 - ✅ 支持异步处理
 - ✅ 便于审计追踪
+
+
+## 多来源目录模型
+
+`GameAgg` 是兼容接口模型；当前 Games 聚合目录使用 `CatalogGame` 和 `CatalogState`，具体存储决策见 [ADR 0004](../architecture/adr/0004-game-catalog-source-provenance.md) 与 [ADR 0005](../architecture/adr/0005-live-game-source-workers.md)。旧模型中的 Metacritic / OpenCritic 字段不代表这两个来源已经接入。
+
+| 类型 | 当前职责与约束 |
+| --- | --- |
+| `CatalogGame` | 本地稳定身份；资料修订与人工修订分开。来源不能覆盖人工字段。Steam 本地 AppID 引用使用 `unknown` 类型，不推断基础版或发行信息 |
+| `ExternalGameLink` | 每游戏每 provider 一个当前已确认映射；外部 ID 在同模式、同 provider 下唯一。更换时递增映射修订 |
+| `SuggestedSourceLink` | IGDB 返回的关联建议；未经人工确认不能成为 Steam 映射 |
+| `SourceStamp` | 模式、游戏、映射 ID / 修订、provider、外部 ID 和实际来源 URL；来源 URL 缺失时不编造 |
+| `RatingSnapshot` | 指标和量尺独立保存；0 与缺失值区分。Steam 正评、负评和总样本非负，并校验总和一致 |
+| `PlayerSample` / `NewsItem` | 保存实际玩家样本或新闻标题、链接与时间；当前投影仅取有效映射的最新观测，新闻去重排序 |
+| `SourceState` | 按能力记录状态、尝试时间、最近有数据时间、错误码与可选重试时间；失败和 `no_data` 不伪造新数据时间 |
+| `SyncJob` | 持久化来源映射和人工修订快照、各能力进度、所属启动实例、领取次数与取消意图；取消或修订变化后，迟到数据无法提交 |
+
+`LiveGameSource` 是领域端口，外部 HTTP 协议、认证、重试和响应解析均在 infrastructure 实现。application 编排任务并通过 `CatalogStore.Transact` 提交。Demo 与 Live 数据及幂等记录保持隔离；新增字段是 schema 1 的可选扩展。

@@ -1,0 +1,4 @@
+ok  	GList/internal/application/platformauth	0.020s
+ok  	GList/internal/infrastructure/client/supabaselearning	0.017s
+ok  	GList/internal/infrastructure/interfaces/rest	0.010s
+ok  	GList/internal/app	0.014s

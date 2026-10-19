@@ -1,0 +1,3 @@
+ok  	GList/internal/domain/platform	1.008s
+ok  	GList/internal/infrastructure/persistence/platformfile	1.013s
+ok  	GList/internal/application/service	1.089s

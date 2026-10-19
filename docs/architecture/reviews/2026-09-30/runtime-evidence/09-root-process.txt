@@ -1,0 +1,19 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Command: go build -o /tmp/gosling-review-20261001-DMwGyk/root-qa-gosling ./cmd/main.go
+Working directory: immutable source snapshot
+EXIT_CODE=0
+
+Command: PORT=19082 /tmp/gosling-review-20261001-DMwGyk/root-qa-gosling -config configs/config.yaml
+Observed: Gosling listening on 19082; HTTP requests in 08-root-manual-http.txt.
+Recovered panic: runtime error: slice bounds out of range [:-100]
+Call site: internal/application/service/game_service.go:120
+SearchGames: matches[start:end]
+
+Command: /tmp/gosling-review-20261001-DMwGyk/root-qa-gosling -h
+Usage: -config string, default configs/config.yaml
+EXIT_CODE=0
+
+Cleanup: Ctrl-C to exact owned exec session 58428
+Observed: Shutting down server... Server exited
+EXIT_CODE=0

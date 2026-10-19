@@ -1,0 +1,43 @@
+Running linter...
+golangci-lint run ./cmd/... ./internal/... ./pkg/...
+internal/application/platformauth/service.go:90:64: string `demo-password` has 6 occurrences, make it a constant (goconst)
+	if input.Email != "learner@example.test" || input.Password != "demo-password" {
+	                                                              ^
+internal/domain/platform/order_test.go:82:8: shadow: declaration of "restore" shadows declaration at line 78 (govet)
+	if _, restore, err := paid.ApplyPayment(paymentEvent(orderStatusCanceled)); err != ErrConflict || restore {
+	      ^
+internal/domain/platform/order_test.go:140:17: shadow: declaration of "err" shadows declaration at line 136 (govet)
+	if _, restore, err := paid.ApplyPayment(paymentEvent(orderStatusCanceled)); err != ErrConflict || restore {
+	               ^
+internal/infrastructure/persistence/platformfile/payment_noop_test.go:73:5: shadow: declaration of "err" shadows declaration at line 68 (govet)
+	if err := s.SaveProduct(context.Background(), product); err != nil {
+	   ^
+internal/infrastructure/persistence/platformfile/store_test.go:62:5: shadow: declaration of "err" shadows declaration at line 57 (govet)
+	if err := s.SaveProduct(ctx, product); err != nil {
+	   ^
+internal/infrastructure/persistence/platformfile/store_test.go:77:5: shadow: declaration of "err" shadows declaration at line 57 (govet)
+	if err := s.AttachCheckout(ctx, order.ID, platform.CheckoutSession{ID: "session-1", URL: "https://pay.test"}); err != nil {
+	   ^
+internal/infrastructure/persistence/platformfile/store_test.go:100:8: shadow: declaration of "err" shadows declaration at line 57 (govet)
+	if _, err := s.ApplyPayment(ctx, paid); err != platform.ErrConflict {
+	      ^
+internal/infrastructure/persistence/platformfile/store_test.go:120:5: shadow: declaration of "err" shadows declaration at line 115 (govet)
+	if err := s.SaveProduct(ctx, product); err != nil {
+	   ^
+internal/infrastructure/persistence/platformfile/store_test.go:148:5: shadow: declaration of "err" shadows declaration at line 143 (govet)
+	if err := s.SaveProduct(ctx, product); err != nil {
+	   ^
+internal/infrastructure/persistence/platformfile/store_test.go:160:5: shadow: declaration of "err" shadows declaration at line 143 (govet)
+	if err := s.AttachCheckout(ctx, order.ID, session); err != nil {
+	   ^
+internal/infrastructure/persistence/platformfile/store_test.go:169:15: shadow: declaration of "err" shadows declaration at line 143 (govet)
+	if accepted, err := s.ApplyPayment(ctx, event); err == nil || accepted {
+	             ^
+internal/infrastructure/persistence/platformfile/persistence.go:64:6: func intentFor is unused (unused)
+func intentFor(o platform.Order) platform.CheckoutIntent {
+     ^
+12 issues:
+* goconst: 1
+* govet: 10
+* unused: 1
+make: *** [Makefile:65: lint] Error 1

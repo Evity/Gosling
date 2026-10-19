@@ -1,0 +1,95 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "source_manifest_sha256": "03d84d63a47831d7cf5d6902b0d0cf6bf76807fc7e4c702b98b95d6397308a3d",
+    "source_files": 185
+  },
+  "session": "gosling-architecture-completion-manual-qa-20261012",
+  "target": "http://127.0.0.1:19095/?qa=manual-qa#overview",
+  "viewport": {
+    "width": 375,
+    "height": 900
+  },
+  "actual_scenarios": 10,
+  "checks": [
+    {
+      "id": "B01",
+      "surface": "mobile browser",
+      "scenario": "Fresh protected navigation without admin token",
+      "result": "PASS",
+      "observed": "Unauthorized state displayed with 重试 control; document scrollWidth was 375"
+    },
+    {
+      "id": "B02",
+      "surface": "mobile browser",
+      "scenario": "Admin token save and refresh",
+      "result": "PASS",
+      "observed": "Fixture token accepted; Products, Orders, Runs, and Providers metrics loaded"
+    },
+    {
+      "id": "B03",
+      "surface": "mobile browser",
+      "scenario": "Integrations Releases dialog",
+      "result": "PASS",
+      "observed": "Live option was disabled while protected metadata reported allow_live=false"
+    },
+    {
+      "id": "B04",
+      "surface": "mobile browser",
+      "scenario": "GitHub Releases Demo action",
+      "result": "PASS",
+      "observed": "Demo result showed DEMO, succeeded, github/releases, and one result item"
+    },
+    {
+      "id": "B05",
+      "surface": "mobile browser",
+      "scenario": "Supabase Demo login",
+      "result": "PASS",
+      "observed": "Login displayed 已登录 learner@example.test without an access token in visible text"
+    },
+    {
+      "id": "B06",
+      "surface": "mobile browser",
+      "scenario": "Supabase Demo Profile action",
+      "result": "PASS",
+      "observed": "Profile Demo action displayed Demo Supabase profile and learner@example.test"
+    },
+    {
+      "id": "B07",
+      "surface": "mobile browser",
+      "scenario": "Supabase logout",
+      "result": "PASS",
+      "observed": "注销 returned the page to the login state"
+    },
+    {
+      "id": "B08",
+      "surface": "mobile browser",
+      "scenario": "Admin token clear",
+      "result": "PASS",
+      "observed": "清除 emptied the field, restored unauthorized state, and left local/session storage with zero keys"
+    },
+    {
+      "id": "B09",
+      "surface": "browser diagnostics",
+      "scenario": "Console and uncaught page errors",
+      "result": "PASS",
+      "observed": "errors and console commands returned empty output after navigation and actions"
+    },
+    {
+      "id": "B10",
+      "surface": "browser lifecycle",
+      "scenario": "Owned session cleanup",
+      "result": "PASS",
+      "observed": "Only named session was closed; session info reported active=false"
+    }
+  ],
+  "screenshots": [
+    "independent-qa-unauthorized.png",
+    "independent-qa-authenticated.png",
+    "independent-qa-demo.png",
+    "independent-qa-cleared.png"
+  ],
+  "credential_hygiene": "Fixture fill output was not recorded; screenshots contain no token value; storage and cookies were cleared before close; auth headers and cookie values are absent",
+  "visual_scope": "Bounded mobile interaction smoke; no claim of full visual fresh approval",
+  "all_passed": true
+}

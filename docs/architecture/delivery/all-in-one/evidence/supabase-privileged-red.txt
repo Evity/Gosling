@@ -1,0 +1,19 @@
+--- FAIL: TestPrivilegedCredentialsNeverReachSupabase (0.01s)
+    --- FAIL: TestPrivilegedCredentialsNeverReachSupabase/legacy_privileged_key (0.00s)
+        privileged_test.go:27: privileged credential sent upstream
+        privileged_test.go:33: expected credential rejection, got provider request failed
+    --- FAIL: TestPrivilegedCredentialsNeverReachSupabase/secret_key (0.00s)
+        privileged_test.go:27: privileged credential sent upstream
+        privileged_test.go:33: expected credential rejection, got provider request failed
+    --- FAIL: TestPrivilegedCredentialsNeverReachSupabase/legacy_static_access_token (0.00s)
+        privileged_test.go:27: privileged credential sent upstream
+        privileged_test.go:33: expected credential rejection, got provider request failed
+    --- FAIL: TestPrivilegedCredentialsNeverReachSupabase/secret_access_token (0.00s)
+        privileged_test.go:27: privileged credential sent upstream
+        privileged_test.go:33: expected credential rejection, got provider request failed
+    --- FAIL: TestPrivilegedCredentialsNeverReachSupabase/privileged_session_token (0.00s)
+        privileged_test.go:27: privileged credential sent upstream
+        privileged_test.go:33: expected credential rejection, got provider request failed
+FAIL
+FAIL	GList/internal/infrastructure/client/supabaselearning	0.013s
+FAIL

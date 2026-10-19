@@ -1,0 +1,383 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "03d84d63a47831d7cf5d6902b0d0cf6bf76807fc7e4c702b98b95d6397308a3d",
+    "files": 185,
+    "date": "2026-10-12",
+    "previous_worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "baseline_diff_sha256": "67a19ce725344c3e6f2fa43e3569a461cc93050240b315e3760a6273de60fd5e"
+  },
+  "completed": true,
+  "checks": [
+    {
+      "case": "full HEAD unchanged",
+      "pass": true
+    },
+    {
+      "case": "manifest identity",
+      "pass": true
+    },
+    {
+      "case": "185 source files unchanged",
+      "pass": true
+    },
+    {
+      "case": "fresh build",
+      "pass": true
+    },
+    {
+      "case": "fresh vet",
+      "pass": true
+    },
+    {
+      "case": "fresh race",
+      "pass": true
+    },
+    {
+      "case": "fresh lint",
+      "pass": true
+    },
+    {
+      "case": "HTTP126 local checks",
+      "pass": true
+    },
+    {
+      "case": "HTTP source delta is ADR only",
+      "pass": true
+    },
+    {
+      "case": "root browser completed106 records",
+      "pass": true
+    },
+    {
+      "case": "independent-qa-http.json",
+      "pass": true
+    },
+    {
+      "case": "independent-qa-browser.json",
+      "pass": true
+    },
+    {
+      "case": "persistence-restart.json",
+      "pass": true
+    },
+    {
+      "case": "cleanup.json",
+      "pass": true
+    },
+    {
+      "case": "CLI exit codes",
+      "pass": true
+    },
+    {
+      "case": "current ledger context",
+      "pass": true
+    },
+    {
+      "case": "context artifact hash",
+      "pass": true
+    },
+    {
+      "case": "current ledger code",
+      "pass": true
+    },
+    {
+      "case": "code artifact hash",
+      "pass": true
+    },
+    {
+      "case": "current ledger goal",
+      "pass": true
+    },
+    {
+      "case": "goal artifact hash",
+      "pass": true
+    },
+    {
+      "case": "current ledger security",
+      "pass": true
+    },
+    {
+      "case": "security artifact hash",
+      "pass": true
+    },
+    {
+      "case": "current ledger manual-qa",
+      "pass": true
+    },
+    {
+      "case": "manual-qa artifact hash",
+      "pass": true
+    },
+    {
+      "case": "current ledger debugging-runtime-audit",
+      "pass": true
+    },
+    {
+      "case": "debugging-runtime-audit artifact hash",
+      "pass": true
+    },
+    {
+      "case": "current ledger evidence-crosscheck",
+      "pass": true
+    },
+    {
+      "case": "evidence-crosscheck artifact hash",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/changed-files.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link ../../adr/0003-auth-application-and-payment-domain.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link ../../../api/platform.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link ../../../setup/supabase.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-build.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-build.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-vet.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-vet.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-race.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-race.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-lint.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/final-go-lint.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/http-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/browser-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/supabase-mobile.png",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link manual-qa.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/independent-qa-http.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/independent-qa-browser.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/persistence-restart.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/cli-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/cleanup.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/runtime-ownership.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/browser-smoke-initial.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/browser-smoke.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/payment-domain-red.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/payment-domain-green.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/payment-noop-negative-control.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/app-auth-flow-first.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link auth-final-lint.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/lsp-gap.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/worktree-diff-check.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/coverage.out",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/coverage.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/coverage-functions.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/source-binding.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link evidence/source-manifest.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link review-ledger.jsonl",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link context-review-rejected.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link current-review.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link manual-qa.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/REPORT.md link ../all-in-one/REPORT.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link REPORT.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link current-review.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link manual-qa.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link evidence/source-binding.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link evidence/changed-files.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link review-ledger.jsonl",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link evidence/http-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link evidence/browser-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link evidence/persistence-restart.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/README.md link evidence/cleanup.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/http-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/browser-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link manual-qa.md",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/persistence-restart.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/cli-smoke.json",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/payment-noop-negative-control.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/final-source-check.txt",
+      "pass": true
+    },
+    {
+      "case": "docs/architecture/delivery/architecture-completion/runtime-audit.md link evidence/cleanup.json",
+      "pass": true
+    },
+    {
+      "case": "all plan steps completed",
+      "pass": true
+    },
+    {
+      "case": "owned runtime cleaned",
+      "pass": true
+    }
+  ],
+  "passed": 90,
+  "total": 90,
+  "report_sha256": "94ddd5b0d02f2ec75b2067719fe664524ac3919efc991c2e3ee417f3ae2dc24b",
+  "limitations": [
+    "coverage40.9 below80",
+    "domain/platform86.3 below90",
+    "LSP unavailable",
+    "no current Docker/cloud/multi-instance acceptance",
+    "pre-existing .golangci.yml EOF blank diff-check warning preserved"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "session": "gosling-all-in-one-review-qa",
+  "owner": "delivery_manual_qa",
+  "purpose": "Independent final manual QA browser session",
+  "registered_before_open": true,
+  "runtime_base": "http://127.0.0.1:19084",
+  "protected_base": "http://127.0.0.1:19085",
+  "token": "fixture: learning-admin-token (redacted from artifacts)",
+  "status": "registered"
+}

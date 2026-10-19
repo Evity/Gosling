@@ -1,0 +1,67 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "03d84d63a47831d7cf5d6902b0d0cf6bf76807fc7e4c702b98b95d6397308a3d",
+    "files": 185,
+    "date": "2026-10-12",
+    "previous_worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "baseline_diff_sha256": "67a19ce725344c3e6f2fa43e3569a461cc93050240b315e3760a6273de60fd5e"
+  },
+  "completed": true,
+  "checks": [
+    {
+      "case": "exact registered temporary root",
+      "pass": true
+    },
+    {
+      "case": "owned root browser closed",
+      "pass": true
+    },
+    {
+      "case": "independent browser previously closed",
+      "pass": true
+    },
+    {
+      "case": "process.json executable identity",
+      "pass": true
+    },
+    {
+      "case": "process.json process exited",
+      "pass": true
+    },
+    {
+      "case": "protected-process.json executable identity",
+      "pass": true
+    },
+    {
+      "case": "protected-process.json process exited",
+      "pass": true
+    },
+    {
+      "case": "owned port 19094 released",
+      "pass": true
+    },
+    {
+      "case": "owned port 19095 released",
+      "pass": true
+    },
+    {
+      "case": "owned temporary root removed",
+      "pass": true
+    },
+    {
+      "case": "owned journal identity",
+      "pass": true
+    },
+    {
+      "case": "owned debug journal removed",
+      "pass": true
+    }
+  ],
+  "stopped_pids": [
+    42742,
+    21595
+  ],
+  "closed_root_browser": "gosling-architecture-iengcldv",
+  "scope": "only exact registered temporary runtime, journal and generated QA bytecode; project delivery evidence preserved"
+}

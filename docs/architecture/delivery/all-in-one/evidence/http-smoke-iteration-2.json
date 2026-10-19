@@ -1,0 +1,545 @@
+{
+  "completed": false,
+  "checks": [
+    {
+      "case": "health",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "healthy",
+      "pass": true
+    },
+    {
+      "case": "metadata",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "mode metadata",
+      "pass": true
+    },
+    {
+      "case": "catalog",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "19 providers",
+      "pass": true
+    },
+    {
+      "case": "github/releases demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items github/releases",
+      "pass": true
+    },
+    {
+      "case": "shopify/products demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items shopify/products",
+      "pass": true
+    },
+    {
+      "case": "stripe/balance demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items stripe/balance",
+      "pass": true
+    },
+    {
+      "case": "supabase/profile demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items supabase/profile",
+      "pass": true
+    },
+    {
+      "case": "supabase/list_records demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items supabase/list_records",
+      "pass": true
+    },
+    {
+      "case": "supabase/create_record demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items supabase/create_record",
+      "pass": true
+    },
+    {
+      "case": "supabase/list_files demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items supabase/list_files",
+      "pass": true
+    },
+    {
+      "case": "supabase/upload_text demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items supabase/upload_text",
+      "pass": true
+    },
+    {
+      "case": "igdb/games demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items igdb/games",
+      "pass": true
+    },
+    {
+      "case": "tmdb/popular demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items tmdb/popular",
+      "pass": true
+    },
+    {
+      "case": "youtube/search demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items youtube/search",
+      "pass": true
+    },
+    {
+      "case": "notion/search demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items notion/search",
+      "pass": true
+    },
+    {
+      "case": "resend/email demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items resend/email",
+      "pass": true
+    },
+    {
+      "case": "slack/notify demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items slack/notify",
+      "pass": true
+    },
+    {
+      "case": "discord/notify demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items discord/notify",
+      "pass": true
+    },
+    {
+      "case": "twilio/account demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items twilio/account",
+      "pass": true
+    },
+    {
+      "case": "cloudinary/resources demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items cloudinary/resources",
+      "pass": true
+    },
+    {
+      "case": "openai/summarize demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items openai/summarize",
+      "pass": true
+    },
+    {
+      "case": "google-calendar/events demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items google-calendar/events",
+      "pass": true
+    },
+    {
+      "case": "google-drive/files demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items google-drive/files",
+      "pass": true
+    },
+    {
+      "case": "s3/objects demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items s3/objects",
+      "pass": true
+    },
+    {
+      "case": "r2/objects demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items r2/objects",
+      "pass": true
+    },
+    {
+      "case": "paypal/token demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "result mode/status/items paypal/token",
+      "pass": true
+    },
+    {
+      "case": "Shopify demo import",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "Shopify demo imported",
+      "pass": true
+    },
+    {
+      "case": "negative product price",
+      "status": 400,
+      "expected": 400,
+      "pass": true
+    },
+    {
+      "case": "demo order",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "server integer price",
+      "pass": true
+    },
+    {
+      "case": "demo paid",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "demo pay idempotent",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "demo paid state",
+      "pass": true
+    },
+    {
+      "case": "demo cannot Stripe checkout",
+      "status": 403,
+      "expected": 403,
+      "pass": true
+    },
+    {
+      "case": "mixed product mode",
+      "status": 409,
+      "expected": 409,
+      "pass": true
+    },
+    {
+      "case": "stock unavailable",
+      "status": 409,
+      "expected": 409,
+      "pass": true
+    },
+    {
+      "case": "Paid fixture product",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Paid fixture order",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Paid fixture missing Stripe key",
+      "status": 502,
+      "expected": 502,
+      "pass": true
+    },
+    {
+      "case": "Paid fixture pending order",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "Paid fixture intent persisted before upstream call",
+      "pass": true
+    },
+    {
+      "case": "evt_paid_qa",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "signed paid accepted",
+      "pass": true
+    },
+    {
+      "case": "evt_paid_qa",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "signed event duplicate",
+      "pass": true
+    },
+    {
+      "case": "evt_paid_mismatch",
+      "status": 409,
+      "expected": 409,
+      "pass": true
+    },
+    {
+      "case": "evt_paid_expire",
+      "status": 409,
+      "expected": 409,
+      "pass": true
+    },
+    {
+      "case": "Expired fixture product",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Expired fixture order",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Expired fixture missing Stripe key",
+      "status": 502,
+      "expected": 502,
+      "pass": true
+    },
+    {
+      "case": "Expired fixture pending order",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "Expired fixture intent persisted before upstream call",
+      "pass": true
+    },
+    {
+      "case": "evt_expired_qa",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "stock after expiry",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "expired stock restored",
+      "pass": true
+    },
+    {
+      "case": "evt_expired_paid",
+      "status": 409,
+      "expected": 409,
+      "pass": true
+    },
+    {
+      "case": "Async failure fixture product",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Async failure fixture order",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Async failure fixture missing Stripe key",
+      "status": 502,
+      "expected": 502,
+      "pass": true
+    },
+    {
+      "case": "Async failure fixture pending order",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "Async failure fixture intent persisted before upstream call",
+      "pass": true
+    },
+    {
+      "case": "evt_async_failed",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "Zero amount fixture product",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Zero amount fixture order",
+      "status": 201,
+      "expected": 201,
+      "pass": true
+    },
+    {
+      "case": "Zero amount fixture missing Stripe key",
+      "status": 502,
+      "expected": 502,
+      "pass": true
+    },
+    {
+      "case": "Zero amount fixture pending order",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "Zero amount fixture intent persisted before upstream call",
+      "pass": true
+    },
+    {
+      "case": "evt_zero_paid",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "resend notification demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "slack notification demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "discord notification demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "AI demo",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "missing OpenAI credentials",
+      "status": 502,
+      "expected": 502,
+      "pass": true
+    },
+    {
+      "case": "Supabase demo login",
+      "status": 200,
+      "expected": 200,
+      "pass": true
+    },
+    {
+      "case": "safe auth cookie",
+      "pass": false
+    }
+  ],
+  "passed": 101,
+  "total": 102
+}

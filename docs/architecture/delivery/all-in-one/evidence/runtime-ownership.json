@@ -1,0 +1,13 @@
+{
+  "temporary_root": "/tmp/gosling-delivery-v7sbanj5",
+  "ports": [
+    19084,
+    19085
+  ],
+  "browser_session": "gosling-delivery-v7sbanj5",
+  "purpose": "owned final keyboard/browser QA",
+  "status": "cleaned",
+  "date": "2026-10-09",
+  "cleaned_at": "2026-10-09T12:16:21.106476+00:00",
+  "cleanup_receipt": "cleanup.json"
+}

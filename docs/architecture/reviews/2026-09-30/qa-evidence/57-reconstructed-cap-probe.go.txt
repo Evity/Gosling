@@ -1,0 +1,72 @@
+package service_test
+
+import (
+	"context"
+	"fmt"
+	"testing"
+
+	"GList/internal/application/dto"
+	service "GList/internal/application/service"
+	gameAgg "GList/internal/domain/aggregate/game"
+	valueObject "GList/internal/domain/value/game"
+	"GList/internal/infrastructure/cache"
+	"GList/internal/infrastructure/client"
+	"GList/internal/infrastructure/mq"
+	persistence "GList/internal/infrastructure/persistence/memory"
+)
+
+func TestManualQASearchCap(t *testing.T) {
+	ctx := context.Background()
+	repository := persistence.NewMemoryGameRepository()
+	queryRepository := persistence.NewMemoryGameQueryRepository(repository)
+	for i := 0; i < 10001; i++ {
+		game, err := gameAgg.NewGameAgg(fmt.Sprintf("cap-%05d", i), fmt.Sprintf("Cap Game %05d", i))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := repository.Save(ctx, game); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gameService := service.NewGameService(repository, queryRepository, cache.NewMemoryCache(), client.NewNoopSteamClient(), mq.NewNoopEventPublisher())
+	result, err := gameService.SearchGames(ctx, &dto.GameSearchRequest{Page: 101, PageSize: 100})
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("records=10001 page=101 page_size=100 total=%d returned=%d total_pages=%d\n", result.Total, len(result.Games), result.TotalPages)
+}
+
+func TestManualQASaleCap(t *testing.T) {
+	ctx := context.Background()
+	repository := persistence.NewMemoryGameRepository()
+	queryRepository := persistence.NewMemoryGameQueryRepository(repository)
+	for i := 0; i < 1001; i++ {
+		game, err := gameAgg.NewGameAgg(fmt.Sprintf("sale-%04d", i), fmt.Sprintf("Sale Game %04d", i))
+		if err != nil {
+			t.Fatal(err)
+		}
+		original, err := valueObject.NewPriceHistory(100, valueObject.USD)
+		if err != nil {
+			t.Fatal(err)
+		}
+		discounted, err := valueObject.NewPriceHistory(50, valueObject.USD)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := game.UpdatePrice(original); err != nil {
+			t.Fatal(err)
+		}
+		if err := game.UpdatePrice(discounted); err != nil {
+			t.Fatal(err)
+		}
+		if err := repository.Save(ctx, game); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gameService := service.NewGameService(repository, queryRepository, cache.NewMemoryCache(), client.NewNoopSteamClient(), mq.NewNoopEventPublisher())
+	result, err := gameService.GetOnSaleGames(ctx, 11, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fmt.Printf("sale_records=1001 page=11 page_size=100 total=%d returned=%d total_pages=%d\n", result.Total, len(result.Games), result.TotalPages)
+}

@@ -1,0 +1,35 @@
+?   	GList/cmd	[no test files]
+ok  	GList/internal/app	1.043s
+?   	GList/internal/application/assembler	[no test files]
+ok  	GList/internal/application/dto	1.017s
+ok  	GList/internal/application/platformauth	1.098s
+ok  	GList/internal/application/platformfiles	1.015s
+ok  	GList/internal/application/service	1.098s
+ok  	GList/internal/domain/aggregate/game	1.022s
+?   	GList/internal/domain/event	[no test files]
+?   	GList/internal/domain/factory	[no test files]
+ok  	GList/internal/domain/platform	1.016s
+?   	GList/internal/domain/repo	[no test files]
+?   	GList/internal/domain/service	[no test files]
+ok  	GList/internal/domain/value/game	1.011s
+?   	GList/internal/infrastructure/api	[no test files]
+?   	GList/internal/infrastructure/cache	[no test files]
+?   	GList/internal/infrastructure/client	[no test files]
+ok  	GList/internal/infrastructure/client/connectors	1.014s
+ok  	GList/internal/infrastructure/client/stripelearning	1.018s
+ok  	GList/internal/infrastructure/client/supabaselearning	1.036s
+ok  	GList/internal/infrastructure/config	1.011s
+?   	GList/internal/infrastructure/database	[no test files]
+ok  	GList/internal/infrastructure/interfaces/rest	1.022s
+?   	GList/internal/infrastructure/mq	[no test files]
+ok  	GList/internal/infrastructure/observability	1.017s
+?   	GList/internal/infrastructure/persistence/clickhouse	[no test files]
+?   	GList/internal/infrastructure/persistence/es	[no test files]
+ok  	GList/internal/infrastructure/persistence/localfiles	1.026s
+ok  	GList/internal/infrastructure/persistence/memory	1.013s
+?   	GList/internal/infrastructure/persistence/mysql	[no test files]
+ok  	GList/internal/infrastructure/persistence/platformfile	1.014s
+?   	GList/internal/infrastructure/persistence/redis	[no test files]
+ok  	GList/pkg/errors	1.009s
+ok  	GList/test/architecture	1.083s
+?   	GList/web/frontend/node_modules/flatted/golang/pkg/flatted	[no test files]

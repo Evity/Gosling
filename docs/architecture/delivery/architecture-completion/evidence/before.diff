@@ -1,0 +1,5846 @@
+diff --git a/.gitignore b/.gitignore
+index f7dc28e..3a4ca0f 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -16,6 +16,7 @@ coverage.txt
+ 
+ # Dependency directories
+ vendor/
++node_modules/
+ 
+ # Go workspace file
+ go.work
+@@ -71,6 +72,7 @@ secrets/
+ *.db
+ *.sqlite
+ *.sqlite3
++data/
+ 
+ # Backup files
+ *.bak
+diff --git a/.golangci.yml b/.golangci.yml
+index b2691dd..fab8eb1 100644
+--- a/.golangci.yml
++++ b/.golangci.yml
+@@ -1,13 +1,16 @@
++version: "2"
++
++run:
++  timeout: 5m
++
+ linters:
++  default: none
+   enable:
+     - errcheck
+-    - gosimple
+     - govet
+     - ineffassign
+     - staticcheck
+     - unused
+-    - gofmt
+-    - goimports
+     - misspell
+     - unconvert
+     - dupl
+@@ -15,37 +18,45 @@ linters:
+     - gosec
+     - prealloc
+ 
+-linters-settings:
+-  errcheck:
+-    check-type-assertions: true
+-    check-blank: true
+-  govet:
+-    check-shadowing: true
+-  gofmt:
+-    simplify: true
+-  goimports:
+-    local-prefixes: GList
+-  misspell:
+-    locale: US
+-  dupl:
+-    threshold: 100
+-  goconst:
+-    min-len: 3
+-    min-occurrences: 3
++  settings:
++    errcheck:
++      check-type-assertions: true
++      check-blank: true
++    govet:
++      enable:
++        - shadow
++    misspell:
++      locale: US
++    dupl:
++      threshold: 100
++    goconst:
++      min-len: 3
++      min-occurrences: 3
+ 
+-issues:
+-  exclude-rules:
+-    - path: _test\.go
+-      linters:
+-        - dupl
+-        - gosec
+-    - path: wire\.go
+-      linters:
+-        - unused
++  formatters:
++    enable:
++      - gofmt
++      - goimports
++    settings:
++      gofmt:
++        simplify: true
++      goimports:
++        local-prefixes:
++          - GList
++
++  exclusions:
++    paths:
++      - vendor
++      - bin
++      - dist
++      - node_modules
++    rules:
++      - path: _test\.go
++        linters:
++          - dupl
++          - gosec
++          - goconst
++      - path: wire\.go
++        linters:
++          - unused
+ 
+-run:
+-  timeout: 5m
+-  skip-dirs:
+-    - vendor
+-    - bin
+-    - dist
+diff --git a/Dockerfile b/Dockerfile
+index 983b4e7..7922e02 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,45 +1,41 @@
+-# Build stage
+-FROM golang:1.23-alpine AS builder
++FROM node:22-alpine AS frontend
++WORKDIR /frontend
++COPY web/frontend/package.json web/frontend/package-lock.json ./
++RUN npm ci
++COPY web/frontend/ ./
++RUN npm run build
++
++FROM golang:1.26.4-alpine AS builder
+ 
+ WORKDIR /app
+ 
+-# Install dependencies
+ RUN apk add --no-cache git ca-certificates tzdata
+ 
+-# Copy go mod files
+ COPY go.mod go.sum ./
+ RUN go mod download
+ 
+-# Copy source code
+ COPY . .
+ 
+-# Build binary
+ RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /gosling ./cmd/main.go
+ 
+-# Runtime stage
+-FROM alpine:3.19
++FROM alpine:3.23
+ 
+ WORKDIR /app
+ 
+-# Install ca-certificates for HTTPS
+ RUN apk --no-cache add ca-certificates tzdata
+ 
+-# Copy binary from builder
+ COPY --from=builder /gosling /app/gosling
++COPY --from=frontend /frontend/dist /app/web/frontend/dist
+ 
+-# Copy config files
+ COPY configs/ /app/configs/
+ 
+-# Create non-root user
+-RUN adduser -D -g '' appuser
++RUN adduser -D -g '' appuser && mkdir /app/data && chown appuser:appuser /app/data
++ENV HOST=0.0.0.0 PORT=8080 GIN_MODE=release GOSLING_DATA_DIR=/app/data
+ USER appuser
+ 
+-# Expose port
+ EXPOSE 8080
+ 
+-# Health check
+ HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+   CMD wget --no-verbose --tries=1 --spider http://localhost:8080/health || exit 1
+ 
+-# Run
+ ENTRYPOINT ["/app/gosling"]
+diff --git a/Makefile b/Makefile
+index 9f19c53..e12682c 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,8 @@
+-.PHONY: all build test lint clean run docker help
++.PHONY: all build test lint clean run docker docker-app-up frontend-build frontend-dev learning-up learning-down help
+ 
+ # Variables
+ APP_NAME := gosling
++GOSLING_PORT ?= 8080
+ MAIN_PATH := ./cmd/main.go
+ BIN_DIR := bin
+ COVERAGE_FILE := coverage.out
+@@ -25,6 +26,22 @@ build:
+ run:
+ 	$(GO) run $(MAIN_PATH)
+ 
++## frontend-build: Install and build the learning workspace UI
++frontend-build:
++	cd web/frontend && npm ci --no-bin-links && npm run build
++
++## frontend-dev: Start Vite (set VITE_API_TARGET for a different API port)
++frontend-dev:
++	cd web/frontend && npm run dev
++
++## learning-up: Build and start the standalone learning workspace on 127.0.0.1:8081
++learning-up:
++	docker compose -f docker-compose.learning.yml up -d --build
++
++## learning-down: Stop the learning workspace while keeping its persisted data
++learning-down:
++	docker compose -f docker-compose.learning.yml down
++
+ ## test: Run tests
+ test:
+ 	@echo "Running tests..."
+@@ -44,8 +61,8 @@ test-coverage-html: test-coverage
+ ## lint: Run linter
+ lint:
+ 	@echo "Running linter..."
+-	@which golangci-lint > /dev/null || (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest)
+-	golangci-lint run ./...
++	@which golangci-lint > /dev/null || (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest)
++	golangci-lint run ./cmd/... ./internal/... ./pkg/...
+ 
+ ## fmt: Format code
+ fmt:
+@@ -92,6 +109,10 @@ docker-run:
+ docker-up:
+ 	docker-compose up -d
+ 
++## docker-app-up: Start only Gosling (set GOSLING_PORT=8081 if host port 8080 is busy)
++docker-app-up:
++	GOSLING_PORT=$(GOSLING_PORT) docker-compose up -d gosling
++
+ ## docker-down: Stop all services
+ docker-down:
+ 	docker-compose down
+diff --git a/README.md b/README.md
+index cb1199d..12c9dae 100644
+--- a/README.md
++++ b/README.md
+@@ -1,188 +1,108 @@
+-## 架构分层设计
++## Gosling All-in-One 学习工作台
+ 
+-```bash
+-├── cmd                      # 入口文件
+-│   ├── main.go
+-├── internal
+-│   ├── application          # 应用层（协调领域对象，处理用例）
+-│   │   │   └── service.go   # 内部代码（不对外暴露）
+-│   ├── domain               # 领域层 游戏核心领域（限界上下文）核心业务逻辑
+-│   │   ├── aggregate        # 聚合根
+-│   │   │   ├──game          # 领域模型
+-│   │   │   │   └── game.go
+-│   │   │   ├── review /      # 评分聚合根（可选）
+-│   │   │   └── user         # 用户上下文（另一个限界上下文）
+-│   │   ├── value            # 值对象
+-│   │   ├── event            # 领域事件
+-│   │   ├── service          # 领域服务（无状态）
+-│   │   ├── factory          # 复杂对象工厂
+-│   │   └── repo             # 仓储接口
+-│   ├── infrastructure       # 基础设施层（技术实现）
+-│   │   ├── database         # 数据库实现（MySQL、ES、Redis）
+-│   │   ├── api              # 外部 API 调用（Steam、Opencritic）
+-│   │   ├── cache            # 缓存实现
+-│   │   ├── mq               # 消息队列
+-│   │   ├── persistence      # 数据库实现
+-│   │   │   ├── dal          # 数据访问对象（DAO）
+-│   │   │   └── convertor    # PO <-> 领域模型转换
+-│   │   ├── client           # 外部服务调用（防腐层）
+-│   │   ├── wire             # 依赖注入配置
+-│   │   └── interfaces       # 接口层
+-│   │       ├── rest         # REST API（GinEcho 路由）
+-│   │       └── grpc         # gRPC 接口（可选）
+-├── pkg                      # 可复用的公共组件（工具类、第三方适配）
+-│   ├── esclient             # Elasticsearch 封装
+-│   └── steamapi             # Steam API 客户端
+-├── configs                  # 配置文件
+-├── script                   # 部署脚本
+-├── wire.go                  # 依赖注入入口
+-├── main.go                  # 服务启动入口
+-└── README.md
+-```
+-
+-
+-### 关键组件集成
+-
+-####组件清单
+-| 组件|用途| 推荐库|
+-| --- | --- | --- |
+-|Web 框架|HTTP API 开发|Gin/Echo|
+-|数据库|用户数据存储|GORM + MySQL|
+-|搜索|游戏数据存储/搜索|Elasticsearch Go Client|
+-|缓存|热点数据缓存|Go-Redis|
+-|消息队列|异步任务/领域事件|RabbitMQ (amqp-go)|
+-|配置管理|多环境配置|Viper|
+-|依赖注入|组件依赖管理|Google Wire|
+-|监控|系统指标收集|Prometheus Client|
+-
+-### 领域事件处理示例
+-#### 价格变更事件处理
+-
+-```go
+-// 在领域模型中触发事件
+-func (g *Game) UpdatePrice(newPrice float64) error {
+-    if g.CurrentPrice() == newPrice {
+-        return nil
+-    }
+-
+-    event := domain.PriceChangedEvent{
+-        GameID:    g.ID,
+-        OldPrice:  g.CurrentPrice(),
+-        NewPrice:  newPrice,
+-        ChangedAt: time.Now(),
+-    }
+-
+-    g.AddEvent(event) // 记录领域事件
+-    g.price = newPrice
+-    return nil
+-}
+-
+-// 事件处理器
+-type PriceChangeHandler struct {
+-    repo      domain.GameRepository
+-    cache     domain.Cache
+-}
+-
+-func (h *PriceChangeHandler) Handle(ctx context.Context, event domain.PriceChangedEvent) error {
+-    // 1. 更新缓存
+-    if err := h.cache.Delete(ctx, "game:"+event.GameID); err != nil {
+-        return err
+-    }
+-
+-    // 2. 记录价格变化历史
+-    game, err := h.repo.FindByID(event.GameID)
+-    if err != nil {
+-        return err
+-    }
+-
+-    game.PriceHistories = append(game.PriceHistories, domain.PriceHistory{
+-        Price:     event.NewPrice,
+-        Timestamp: event.ChangedAt,
+-    })
+-
+-    return h.repo.Save(game)
+-}
+-```
+-
+-
+-### 部署架构建议
+-```mermaid
+-graph TD
+-    A[Client] --> B[API Gateway]
+-    B --> C[Game Service]
+-    B --> D[User Service]
+-    C --> E[Elasticsearch]
+-    C --> F[Redis]
+-    D --> G[MySQL]
+-    C --> H[RabbitMQ]
+-    H --> I[Data Collector]
+-    I --> J[Steam API]
+-    I --> K[Metacritic Scraper]
+-    M[Prometheus] --> N[Grafana]
+-```
++Gosling 当前同时提供游戏数据 API 和一个可本地运行的 all-in-one 学习工作台。工作台把游戏、第三方集成、商品与订单、测试支付、通知、AI 摘要、Supabase 学习数据和文件上传放在同一个 Go 服务中。默认使用 `demo` 模式，不需要任何第三方凭据即可启动和验收；游戏数据仍使用 memory/noop 实现。现有 MySQL、Redis、Elasticsearch、RabbitMQ 和 ClickHouse 代码仍是基础设施骨架，学习工作台启动时不会自动连接它们。
+ 
+-### 优势与扩展性
++工作台的默认 HTTP 地址是 `http://localhost:8080`。学习工作台数据写入 `GOSLING_DATA_DIR` 下的 `platform.json` 和 `uploads/`，默认目录为 `data`。这是单进程、单写者的本地持久化实现，不是多租户 SaaS 数据库。完整 API 说明见 [`docs/api/platform.md`](docs/api/platform.md)，架构决策见 [`docs/architecture/adr/0002-all-in-one-learning-workspace.md`](docs/architecture/adr/0002-all-in-one-learning-workspace.md)。
+ 
+-    DDD 优势：
++### 快速启动
+ 
+-        清晰的业务边界划分（游戏、用户等限界上下文）
++1. 复制环境变量模板。程序不会自动读取 `.env`，Linux/macOS 下需要显式导出：
+ 
+-        领域模型直接反映业务需求
++   ```bash
++   cp .env.example .env
++   set -a; source .env; set +a
++   ```
+ 
+-        方便进行单元测试（领域层与基础设施解耦）
++   没有第三方凭据也可以继续启动 Demo。
+ 
+-    Go 语言优势：
++2. 启动 API：
+ 
+-        高性能并发处理（适合数据采集场景）
++   ```bash
++   GOTOOLCHAIN=go1.26.4 make run
++   ```
+ 
+-        编译部署简单
++   `PORT` 默认为 `8080`；端口冲突时使用 `PORT=8081 GOTOOLCHAIN=go1.26.4 make run`。健康检查地址为 `http://localhost:8080/health`。
+ 
+-        丰富的标准库
++   本地构建要求 Go 工具链能够运行 `go.mod` 声明的 Go 1.24.1；当前仓库验证命令使用 `GOTOOLCHAIN=go1.26.4`。
+ 
+-    扩展性设计：
++3. 使用原生前端时，先构建静态文件，再启动 Go 服务：
+ 
+-        通过事件总线实现松耦合
++   ```bash
++   make frontend-build
++   GOTOOLCHAIN=go1.26.4 make run
++   ```
+ 
+-        仓储接口支持多种数据源
++   未构建前端时，API 仍可用，访问根路径会返回 `FRONTEND_NOT_BUILT`。前端构建使用 Node.js 22+ 和 npm；脚本直接调用本地 `node_modules` 中的工具。开发服务器的 `/api` 和 `/health` 通过 Vite proxy 转发到后端，例如：
+ 
+-        可独立扩展数据采集模块
++   ```bash
++   VITE_API_TARGET=http://127.0.0.1:8081 make frontend-dev
++   ```
+ 
+-    性能优化点：
++   `VITE_API_TARGET` 只用于本地 Vite 开发代理。生产构建由 Go 服务以同源路径提供 API，不要把它设置为生产环境的跨域 API 地址。
+ 
+-        Redis 缓存热点游戏数据
++4. 只启动学习工作台容器：
+ 
+-        Elasticsearch 聚合分析价格趋势
++   ```bash
++   docker compose -f docker-compose.learning.yml up -d --build
++   ```
+ 
+-        使用 Go 协程处理批量数据采集
++   这个 Compose 文件只负责 Gosling 应用，不会自动启动原有完整基础设施 Compose 中的 MySQL、Redis、RabbitMQ 或其他服务。
+ 
+-### 关键实现步骤
++`GOSLING_ALLOW_LIVE` 默认为 `false`。只有显式设置为 `true` 才允许第三方 live 请求；当监听地址不是 loopback 时，还必须设置至少 16 个字符的 `GOSLING_ADMIN_TOKEN`。Admin token 只是共享工作台访问控制，不替代 Supabase Auth 用户权限。Stripe 只接受 test key；Shopify 导入只读取首 10 个商品；每个集成提供一个或少量代表性动作，并不覆盖对应平台的全部 API。日志和平台错误不会输出凭据或上游响应正文。
+ 
+-    定义核心领域模型：
++配置齐全只表示本地目录显示为 configured，不表示远程账号、权限或网络连接已经验证。Supabase SQL、第三方 live 请求和 Stripe Checkout 都需要使用者自行选择项目或测试账号；Demo 模式不会访问外部服务。
+ 
+-        使用 Event Storming 方法明确业务场景
++## 当前架构
+ 
+-        识别聚合根、实体、值对象
++Go 模块名是 `GList`。保留 DDD 分层，使用 `internal/app` 显式装配，Wire 仍是未生成的骨架。
+ 
+-    实现基础设施：
+-
+-        配置数据库连接
+-
+-        封装第三方 API 客户端
+-
+-    开发应用服务：
++```text
++cmd/main.go                         启动、监听和优雅退出
++internal/app/                       游戏 + 学习工作台装配与路由
++internal/domain/platform/           平台数据模型与端口，无外部依赖
++internal/application/               用例、DTO、assembler
++internal/infrastructure/
++  client/connectors/                19 个集成的目录和代表性动作
++  client/stripelearning/            Stripe 测试 Checkout 与签名 webhook
++  client/supabaselearning/          用户 Auth、记录与私有 Storage
++  persistence/platformfile/        平台 JSON 原子持久化
++  persistence/localfiles/          本地文件上传与下载
++  interfaces/rest/                 Gin handler、认证与错误映射
++web/frontend/                      React + TypeScript + Vite 工作台
++```
+ 
+-        实现用例流程图对应的服务方法
++```mermaid
++flowchart LR
++    UI[React 工作台] --> REST[Gin REST]
++    REST --> APP[应用用例]
++    APP --> DOMAIN[领域模型与端口]
++    ADAPTER[JSON / 文件 / 外部 API 适配器] --> DOMAIN
++    APP --> ADAPTER
++```
+ 
+-        集成领域事件发布机制
++平台商品、订单、执行日志、webhook 收据和文件持久化到本地；游戏仍存在内存，重启会清空。金额使用整数最小货币单位，订单从服务端商品计算金额并预留库存；签名 webhook 校验金额、币种、订单、Checkout intent 和 session 后更新订单。
+ 
+-    构建接口层：
++### 集成目录
+ 
+-        实现 REST API
++| 学习方向 | 已实现的 provider |
++| --- | --- |
++| 开发与内容 | GitHub、IGDB、TMDB、YouTube、Notion |
++| 电商与支付 | Shopify、Stripe、PayPal Sandbox |
++| 数据与文件 | Supabase、Amazon S3、Cloudflare R2、Cloudinary |
++| 通知 | Resend、Slack、Discord、Twilio |
++| AI 与办公 | OpenAI、Google Calendar、Google Drive |
+ 
+-        添加 Prometheus 监控端点
++这些是代表性 API 动作。Shopify 导入端点、Stripe 测试付款流程和 Supabase 建表步骤见 [平台 API](docs/api/platform.md) 与 [Supabase 配置](docs/setup/supabase.md)。新增 provider 时扩展目录和基础设施 adapter，沿用 `mode`、安全结果投影和 execution 日志；新增业务用例放入 application，领域层继续只定义业务模型和端口。
+ 
+-    部署与监控：
++### 验证与报告
+ 
+-        配置 Docker/Kubernetes
++```bash
++GOTOOLCHAIN=go1.26.4 go build ./...
++GOTOOLCHAIN=go1.26.4 go test -race ./...
++GOTOOLCHAIN=go1.26.4 go vet ./...
++GOTOOLCHAIN=go1.26.4 make lint
++make frontend-build
++cd web/frontend && npm run lint
++```
+ 
+-        设置 Grafana 监控看板
++`make frontend-build` 使用 `npm ci --no-bin-links`，兼容不支持符号链接的 VMware 共享目录。完整巡检与交付证据保存在 [all-in-one 报告目录](docs/architecture/delivery/all-in-one/)。原基础设施栈仍在 `docker-compose.yml`；学习工作台使用独立的 `docker-compose.learning.yml`。
+diff --git a/cmd/main.go b/cmd/main.go
+index 549b2d0..0daa910 100644
+--- a/cmd/main.go
++++ b/cmd/main.go
+@@ -4,124 +4,61 @@ import (
+ 	"context"
+ 	"flag"
+ 	"log"
++	"net"
+ 	"net/http"
+ 	"os"
+ 	"os/signal"
+ 	"syscall"
+ 	"time"
+ 
++	"github.com/gin-gonic/gin"
++
+ 	"GList/internal/app"
+ 	"GList/internal/infrastructure/config"
+-
+-	"github.com/gin-gonic/gin"
+ )
+ 
+ func main() {
+-	// 命令行参数
+-	configPath := flag.String("config", "configs/config.yaml", "配置文件路径")
++	configPath := flag.String("config", "configs/config.yaml", "Configuration file path")
+ 	flag.Parse()
+-
+-	// 加载配置
+ 	cfg, err := config.Load(*configPath)
+ 	if err != nil {
+-		log.Printf("Warning: Failed to load config from %s: %v, using defaults", *configPath, err)
++		log.Printf("Configuration file unavailable, using defaults: %v", err)
+ 		cfg = config.DefaultConfig()
+ 	}
+-
+-	// 设置 Gin 模式
+-	gin.SetMode(cfg.Server.Mode)
+-
+-	// 创建应用实例
+-	application := app.NewApp(cfg)
+-
+-	// 创建路由
+-	r := gin.Default()
+-
+-	// 静态文件服务
+-	r.Static("/static", "./web/static")
+-
+-	// 首页 - 返回前端页面
+-	r.GET("/", func(c *gin.Context) {
+-		c.File("./web/templates/index.html")
+-	})
+-
+-	// 健康检查
+-	r.GET("/health", func(c *gin.Context) {
+-		c.JSON(http.StatusOK, gin.H{
+-			"status": "ok",
+-			"time":   time.Now().Format(time.RFC3339),
+-		})
+-	})
+-
+-	// API 路由组
+-	api := r.Group("/api/v1")
+-	{
+-		// 注册游戏路由
+-		application.GameHandler.RegisterRoutes(api)
+-
+-		// API 信息
+-		api.GET("/", func(c *gin.Context) {
+-			c.JSON(http.StatusOK, gin.H{
+-				"name":    "Gosling API",
+-				"version": "1.0.0",
+-				"endpoints": []string{
+-					"GET /api/v1/games",
+-					"GET /api/v1/games/:id",
+-					"POST /api/v1/games",
+-					"PUT /api/v1/games/:id",
+-					"DELETE /api/v1/games/:id",
+-					"PUT /api/v1/games/:id/price",
+-					"POST /api/v1/games/:id/sync",
+-					"GET /api/v1/games/on-sale",
+-					"GET /api/v1/games/top-rated",
+-				},
+-			})
+-		})
++	switch cfg.Server.Mode {
++	case gin.DebugMode, gin.ReleaseMode, gin.TestMode:
++		gin.SetMode(cfg.Server.Mode)
++	default:
++		log.Fatal("Invalid server mode")
++	}
++	application, err := app.NewLearningApp(cfg)
++	if err != nil {
++		log.Fatalf("Initialize learning workspace: %v", err)
++	}
++	router, err := application.Router()
++	if err != nil {
++		log.Fatalf("Initialize HTTP routes: %v", err)
+ 	}
+-
+-	// Prometheus 指标端点
+-	r.GET("/metrics", func(c *gin.Context) {
+-		c.String(http.StatusOK, "# Metrics endpoint (TODO: integrate Prometheus)")
+-	})
+-
+-	// 获取端口
+ 	port := cfg.Server.Port
+ 	if port == "" {
+ 		port = "8080"
+ 	}
+-
+-	// 创建 HTTP 服务器
+-	srv := &http.Server{
+-		Addr:         ":" + port,
+-		Handler:      r,
+-		ReadTimeout:  10 * time.Second,
+-		WriteTimeout: 10 * time.Second,
+-		IdleTimeout:  120 * time.Second,
+-	}
+-
+-	// 启动服务器
++	address := net.JoinHostPort(config.ServerHost(cfg), port)
++	server := &http.Server{Addr: address, Handler: router, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 20 * time.Second, WriteTimeout: 30 * time.Second, IdleTimeout: 120 * time.Second}
+ 	go func() {
+-		log.Printf("🚀 Gosling server starting on http://localhost:%s", port)
+-		log.Printf("🌐 Frontend: http://localhost:%s/", port)
+-		log.Printf("📖 API docs: http://localhost:%s/api/v1/", port)
+-		log.Printf("❤️  Health check: http://localhost:%s/health", port)
+-		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+-			log.Fatalf("Failed to start server: %v", err)
++		log.Printf("Gosling learning workspace listening on http://%s", address)
++		if listenErr := server.ListenAndServe(); listenErr != nil && listenErr != http.ErrServerClosed {
++			log.Fatalf("HTTP server: %v", listenErr)
+ 		}
+ 	}()
+-
+-	// 优雅关闭
+-	quit := make(chan os.Signal, 1)
+-	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+-	<-quit
+-	log.Println("Shutting down server...")
+-
+-	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
++	signals := make(chan os.Signal, 1)
++	signal.Notify(signals, syscall.SIGINT, syscall.SIGTERM)
++	<-signals
++	signal.Stop(signals)
++	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+ 	defer cancel()
+-
+-	if err := srv.Shutdown(ctx); err != nil {
+-		log.Fatalf("Server forced to shutdown: %v", err)
++	if err = server.Shutdown(ctx); err != nil {
++		log.Fatalf("HTTP shutdown: %v", err)
+ 	}
+-
+-	log.Println("Server exited")
++	log.Println("Gosling server exited")
+ }
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 580dd46..a659e79 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -1,6 +1,27 @@
+-version: '3.8'
+-
+ services:
++  # Gosling 应用服务（基于 Dockerfile 构建）
++  gosling:
++    build: .
++    container_name: gosling
++    restart: unless-stopped
++    ports:
++      - "${GOSLING_PORT:-8080}:8080"
++    environment:
++      # 覆盖 config.yaml 中的本地地址，指向 compose 网络内的服务名
++      MYSQL_HOST: mysql
++      MYSQL_PASSWORD: userpass
++      REDIS_HOST: redis
++      REDIS_PASSWORD: redispass
++      GIN_MODE: release
++    networks:
++      - app_network
++    healthcheck:
++      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health >/dev/null || exit 1"]
++      interval: 30s
++      timeout: 5s
++      retries: 5
++      start_period: 10s
++
+   # 基础服务（升级版本）
+   elasticsearch:
+     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+@@ -313,4 +334,4 @@ volumes:
+ 
+ networks:
+   app_network:
+-    driver: bridge
+\ No newline at end of file
++    driver: bridge
+diff --git a/docs/api/games.md b/docs/api/games.md
+index 09c2fb2..38cc067 100644
+--- a/docs/api/games.md
++++ b/docs/api/games.md
+@@ -84,6 +84,10 @@ GET /api/v1/games
+ | page | int | query | 否 | 1 | 页码 |
+ | page_size | int | query | 否 | 20 | 每页数量 (最大100) |
+ 
++结果默认按游戏 ID 升序排列；`total` 为所有条件匹配的记录数，包含当前页以外的结果。`genres` 中多个类型按 OR 匹配，与关键词、价格和打折条件按 AND 组合。超出结果范围的正常页码返回空 `games`，保留完整 `total`。
++
++`page <= 0` 按 1 处理；`page_size <= 0` 或大于 100 时使用 20。页码产生无法表示的分页偏移时返回 HTTP 400，错误码 `INVALID_REQUEST`，不再触发服务异常。打折列表使用相同分页校验。
++
+ **响应**
+ 
+ ```json
+diff --git a/internal/app/app.go b/internal/app/app.go
+index 30ad29e..15de16b 100644
+--- a/internal/app/app.go
++++ b/internal/app/app.go
+@@ -2,7 +2,6 @@ package app
+ 
+ import (
+ 	"GList/internal/application/service"
+-	"GList/internal/infrastructure/cache"
+ 	"GList/internal/infrastructure/client"
+ 	"GList/internal/infrastructure/config"
+ 	"GList/internal/infrastructure/interfaces/rest"
+@@ -12,24 +11,23 @@ import (
+ 
+ // App 应用实例
+ type App struct {
+-	Config      *config.Config
+-	GameHandler *rest.GameHandler
++	Config          *config.Config
++	GameHandler     *rest.GameHandler
++	PlatformHandler *rest.PlatformHandler
++	SupabaseAuth    *rest.SupabaseAuthHandler
++	FilesHandler    *rest.FilesHandler
+ }
+ 
+ // NewApp 创建应用实例
+ func NewApp(cfg *config.Config) *App {
+ 	// 创建基础设施层组件
+ 	gameRepo := persistence.NewMemoryGameRepository()
+-	gameQueryRepo := persistence.NewMemoryGameQueryRepository(gameRepo)
+-	cacheImpl := cache.NewMemoryCache()
+ 	steamClient := client.NewNoopSteamClient()
+ 	eventPublisher := mq.NewNoopEventPublisher()
+ 
+ 	// 创建应用服务
+ 	gameService := service.NewGameService(
+ 		gameRepo,
+-		gameQueryRepo,
+-		cacheImpl,
+ 		steamClient,
+ 		eventPublisher,
+ 	)
+diff --git a/internal/application/assembler/game_assembler.go b/internal/application/assembler/game_assembler.go
+index 69b4d3b..30ba41c 100644
+--- a/internal/application/assembler/game_assembler.go
++++ b/internal/application/assembler/game_assembler.go
+@@ -1,8 +1,8 @@
+ package assembler
+ 
+ import (
+-	gameAgg "GList/internal/domain/aggregate/game"
+ 	"GList/internal/application/dto"
++	gameAgg "GList/internal/domain/aggregate/game"
+ )
+ 
+ // GameAssembler 游戏对象转换器
+diff --git a/internal/application/dto/game_dto.go b/internal/application/dto/game_dto.go
+index 1cb3cb1..fe53f32 100644
+--- a/internal/application/dto/game_dto.go
++++ b/internal/application/dto/game_dto.go
+@@ -1,6 +1,11 @@
+ package dto
+ 
+-import "time"
++import (
++	"fmt"
++	"time"
++
++	pkgErrors "GList/pkg/errors"
++)
+ 
+ // GameDTO 游戏数据传输对象
+ type GameDTO struct {
+@@ -76,11 +81,18 @@ type PriceUpdateRequest struct {
+ 
+ // Validate 验证搜索请求参数
+ func (r *GameSearchRequest) Validate() error {
++	if r == nil {
++		return pkgErrors.ErrInvalidInput
++	}
+ 	if r.Page <= 0 {
+ 		r.Page = 1
+ 	}
+ 	if r.PageSize <= 0 || r.PageSize > 100 {
+ 		r.PageSize = 20
+ 	}
++	maxInt := int(^uint(0) >> 1)
++	if r.Page-1 > maxInt/r.PageSize {
++		return fmt.Errorf("page offset exceeds integer range: %w", pkgErrors.ErrInvalidInput)
++	}
+ 	return nil
+ }
+diff --git a/internal/application/service/game_service.go b/internal/application/service/game_service.go
+index 9e51611..a0630c7 100644
+--- a/internal/application/service/game_service.go
++++ b/internal/application/service/game_service.go
+@@ -1,15 +1,16 @@
+ package service
+ 
+ import (
++	"GList/internal/application/assembler"
++	"GList/internal/application/dto"
++	"GList/internal/domain/repo"
+ 	"context"
+ 	"fmt"
+-	"time"
++	"log"
+ 
+ 	gameAgg "GList/internal/domain/aggregate/game"
+-	"GList/internal/domain/repo"
+-	valueObject "GList/internal/domain/value/game"
+-	"GList/internal/application/assembler"
+-	"GList/internal/application/dto"
++
++	domainService "GList/internal/domain/service"
+ 	pkgErrors "GList/pkg/errors"
+ )
+ 
+@@ -25,309 +26,49 @@ type EventPublisher interface {
+ 
+ // GameService 游戏应用服务
+ type GameService struct {
+-	repo       repo.GameRepository
+-	queryRepo  repo.GameQueryRepository
+-	cache      repo.Cache
+-	steamAPI   SteamAPIClient
+-	publisher  EventPublisher
+-	assembler  *assembler.GameAssembler
+-	cacheTTL   time.Duration
++	repo        repo.GameStore
++	steamAPI    SteamAPIClient
++	publisher   EventPublisher
++	assembler   *assembler.GameAssembler
++	syncService *domainService.GameSyncService
+ }
+ 
+ // NewGameService 创建游戏应用服务
+ func NewGameService(
+-	repo repo.GameRepository,
+-	queryRepo repo.GameQueryRepository,
+-	cache repo.Cache,
++	repo repo.GameStore,
+ 	steamAPI SteamAPIClient,
+ 	publisher EventPublisher,
+ ) *GameService {
+ 	return &GameService{
+-		repo:      repo,
+-		queryRepo: queryRepo,
+-		cache:     cache,
+-		steamAPI:  steamAPI,
+-		publisher: publisher,
+-		assembler: assembler.NewGameAssembler(),
+-		cacheTTL:  1 * time.Hour,
++		repo:        repo,
++		steamAPI:    steamAPI,
++		publisher:   publisher,
++		assembler:   assembler.NewGameAssembler(),
++		syncService: domainService.NewGameSyncService(),
+ 	}
+ }
+ 
+-// GetGameByID 获取游戏详情（带缓存）
+-func (s *GameService) GetGameByID(ctx context.Context, gameID string) (*dto.GameDTO, error) {
+-	if gameID == "" {
+-		return nil, pkgErrors.ErrInvalidGameID
+-	}
+-
+-	// 1. 检查缓存
+-	cacheKey := repo.BuildCacheKey(repo.CacheKeyGame, gameID)
+-	if cached, err := s.cache.Get(ctx, cacheKey); err == nil {
+-		if game, ok := cached.(*gameAgg.GameAgg); ok {
+-			return s.assembler.ToDTO(game), nil
+-		}
++func (s *GameService) publishEvents(ctx context.Context, events []gameAgg.DomainEvent) {
++	if len(events) == 0 {
++		return
+ 	}
+-
+-	// 2. 查询仓储
+-	game, err := s.repo.FindByID(ctx, gameID)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, fmt.Sprintf("find game by id %s", gameID))
++	if err := s.publisher.Publish(ctx, events); err != nil {
++		log.Printf("[gameservice] publish events: %v", err)
+ 	}
+-	if game == nil {
+-		return nil, pkgErrors.ErrGameNotFound
+-	}
+-
+-	// 3. 设置缓存
+-	_ = s.cache.Set(ctx, cacheKey, game, s.cacheTTL)
+-
+-	return s.assembler.ToDTO(game), nil
+ }
+ 
+-// SearchGames 搜索游戏
+-func (s *GameService) SearchGames(ctx context.Context, req *dto.GameSearchRequest) (*dto.GameListDTO, error) {
+-	if err := req.Validate(); err != nil {
+-		return nil, pkgErrors.Wrap(err, "validate search request")
+-	}
+-
+-	offset := (req.Page - 1) * req.PageSize
+-
+-	games, total, err := s.repo.Search(ctx, req.Query, req.PageSize, offset)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "search games")
+-	}
+-
+-	return s.assembler.ToListDTO(games, total, req.Page, req.PageSize), nil
+-}
+-
+-// CreateGame 创建游戏
+-func (s *GameService) CreateGame(ctx context.Context, req *dto.GameCreateRequest) (*dto.GameDTO, error) {
+-	// 检查是否已存在
+-	exists, err := s.repo.Exists(ctx, req.ID)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "check game exists")
+-	}
+-	if exists {
+-		return nil, pkgErrors.ErrDuplicateGame
+-	}
+-
+-	// 创建聚合根
+-	game, err := gameAgg.NewGameAgg(req.ID, req.Name)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "create game aggregate")
+-	}
+-
+-	// 设置属性
+-	game.SetDescription(req.Description)
+-	game.SetDeveloper(req.Developer)
+-	game.SetPublisher(req.Publisher)
+-	game.SetGenres(req.Genres)
+-	game.SetTags(req.Tags)
+-
+-	// 保存
+-	if err := s.repo.Save(ctx, game); err != nil {
+-		return nil, pkgErrors.Wrap(err, "save game")
+-	}
+-
+-	// 清除相关缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGameList, "all"))
+-
+-	return s.assembler.ToDTO(game), nil
+-}
+-
+-// UpdateGame 更新游戏
+-func (s *GameService) UpdateGame(ctx context.Context, gameID string, req *dto.GameUpdateRequest) (*dto.GameDTO, error) {
+-	// 获取游戏
+-	game, err := s.repo.FindByID(ctx, gameID)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "find game")
+-	}
+-	if game == nil {
+-		return nil, pkgErrors.ErrGameNotFound
+-	}
+-
+-	// 更新属性
+-	if req.Name != nil {
+-		// 游戏名称不可变，需要重新创建
+-		return nil, pkgErrors.NewDomainError("GAME_002", "game name cannot be changed", nil)
+-	}
+-	if req.Description != nil {
+-		game.SetDescription(*req.Description)
+-	}
+-	if req.Developer != nil {
+-		game.SetDeveloper(*req.Developer)
+-	}
+-	if req.Publisher != nil {
+-		game.SetPublisher(*req.Publisher)
+-	}
+-	if req.Genres != nil {
+-		game.SetGenres(req.Genres)
+-	}
+-	if req.Tags != nil {
+-		game.SetTags(req.Tags)
+-	}
+-
+-	// 保存
+-	if err := s.repo.Save(ctx, game); err != nil {
+-		return nil, pkgErrors.Wrap(err, "save game")
+-	}
+-
+-	// 发布领域事件
+-	if game.HasEvents() {
+-		events := game.PullEvents()
+-		if err := s.publisher.Publish(ctx, events); err != nil {
+-			// 记录日志但不返回错误
+-		}
++func (s *GameService) GetGameByID(ctx context.Context, gameID string) (*dto.GameDTO, error) {
++	if gameID == "" {
++		return nil, pkgErrors.ErrInvalidGameID
+ 	}
+ 
+-	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
+-
+-	return s.assembler.ToDTO(game), nil
+-}
+-
+-// UpdateGamePrice 更新游戏价格
+-func (s *GameService) UpdateGamePrice(ctx context.Context, gameID string, req *dto.PriceUpdateRequest) (*dto.GameDTO, error) {
+-	// 获取游戏
+ 	game, err := s.repo.FindByID(ctx, gameID)
+ 	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "find game")
++		return nil, pkgErrors.Wrap(err, fmt.Sprintf("find game by id %s", gameID))
+ 	}
+ 	if game == nil {
+ 		return nil, pkgErrors.ErrGameNotFound
+ 	}
+ 
+-	// 创建货币值对象
+-	currency, err := valueObject.NewCurrency(req.Currency)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "invalid currency")
+-	}
+-
+-	// 创建价格历史值对象
+-	priceHistory, err := valueObject.NewPriceHistory(req.Price, currency)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "invalid price")
+-	}
+-
+-	// 更新价格
+-	if err := game.UpdatePrice(priceHistory); err != nil {
+-		return nil, pkgErrors.Wrap(err, "update price")
+-	}
+-
+-	// 保存
+-	if err := s.repo.Save(ctx, game); err != nil {
+-		return nil, pkgErrors.Wrap(err, "save game")
+-	}
+-
+-	// 发布领域事件
+-	if game.HasEvents() {
+-		events := game.PullEvents()
+-		if err := s.publisher.Publish(ctx, events); err != nil {
+-			// 记录日志但不返回错误
+-		}
+-	}
+-
+-	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
+-
+ 	return s.assembler.ToDTO(game), nil
+ }
+-
+-// DeleteGame 删除游戏
+-func (s *GameService) DeleteGame(ctx context.Context, gameID string) error {
+-	exists, err := s.repo.Exists(ctx, gameID)
+-	if err != nil {
+-		return pkgErrors.Wrap(err, "check game exists")
+-	}
+-	if !exists {
+-		return pkgErrors.ErrGameNotFound
+-	}
+-
+-	if err := s.repo.Delete(ctx, gameID); err != nil {
+-		return pkgErrors.Wrap(err, "delete game")
+-	}
+-
+-	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
+-
+-	return nil
+-}
+-
+-// GetOnSaleGames 获取打折游戏
+-func (s *GameService) GetOnSaleGames(ctx context.Context, page, pageSize int) (*dto.GameListDTO, error) {
+-	if page <= 0 {
+-		page = 1
+-	}
+-	if pageSize <= 0 || pageSize > 100 {
+-		pageSize = 20
+-	}
+-
+-	offset := (page - 1) * pageSize
+-	games, err := s.queryRepo.FindOnSale(ctx, pageSize, offset)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "find on sale games")
+-	}
+-
+-	return s.assembler.ToListDTO(games, int64(len(games)), page, pageSize), nil
+-}
+-
+-// GetTopRatedGames 获取评分最高的游戏
+-func (s *GameService) GetTopRatedGames(ctx context.Context, limit int) ([]dto.GameDTO, error) {
+-	if limit <= 0 || limit > 100 {
+-		limit = 10
+-	}
+-
+-	games, err := s.queryRepo.FindTopRated(ctx, limit)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "find top rated games")
+-	}
+-
+-	return s.assembler.ToDTOList(games), nil
+-}
+-
+-// SyncFromSteam 从 Steam 同步游戏数据
+-func (s *GameService) SyncFromSteam(ctx context.Context, gameID string) (*dto.GameDTO, error) {
+-	// 从 Steam API 获取数据
+-	steamGame, err := s.steamAPI.FetchGameDetails(ctx, gameID)
+-	if err != nil {
+-		return nil, pkgErrors.Wrap(err, "fetch from steam api")
+-	}
+-
+-	// 检查本地是否存在
+-	localGame, _ := s.repo.FindByID(ctx, gameID)
+-
+-	if localGame == nil {
+-		// 新游戏，直接保存
+-		if err := s.repo.Save(ctx, steamGame); err != nil {
+-			return nil, pkgErrors.Wrap(err, "save steam game")
+-		}
+-		return s.assembler.ToDTO(steamGame), nil
+-	}
+-
+-	// 合并数据（Steam 数据优先）
+-	localGame.SetDescription(steamGame.Description())
+-	localGame.SetDeveloper(steamGame.Developer())
+-	localGame.SetPublisher(steamGame.Publisher())
+-	localGame.SetGenres(steamGame.Genres())
+-	localGame.SetTags(steamGame.Tags())
+-
+-	// 更新价格
+-	currentPrice := steamGame.CurrentPrice()
+-	if !currentPrice.IsZero() {
+-		_ = localGame.UpdatePrice(currentPrice)
+-	}
+-
+-	// 保存
+-	if err := s.repo.Save(ctx, localGame); err != nil {
+-		return nil, pkgErrors.Wrap(err, "save merged game")
+-	}
+-
+-	// 发布领域事件
+-	if localGame.HasEvents() {
+-		events := localGame.PullEvents()
+-		_ = s.publisher.Publish(ctx, events)
+-	}
+-
+-	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
+-
+-	return s.assembler.ToDTO(localGame), nil
+-}
+diff --git a/internal/domain/aggregate/game/game.go b/internal/domain/aggregate/game/game.go
+index 50da2f7..6693a25 100644
+--- a/internal/domain/aggregate/game/game.go
++++ b/internal/domain/aggregate/game/game.go
+@@ -2,6 +2,7 @@ package game
+ 
+ import (
+ 	"errors"
++	"slices"
+ 	"time"
+ 
+ 	valueObject "GList/internal/domain/value/game"
+@@ -42,7 +43,7 @@ type PriceChangedEvent struct {
+ 	ChangedAt   time.Time
+ }
+ 
+-func (e PriceChangedEvent) EventName() string    { return "game.price_changed" }
++func (e PriceChangedEvent) EventName() string     { return "game.price_changed" }
+ func (e PriceChangedEvent) OccurredAt() time.Time { return e.ChangedAt }
+ func (e PriceChangedEvent) AggregateID() string   { return e.GameID }
+ 
+@@ -63,19 +64,19 @@ func NewGameAgg(id, name string) (*GameAgg, error) {
+ }
+ 
+ // Getters
+-func (g *GameAgg) ID() string                              { return g.id }
+-func (g *GameAgg) Name() string                            { return g.name }
+-func (g *GameAgg) Description() string                     { return g.description }
+-func (g *GameAgg) ReleaseDate() time.Time                  { return g.releaseDate }
+-func (g *GameAgg) Developer() string                       { return g.developer }
+-func (g *GameAgg) Publisher() string                       { return g.publisher }
+-func (g *GameAgg) Genres() []string                        { return g.genres }
+-func (g *GameAgg) Tags() []string                          { return g.tags }
+-func (g *GameAgg) MetacriticScore() int                    { return g.metacriticScore }
+-func (g *GameAgg) OpenCriticScore() int                    { return g.openCriticScore }
+-func (g *GameAgg) PriceHistories() []valueObject.PriceHistory { return g.priceHistories }
+-func (g *GameAgg) CurrentPrice() valueObject.PriceHistory  { return g.currentPrice }
+-func (g *GameAgg) UpdatedAt() time.Time                    { return g.updatedAt }
++func (g *GameAgg) ID() string                                 { return g.id }
++func (g *GameAgg) Name() string                               { return g.name }
++func (g *GameAgg) Description() string                        { return g.description }
++func (g *GameAgg) ReleaseDate() time.Time                     { return g.releaseDate }
++func (g *GameAgg) Developer() string                          { return g.developer }
++func (g *GameAgg) Publisher() string                          { return g.publisher }
++func (g *GameAgg) Genres() []string                           { return slices.Clone(g.genres) }
++func (g *GameAgg) Tags() []string                             { return slices.Clone(g.tags) }
++func (g *GameAgg) MetacriticScore() int                       { return g.metacriticScore }
++func (g *GameAgg) OpenCriticScore() int                       { return g.openCriticScore }
++func (g *GameAgg) PriceHistories() []valueObject.PriceHistory { return slices.Clone(g.priceHistories) }
++func (g *GameAgg) CurrentPrice() valueObject.PriceHistory     { return g.currentPrice }
++func (g *GameAgg) UpdatedAt() time.Time                       { return g.updatedAt }
+ 
+ // SetDescription 设置描述
+ func (g *GameAgg) SetDescription(desc string) {
+@@ -107,13 +108,13 @@ func (g *GameAgg) SetPublisher(publisher string) {
+ 
+ // SetGenres 设置游戏类型
+ func (g *GameAgg) SetGenres(genres []string) {
+-	g.genres = genres
++	g.genres = slices.Clone(genres)
+ 	g.updatedAt = time.Now()
+ }
+ 
+ // SetTags 设置标签
+ func (g *GameAgg) SetTags(tags []string) {
+-	g.tags = tags
++	g.tags = slices.Clone(tags)
+ 	g.updatedAt = time.Now()
+ }
+ 
+@@ -170,7 +171,7 @@ func (g *GameAgg) IsOnSale() bool {
+ 	if len(g.priceHistories) < 2 {
+ 		return false
+ 	}
+-	
++
+ 	// 比较当前价格与历史最高价
+ 	var maxPrice float64
+ 	for _, ph := range g.priceHistories[:len(g.priceHistories)-1] {
+@@ -178,7 +179,7 @@ func (g *GameAgg) IsOnSale() bool {
+ 			maxPrice = ph.GetPrice()
+ 		}
+ 	}
+-	
++
+ 	return g.currentPrice.GetPrice() < maxPrice
+ }
+ 
+diff --git a/internal/domain/aggregate/game/game_test.go b/internal/domain/aggregate/game/game_test.go
+index 65be535..29ede6e 100644
+--- a/internal/domain/aggregate/game/game_test.go
++++ b/internal/domain/aggregate/game/game_test.go
+@@ -9,11 +9,11 @@ import (
+ 
+ func TestNewGameAgg(t *testing.T) {
+ 	tests := []struct {
+-		name    string
+-		id      string
++		name     string
++		id       string
+ 		gameName string
+-		wantErr bool
+-		errMsg  string
++		wantErr  bool
++		errMsg   string
+ 	}{
+ 		// 正常情况
+ 		{"valid game", "123", "Test Game", false, ""},
+@@ -174,7 +174,7 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
+ 
+ 	// 第一次设置价格不产生事件
+ 	price1 := mustNewPriceHistory(60, valueObject.USD)
+-	_ = game.UpdatePrice(price1)
++	mustUpdatePrice(game, price1)
+ 	events := game.PullEvents()
+ 	if len(events) != 0 {
+ 		t.Errorf("First price update should not produce events, got %d", len(events))
+@@ -182,7 +182,7 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
+ 
+ 	// 第二次更新价格产生事件
+ 	price2 := mustNewPriceHistory(30, valueObject.USD)
+-	_ = game.UpdatePrice(price2)
++	mustUpdatePrice(game, price2)
+ 	events = game.PullEvents()
+ 	if len(events) != 1 {
+ 		t.Errorf("Second price update should produce 1 event, got %d", len(events))
+@@ -211,43 +211,43 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
+ 
+ func TestGameAgg_IsOnSale(t *testing.T) {
+ 	tests := []struct {
+-		name   string
+-		setup  func(*GameAgg)
+-		want   bool
++		name  string
++		setup func(*GameAgg)
++		want  bool
+ 	}{
+ 		{
+-			name: "no price history",
++			name:  "no price history",
+ 			setup: func(g *GameAgg) {},
+ 			want:  false,
+ 		},
+ 		{
+ 			name: "single price",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+ 			},
+ 			want: false,
+ 		},
+ 		{
+ 			name: "on sale",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+-				_ = g.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(30, valueObject.USD))
+ 			},
+ 			want: true,
+ 		},
+ 		{
+ 			name: "price increased",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(30, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+ 			},
+ 			want: false,
+ 		},
+ 		{
+ 			name: "same price",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+ 			},
+ 			want: false,
+ 		},
+@@ -309,8 +309,8 @@ func TestGameAgg_HasEvents(t *testing.T) {
+ 		t.Errorf("New game should not have events")
+ 	}
+ 
+-	_ = game.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+-	_ = game.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
++	mustUpdatePrice(game, mustNewPriceHistory(60, valueObject.USD))
++	mustUpdatePrice(game, mustNewPriceHistory(30, valueObject.USD))
+ 
+ 	if !game.HasEvents() {
+ 		t.Errorf("Game should have events after price change")
+@@ -360,3 +360,9 @@ func mustNewPriceHistory(price float64, currency valueObject.Currency) valueObje
+ 	}
+ 	return p
+ }
++
++func mustUpdatePrice(g *GameAgg, price valueObject.PriceHistory) {
++	if err := g.UpdatePrice(price); err != nil {
++		panic(err)
++	}
++}
+diff --git a/internal/domain/event/event.go b/internal/domain/event/event.go
+index 55a75be..6ec3ecd 100644
+--- a/internal/domain/event/event.go
++++ b/internal/domain/event/event.go
+@@ -2,6 +2,7 @@ package event
+ 
+ import (
+ 	"encoding/json"
++	"fmt"
+ 	"time"
+ )
+ 
+@@ -16,18 +17,21 @@ type DomainEvent interface {
+ 
+ // BaseEvent 基础事件
+ type BaseEvent struct {
+-	ID          string    `json:"id"`
+-	Name        string    `json:"name"`
+-	AggID       string    `json:"aggregate_id"`
+-	OccurredOn  time.Time `json:"occurred_at"`
++	ID         string    `json:"id"`
++	Name       string    `json:"name"`
++	AggID      string    `json:"aggregate_id"`
++	OccurredOn time.Time `json:"occurred_at"`
+ }
+ 
+-func (e BaseEvent) EventID() string      { return e.ID }
+-func (e BaseEvent) EventName() string    { return e.Name }
++func (e BaseEvent) EventID() string       { return e.ID }
++func (e BaseEvent) EventName() string     { return e.Name }
+ func (e BaseEvent) OccurredAt() time.Time { return e.OccurredOn }
+ func (e BaseEvent) AggregateID() string   { return e.AggID }
+ func (e BaseEvent) String() string {
+-	b, _ := json.Marshal(e)
++	b, err := json.Marshal(e)
++	if err != nil {
++		return fmt.Sprintf("%s:%s", e.Name, e.AggID)
++	}
+ 	return string(b)
+ }
+ 
+diff --git a/internal/domain/repo/cache.go b/internal/domain/repo/cache.go
+index c4743b4..15e79c1 100644
+--- a/internal/domain/repo/cache.go
++++ b/internal/domain/repo/cache.go
+@@ -37,9 +37,9 @@ type Cache interface {
+ 
+ // CachePrefix 缓存键前缀
+ const (
+-	CacheKeyGame        = "game:"
+-	CacheKeyUser        = "user:"
+-	CacheKeyGameList    = "game_list:"
++	CacheKeyGame         = "game:"
++	CacheKeyUser         = "user:"
++	CacheKeyGameList     = "game_list:"
+ 	CacheKeySearchResult = "search:"
+ )
+ 
+diff --git a/internal/domain/service/game_service.go b/internal/domain/service/game_service.go
+index 56f21e2..4524b87 100644
+--- a/internal/domain/service/game_service.go
++++ b/internal/domain/service/game_service.go
+@@ -92,7 +92,9 @@ func (s *GameSyncService) MergeGames(
+ 	// 更新价格
+ 	remotePrice := remote.CurrentPrice()
+ 	if !remotePrice.IsZero() {
+-		_ = local.UpdatePrice(remotePrice)
++		if err := local.UpdatePrice(remotePrice); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	return local, nil
+diff --git a/internal/domain/value/game/currency.go b/internal/domain/value/game/currency.go
+index e5569e9..7f7e980 100644
+--- a/internal/domain/value/game/currency.go
++++ b/internal/domain/value/game/currency.go
+@@ -11,20 +11,29 @@ type Currency struct {
+ 
+ // 预定义货币常量
+ var (
+-	USD = Currency{code: "USD", name: "US Dollar", symbol: "$"}
+-	CNY = Currency{code: "CNY", name: "Chinese Yuan", symbol: "¥"}
+-	EUR = Currency{code: "EUR", name: "Euro", symbol: "€"}
+-	GBP = Currency{code: "GBP", name: "British Pound", symbol: "£"}
+-	JPY = Currency{code: "JPY", name: "Japanese Yen", symbol: "¥"}
++	USD = Currency{code: currencyCodeUSD, name: "US Dollar", symbol: "$"}
++	CNY = Currency{code: currencyCodeCNY, name: "Chinese Yuan", symbol: "¥"}
++	EUR = Currency{code: currencyCodeEUR, name: "Euro", symbol: "€"}
++	GBP = Currency{code: currencyCodeGBP, name: "British Pound", symbol: "£"}
++	JPY = Currency{code: currencyCodeJPY, name: "Japanese Yen", symbol: "¥"}
++)
++
++// 货币代码
++const (
++	currencyCodeUSD = "USD"
++	currencyCodeCNY = "CNY"
++	currencyCodeEUR = "EUR"
++	currencyCodeGBP = "GBP"
++	currencyCodeJPY = "JPY"
+ )
+ 
+ // 货币映射
+ var currencyMap = map[string]Currency{
+-	"USD": USD,
+-	"CNY": CNY,
+-	"EUR": EUR,
+-	"GBP": GBP,
+-	"JPY": JPY,
++	currencyCodeUSD: USD,
++	currencyCodeCNY: CNY,
++	currencyCodeEUR: EUR,
++	currencyCodeGBP: GBP,
++	currencyCodeJPY: JPY,
+ }
+ 
+ // Code 返回货币代码
+diff --git a/internal/domain/value/game/currency_test.go b/internal/domain/value/game/currency_test.go
+index 1c1d2be..f7a44b9 100644
+--- a/internal/domain/value/game/currency_test.go
++++ b/internal/domain/value/game/currency_test.go
+@@ -69,10 +69,10 @@ func TestCurrency_IsZero(t *testing.T) {
+ 
+ func TestCurrency_Equals(t *testing.T) {
+ 	tests := []struct {
+-		name  string
+-		c1    Currency
+-		c2    Currency
+-		want  bool
++		name string
++		c1   Currency
++		c2   Currency
++		want bool
+ 	}{
+ 		{"Same currency", USD, USD, true},
+ 		{"Different currency", USD, CNY, false},
+@@ -147,7 +147,7 @@ func TestMustCurrency(t *testing.T) {
+ 			t.Errorf("MustCurrency panicked for valid currency: %v", r)
+ 		}
+ 	}()
+-	
++
+ 	c := MustCurrency("USD")
+ 	if !c.Equals(USD) {
+ 		t.Errorf("MustCurrency() = %v, want %v", c, USD)
+@@ -160,7 +160,7 @@ func TestMustCurrency_Panic(t *testing.T) {
+ 			t.Errorf("MustCurrency should panic for invalid currency")
+ 		}
+ 	}()
+-	
++
+ 	MustCurrency("INVALID")
+ }
+ 
+@@ -170,6 +170,6 @@ func TestMustCurrency_PanicEmpty(t *testing.T) {
+ 			t.Errorf("MustCurrency should panic for empty currency")
+ 		}
+ 	}()
+-	
++
+ 	MustCurrency("")
+ }
+diff --git a/internal/domain/value/game/price_history_test.go b/internal/domain/value/game/price_history_test.go
+index 4423198..f260ff2 100644
+--- a/internal/domain/value/game/price_history_test.go
++++ b/internal/domain/value/game/price_history_test.go
+@@ -197,10 +197,10 @@ func TestPriceHistory_Add(t *testing.T) {
+ 
+ func TestPriceHistory_Equals(t *testing.T) {
+ 	ts := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+-	p1, _ := NewPriceHistoryWithTime(10, USD, ts)
+-	p2, _ := NewPriceHistoryWithTime(10, USD, ts)
+-	p3, _ := NewPriceHistoryWithTime(20, USD, ts)
+-	p4, _ := NewPriceHistoryWithTime(10, CNY, ts)
++	p1 := mustNewPriceHistoryWithTime(10, USD, ts)
++	p2 := mustNewPriceHistoryWithTime(10, USD, ts)
++	p3 := mustNewPriceHistoryWithTime(20, USD, ts)
++	p4 := mustNewPriceHistoryWithTime(10, CNY, ts)
+ 
+ 	tests := []struct {
+ 		name string
+@@ -346,3 +346,11 @@ func mustNewPriceHistory(price float64, currency Currency) PriceHistory {
+ 	}
+ 	return p
+ }
++
++func mustNewPriceHistoryWithTime(price float64, currency Currency, timestamp time.Time) PriceHistory {
++	p, err := NewPriceHistoryWithTime(price, currency, timestamp)
++	if err != nil {
++		panic(err)
++	}
++	return p
++}
+diff --git a/internal/infrastructure/cache/memory_cache.go b/internal/infrastructure/cache/memory_cache.go
+index c3b68d0..2f247a2 100644
+--- a/internal/infrastructure/cache/memory_cache.go
++++ b/internal/infrastructure/cache/memory_cache.go
+@@ -12,8 +12,8 @@ import (
+ 
+ // MemoryCache 内存缓存实现
+ type MemoryCache struct {
+-	data  map[string]*cacheItem
+-	mu    sync.RWMutex
++	data map[string]*cacheItem
++	mu   sync.RWMutex
+ }
+ 
+ type cacheItem struct {
+@@ -197,8 +197,11 @@ func (c *MemoryCache) GetJSON(ctx context.Context, key string, dest interface{})
+ 
+ 	data, ok := val.([]byte)
+ 	if !ok {
+-		// 尝试直接赋值
+-		data, _ = json.Marshal(val)
++		b, err := json.Marshal(val)
++		if err != nil {
++			return fmt.Errorf("marshal cache value: %w", err)
++		}
++		data = b
+ 	}
+ 
+ 	return json.Unmarshal(data, dest)
+diff --git a/internal/infrastructure/client/noop_steam.go b/internal/infrastructure/client/noop_steam.go
+index f894d3b..76be1d3 100644
+--- a/internal/infrastructure/client/noop_steam.go
++++ b/internal/infrastructure/client/noop_steam.go
+@@ -26,7 +26,9 @@ func (c *NoopSteamClient) FetchGameDetails(ctx context.Context, gameID string) (
+ 	game.SetPublisher("Mock Publisher")
+ 	game.SetGenres([]string{"Action", "Adventure"})
+ 	game.SetTags([]string{"Singleplayer", "Story Rich"})
+-	_ = game.SetMetacriticScore(80)
++	if err := game.SetMetacriticScore(80); err != nil {
++		return nil, err
++	}
+ 
+ 	return game, nil
+ }
+diff --git a/internal/infrastructure/config/config.go b/internal/infrastructure/config/config.go
+index 3547199..ec5e5be 100644
+--- a/internal/infrastructure/config/config.go
++++ b/internal/infrastructure/config/config.go
+@@ -18,9 +18,11 @@ type Config struct {
+ 	Log           LogConfig           `yaml:"log"`
+ 	Steam         SteamConfig         `yaml:"steam"`
+ 	Cache         CacheConfig         `yaml:"cache"`
++	Learning      LearningConfig      `yaml:"learning"`
+ }
+ 
+ type ServerConfig struct {
++	Host string `yaml:"host"`
+ 	Port string `yaml:"port"`
+ 	Mode string `yaml:"mode"`
+ }
+@@ -81,13 +83,29 @@ type SteamConfig struct {
+ }
+ 
+ type CacheConfig struct {
+-	DefaultTTL time.Duration `yaml:"default_ttl"`
+-	GameTTL    time.Duration `yaml:"game_ttl"`
+-	SearchTTL  time.Duration `yaml:"search_ttl"`
++	DefaultTTLSeconds int `yaml:"default_ttl"`
++	GameTTLSeconds    int `yaml:"game_ttl"`
++	SearchTTLSeconds  int `yaml:"search_ttl"`
++}
++
++// DefaultTTL 返回默认缓存过期时间
++func (c CacheConfig) DefaultTTL() time.Duration {
++	return time.Duration(c.DefaultTTLSeconds) * time.Second
++}
++
++// GameTTL 返回游戏缓存过期时间
++func (c CacheConfig) GameTTL() time.Duration {
++	return time.Duration(c.GameTTLSeconds) * time.Second
++}
++
++// SearchTTL 返回搜索结果缓存过期时间
++func (c CacheConfig) SearchTTL() time.Duration {
++	return time.Duration(c.SearchTTLSeconds) * time.Second
+ }
+ 
+ // Load 从文件加载配置
+ func Load(path string) (*Config, error) {
++	//nolint:gosec // G304: config path is operator-provided via -config flag
+ 	data, err := os.ReadFile(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -98,11 +116,6 @@ func Load(path string) (*Config, error) {
+ 		return nil, err
+ 	}
+ 
+-	// 转换秒为 Duration
+-	cfg.Cache.DefaultTTL *= time.Second
+-	cfg.Cache.GameTTL *= time.Second
+-	cfg.Cache.SearchTTL *= time.Second
+-
+ 	// 从环境变量覆盖
+ 	cfg.overrideFromEnv()
+ 
+@@ -157,9 +170,9 @@ func DefaultConfig() *Config {
+ 			PoolSize: 100,
+ 		},
+ 		Cache: CacheConfig{
+-			DefaultTTL: 1 * time.Hour,
+-			GameTTL:    30 * time.Minute,
+-			SearchTTL:  5 * time.Minute,
++			DefaultTTLSeconds: 3600,
++			GameTTLSeconds:    1800,
++			SearchTTLSeconds:  300,
+ 		},
+ 	}
+ }
+diff --git a/internal/infrastructure/database/clickhouse.go b/internal/infrastructure/database/clickhouse.go
+index 7239b48..28d3219 100644
+--- a/internal/infrastructure/database/clickhouse.go
++++ b/internal/infrastructure/database/clickhouse.go
+@@ -89,5 +89,5 @@ func (c *ClickHouseClient) PrepareBatch(ctx context.Context, query string) (driv
+ 
+ // AsyncInsert 异步插入（高吞吐场景）
+ func (c *ClickHouseClient) AsyncInsert(ctx context.Context, query string, wait bool, args ...interface{}) error {
+-	return c.conn.AsyncInsert(ctx, query, wait, args...)
++	return c.conn.AsyncInsert(ctx, query, wait, args...) //nolint:staticcheck // SA1019: 迁移至 WithAsync() API（接入真实后端时处理）
+ }
+diff --git a/internal/infrastructure/database/elasticsearch.go b/internal/infrastructure/database/elasticsearch.go
+index 9295efb..2ca2d48 100644
+--- a/internal/infrastructure/database/elasticsearch.go
++++ b/internal/infrastructure/database/elasticsearch.go
+@@ -42,7 +42,7 @@ func NewElasticsearchClient(cfg config.ElasticsearchConfig) (*ElasticsearchClien
+ 	if err != nil {
+ 		return nil, fmt.Errorf("failed to get elasticsearch info: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return nil, fmt.Errorf("elasticsearch error: %s", res.String())
+@@ -68,7 +68,7 @@ func (c *ElasticsearchClient) HealthCheck(ctx context.Context) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("cluster health error: %s", res.String())
+@@ -102,7 +102,7 @@ func (c *ElasticsearchClient) Index(ctx context.Context, index, id string, body
+ 	if err != nil {
+ 		return fmt.Errorf("index request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("index error: %s", res.String())
+@@ -120,7 +120,7 @@ func (c *ElasticsearchClient) Get(ctx context.Context, index, id string) ([]byte
+ 	if err != nil {
+ 		return nil, fmt.Errorf("get request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.StatusCode == 404 {
+ 		return nil, nil
+@@ -158,7 +158,7 @@ func (c *ElasticsearchClient) Search(ctx context.Context, index string, query ma
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("search request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return nil, 0, fmt.Errorf("search error: %s", res.String())
+@@ -203,7 +203,7 @@ func (c *ElasticsearchClient) Delete(ctx context.Context, index, id string) erro
+ 	if err != nil {
+ 		return fmt.Errorf("delete request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() && res.StatusCode != 404 {
+ 		return fmt.Errorf("delete error: %s", res.String())
+@@ -221,7 +221,7 @@ func (c *ElasticsearchClient) Exists(ctx context.Context, index, id string) (boo
+ 	if err != nil {
+ 		return false, fmt.Errorf("exists request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	return res.StatusCode == 200, nil
+ }
+@@ -238,8 +238,14 @@ func (c *ElasticsearchClient) BulkIndex(ctx context.Context, index string, docs
+ 				"_id":    id,
+ 			},
+ 		}
+-		metaJSON, _ := json.Marshal(meta)
+-		docJSON, _ := json.Marshal(doc)
++		metaJSON, err := json.Marshal(meta)
++		if err != nil {
++			return fmt.Errorf("marshal meta: %w", err)
++		}
++		docJSON, err := json.Marshal(doc)
++		if err != nil {
++			return fmt.Errorf("marshal doc: %w", err)
++		}
+ 
+ 		buf.Write(metaJSON)
+ 		buf.WriteString("\n")
+@@ -255,7 +261,7 @@ func (c *ElasticsearchClient) BulkIndex(ctx context.Context, index string, docs
+ 	if err != nil {
+ 		return fmt.Errorf("bulk request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("bulk error: %s", res.String())
+@@ -278,7 +284,7 @@ func (c *ElasticsearchClient) CreateIndex(ctx context.Context, index string, map
+ 	if err != nil {
+ 		return fmt.Errorf("create index request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("create index error: %s", res.String())
+@@ -295,7 +301,7 @@ func (c *ElasticsearchClient) IndexExists(ctx context.Context, index string) (bo
+ 	if err != nil {
+ 		return false, fmt.Errorf("index exists request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	return res.StatusCode == 200, nil
+ }
+diff --git a/internal/infrastructure/database/mysql.go b/internal/infrastructure/database/mysql.go
+index 3274a95..eae3b5f 100644
+--- a/internal/infrastructure/database/mysql.go
++++ b/internal/infrastructure/database/mysql.go
+@@ -95,7 +95,7 @@ func (c *MySQLClient) WithTransaction(ctx context.Context, fn func(tx *sql.Tx) e
+ 
+ 	defer func() {
+ 		if p := recover(); p != nil {
+-			_ = tx.Rollback()
++			_ = tx.Rollback() //nolint:errcheck // best-effort rollback during panic
+ 			panic(p)
+ 		}
+ 	}()
+diff --git a/internal/infrastructure/database/redis.go b/internal/infrastructure/database/redis.go
+index 8575b6b..e3dad50 100644
+--- a/internal/infrastructure/database/redis.go
++++ b/internal/infrastructure/database/redis.go
+@@ -76,7 +76,7 @@ func (c *RedisClient) Exists(ctx context.Context, keys ...string) (int64, error)
+ 
+ // SetNX 仅当键不存在时设置（用于分布式锁）
+ func (c *RedisClient) SetNX(ctx context.Context, key string, value interface{}, ttl time.Duration) (bool, error) {
+-	return c.client.SetNX(ctx, key, value, ttl).Result()
++	return c.client.SetNX(ctx, key, value, ttl).Result() //nolint:staticcheck // SA1019: 迁移至 Set+NX 选项（接入真实后端时处理）
+ }
+ 
+ // Incr 自增
+diff --git a/internal/infrastructure/interfaces/rest/game_handler.go b/internal/infrastructure/interfaces/rest/game_handler.go
+index 4fed053..e0f0ccc 100644
+--- a/internal/infrastructure/interfaces/rest/game_handler.go
++++ b/internal/infrastructure/interfaces/rest/game_handler.go
+@@ -1,11 +1,11 @@
+ package rest
+ 
+ import (
++	"GList/internal/application/dto"
++	"GList/internal/application/service"
+ 	"net/http"
+ 	"strconv"
+ 
+-	"GList/internal/application/dto"
+-	"GList/internal/application/service"
+ 	pkgErrors "GList/pkg/errors"
+ 
+ 	"github.com/gin-gonic/gin"
+@@ -74,7 +74,7 @@ func (h *GameHandler) SearchGames(c *gin.Context) {
+ 	var req dto.GameSearchRequest
+ 	if err := c.ShouldBindQuery(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -103,7 +103,7 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
+ 	var req dto.GameCreateRequest
+ 	if err := c.ShouldBindJSON(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -128,13 +128,13 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
+ // @Success 200 {object} dto.GameDTO
+ // @Failure 404 {object} ErrorResponse
+ // @Router /api/v1/games/{id} [put]
+-func (h *GameHandler) UpdateGame(c *gin.Context) {
++func (h *GameHandler) UpdateGame(c *gin.Context) { //nolint:dupl // bind+call+respond 与 UpdatePrice 结构相似
+ 	gameID := c.Param("id")
+ 
+ 	var req dto.GameUpdateRequest
+ 	if err := c.ShouldBindJSON(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -179,13 +179,13 @@ func (h *GameHandler) DeleteGame(c *gin.Context) {
+ // @Success 200 {object} dto.GameDTO
+ // @Failure 404 {object} ErrorResponse
+ // @Router /api/v1/games/{id}/price [put]
+-func (h *GameHandler) UpdatePrice(c *gin.Context) {
++func (h *GameHandler) UpdatePrice(c *gin.Context) { //nolint:dupl // bind+call+respond 与 UpdateGame 结构相似
+ 	gameID := c.Param("id")
+ 
+ 	var req dto.PriceUpdateRequest
+ 	if err := c.ShouldBindJSON(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -230,8 +230,8 @@ func (h *GameHandler) SyncFromSteam(c *gin.Context) {
+ // @Success 200 {object} dto.GameListDTO
+ // @Router /api/v1/games/on-sale [get]
+ func (h *GameHandler) GetOnSaleGames(c *gin.Context) {
+-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+-	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
++	page := atoiOrDefault(c.DefaultQuery("page", "1"), 1)
++	pageSize := atoiOrDefault(c.DefaultQuery("page_size", "20"), 20)
+ 
+ 	result, err := h.service.GetOnSaleGames(c.Request.Context(), page, pageSize)
+ 	if err != nil {
+@@ -251,7 +251,7 @@ func (h *GameHandler) GetOnSaleGames(c *gin.Context) {
+ // @Success 200 {array} dto.GameDTO
+ // @Router /api/v1/games/top-rated [get]
+ func (h *GameHandler) GetTopRatedGames(c *gin.Context) {
+-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
++	limit := atoiOrDefault(c.DefaultQuery("limit", "10"), 10)
+ 
+ 	games, err := h.service.GetTopRatedGames(c.Request.Context(), limit)
+ 	if err != nil {
+@@ -268,6 +268,18 @@ type ErrorResponse struct {
+ 	Message string `json:"message"`
+ }
+ 
++// invalidRequestCode 表示请求参数无效的错误码
++const invalidRequestCode = "INVALID_REQUEST"
++
++// atoiOrDefault 解析字符串为整数，失败时返回默认值
++func atoiOrDefault(s string, def int) int {
++	v, err := strconv.Atoi(s)
++	if err != nil {
++		return def
++	}
++	return v
++}
++
+ // handleError 统一错误处理
+ func handleError(c *gin.Context, err error) {
+ 	switch {
+@@ -286,6 +298,11 @@ func handleError(c *gin.Context, err error) {
+ 			Code:    "INVALID_GAME_ID",
+ 			Message: "Invalid game ID",
+ 		})
++	case pkgErrors.Is(err, pkgErrors.ErrInvalidInput):
++		c.JSON(http.StatusBadRequest, ErrorResponse{
++			Code:    invalidRequestCode,
++			Message: "Invalid request parameters",
++		})
+ 	case pkgErrors.Is(err, pkgErrors.ErrInvalidPrice):
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+ 			Code:    "INVALID_PRICE",
+diff --git a/internal/infrastructure/mq/noop_publisher.go b/internal/infrastructure/mq/noop_publisher.go
+index 01eb9af..b6822be 100644
+--- a/internal/infrastructure/mq/noop_publisher.go
++++ b/internal/infrastructure/mq/noop_publisher.go
+@@ -18,8 +18,8 @@ func NewNoopEventPublisher() *NoopEventPublisher {
+ // Publish 发布事件（记录日志但不实际发送）
+ func (p *NoopEventPublisher) Publish(ctx context.Context, events []gameAgg.DomainEvent) error {
+ 	for _, event := range events {
+-		log.Printf("[EVENT] %s: %s (aggregate: %s)", 
+-			event.EventName(), 
++		log.Printf("[EVENT] %s: %s (aggregate: %s)",
++			event.EventName(),
+ 			event.OccurredAt().Format("2006-01-02 15:04:05"),
+ 			event.AggregateID())
+ 	}
+diff --git a/internal/infrastructure/persistence/clickhouse/analytics_repository.go b/internal/infrastructure/persistence/clickhouse/analytics_repository.go
+index a527d2b..8a719d8 100644
+--- a/internal/infrastructure/persistence/clickhouse/analytics_repository.go
++++ b/internal/infrastructure/persistence/clickhouse/analytics_repository.go
+@@ -3,6 +3,7 @@ package clickhouse
+ import (
+ 	"context"
+ 	"fmt"
++	"log"
+ 	"time"
+ 
+ 	"GList/internal/infrastructure/database"
+@@ -106,7 +107,7 @@ func (r *AnalyticsRepository) InitSchema(ctx context.Context) error {
+ 		GROUP BY game_id, toDate(recorded_at)
+ 	`
+ 	if err := r.client.Exec(ctx, dailyStatsDDL); err != nil {
+-		// 忽略已存在错误
++		log.Printf("[clickhouse] create daily stats materialized view: %v", err)
+ 	}
+ 
+ 	return nil
+@@ -169,7 +170,7 @@ func (r *AnalyticsRepository) GetPriceHistory(ctx context.Context, gameID string
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query price history: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var records []*PriceRecord
+ 	for rows.Next() {
+@@ -242,7 +243,7 @@ func (r *AnalyticsRepository) GetLowestPrices(ctx context.Context, limit int) ([
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query lowest prices: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var results []*PriceAnalytics
+ 	for rows.Next() {
+@@ -282,7 +283,7 @@ func (r *AnalyticsRepository) GetPriceTrend(ctx context.Context, gameID string,
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query price trend: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var results []map[string]interface{}
+ 	for rows.Next() {
+diff --git a/internal/infrastructure/persistence/es/game_document.go b/internal/infrastructure/persistence/es/game_document.go
+index 4519fd5..9211d66 100644
+--- a/internal/infrastructure/persistence/es/game_document.go
++++ b/internal/infrastructure/persistence/es/game_document.go
+@@ -89,15 +89,21 @@ func (d *GameDocument) ToAggregate() (*gameAgg.GameAgg, error) {
+ 	game.SetTags(d.Tags)
+ 
+ 	if d.ReleaseDate != nil {
+-		_ = game.SetReleaseDate(*d.ReleaseDate)
++		if err := game.SetReleaseDate(*d.ReleaseDate); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	if d.MetacriticScore > 0 {
+-		_ = game.SetMetacriticScore(d.MetacriticScore)
++		if err := game.SetMetacriticScore(d.MetacriticScore); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	if d.OpenCriticScore > 0 {
+-		_ = game.SetOpenCriticScore(d.OpenCriticScore)
++		if err := game.SetOpenCriticScore(d.OpenCriticScore); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	// 恢复价格历史
+@@ -110,7 +116,9 @@ func (d *GameDocument) ToAggregate() (*gameAgg.GameAgg, error) {
+ 		if err != nil {
+ 			continue
+ 		}
+-		_ = game.UpdatePrice(priceHistory)
++		if err = game.UpdatePrice(priceHistory); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	return game, nil
+diff --git a/internal/infrastructure/persistence/memory/game_repository.go b/internal/infrastructure/persistence/memory/game_repository.go
+index 07832bb..1b3ea1c 100644
+--- a/internal/infrastructure/persistence/memory/game_repository.go
++++ b/internal/infrastructure/persistence/memory/game_repository.go
+@@ -1,312 +1,174 @@
+ package persistence
+ 
+ import (
++	"GList/internal/domain/repo"
+ 	"context"
+ 	"fmt"
+ 	"sync"
+ 
+ 	gameAgg "GList/internal/domain/aggregate/game"
+-	"GList/internal/domain/repo"
++
++	pkgErrors "GList/pkg/errors"
+ )
+ 
+-// MemoryGameRepository 内存游戏仓储实现（用于开发/测试）
+ type MemoryGameRepository struct {
+ 	data map[string]*gameAgg.GameAgg
+ 	mu   sync.RWMutex
+ }
+ 
+-// NewMemoryGameRepository 创建内存游戏仓储
+-func NewMemoryGameRepository() repo.GameRepository {
+-	return &MemoryGameRepository{
+-		data: make(map[string]*gameAgg.GameAgg),
+-	}
++var _ repo.GameStore = (*MemoryGameRepository)(nil)
++
++func NewMemoryGameRepository() *MemoryGameRepository {
++	return &MemoryGameRepository{data: make(map[string]*gameAgg.GameAgg)}
+ }
+ 
+ func (r *MemoryGameRepository) FindByID(ctx context.Context, id string) (*gameAgg.GameAgg, error) {
++	if err := validContext(ctx); err != nil {
++		return nil, err
++	}
+ 	r.mu.RLock()
+ 	defer r.mu.RUnlock()
+-
+-	game, ok := r.data[id]
+-	if !ok {
+-		return nil, nil
++	if err := ctx.Err(); err != nil {
++		return nil, err
+ 	}
+-	return game, nil
++	return r.data[id].Snapshot(), nil
+ }
+ 
+ func (r *MemoryGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*gameAgg.GameAgg, error) {
++	if err := validContext(ctx); err != nil {
++		return nil, err
++	}
+ 	r.mu.RLock()
+ 	defer r.mu.RUnlock()
+-
++	if err := ctx.Err(); err != nil {
++		return nil, err
++	}
+ 	games := make([]*gameAgg.GameAgg, 0, len(ids))
+ 	for _, id := range ids {
+-		if game, ok := r.data[id]; ok {
+-			games = append(games, game)
++		if game := r.data[id]; game != nil {
++			games = append(games, game.Snapshot())
+ 		}
+ 	}
+ 	return games, nil
+ }
+ 
+-func (r *MemoryGameRepository) Search(ctx context.Context, query string, limit, offset int) ([]*gameAgg.GameAgg, int64, error) {
+-	r.mu.RLock()
+-	defer r.mu.RUnlock()
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range r.data {
+-		// 简单的名称匹配
+-		if query == "" || containsIgnoreCase(game.Name(), query) {
+-			results = append(results, game)
+-		}
+-	}
+-
+-	total := int64(len(results))
+-
+-	// 分页
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, total, nil
+-	}
+-
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
+-	}
+-
+-	return results[offset:end], total, nil
+-}
+-
+ func (r *MemoryGameRepository) Save(ctx context.Context, game *gameAgg.GameAgg) error {
++	if err := validContext(ctx); err != nil {
++		return err
++	}
+ 	if game == nil {
+-		return fmt.Errorf("game cannot be nil")
++		return pkgErrors.ErrInvalidInput
+ 	}
+-
++	if game.ID() == "" {
++		return pkgErrors.ErrInvalidGameID
++	}
++	copy := game.Snapshot()
++	copy.PullEvents()
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+-
+-	r.data[game.ID()] = game
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	r.data[copy.ID()] = copy
+ 	return nil
+ }
+ 
+ func (r *MemoryGameRepository) SaveAll(ctx context.Context, games []*gameAgg.GameAgg) error {
+-	r.mu.Lock()
+-	defer r.mu.Unlock()
+-
++	if err := validContext(ctx); err != nil {
++		return err
++	}
++	copies := make([]*gameAgg.GameAgg, 0, len(games))
+ 	for _, game := range games {
+-		if game != nil {
+-			r.data[game.ID()] = game
++		if game == nil {
++			continue
++		}
++		if game.ID() == "" {
++			return pkgErrors.ErrInvalidGameID
+ 		}
++		copy := game.Snapshot()
++		copy.PullEvents()
++		copies = append(copies, copy)
++	}
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	for _, game := range copies {
++		r.data[game.ID()] = game
+ 	}
+ 	return nil
+ }
+ 
+ func (r *MemoryGameRepository) Delete(ctx context.Context, id string) error {
++	if err := validContext(ctx); err != nil {
++		return err
++	}
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+-
++	if err := ctx.Err(); err != nil {
++		return err
++	}
+ 	delete(r.data, id)
+ 	return nil
+ }
+ 
+ func (r *MemoryGameRepository) Exists(ctx context.Context, id string) (bool, error) {
++	if err := validContext(ctx); err != nil {
++		return false, err
++	}
+ 	r.mu.RLock()
+ 	defer r.mu.RUnlock()
+-
++	if err := ctx.Err(); err != nil {
++		return false, err
++	}
+ 	_, ok := r.data[id]
+ 	return ok, nil
+ }
+ 
+-// containsIgnoreCase 简单的字符串包含检查
+-func containsIgnoreCase(s, substr string) bool {
+-	return len(s) >= len(substr) && (s == substr || len(substr) == 0 ||
+-		(len(s) > 0 && len(substr) > 0 && contains(toLower(s), toLower(substr))))
+-}
+-
+-func contains(s, substr string) bool {
+-	for i := 0; i <= len(s)-len(substr); i++ {
+-		if s[i:i+len(substr)] == substr {
+-			return true
+-		}
+-	}
+-	return false
+-}
+-
+-func toLower(s string) string {
+-	b := make([]byte, len(s))
+-	for i := 0; i < len(s); i++ {
+-		c := s[i]
+-		if c >= 'A' && c <= 'Z' {
+-			c += 'a' - 'A'
+-		}
+-		b[i] = c
++func (r *MemoryGameRepository) Mutate(ctx context.Context, id string, change repo.GameMutation) (repo.GameMutationResult, error) {
++	if err := validContext(ctx); err != nil {
++		return repo.GameMutationResult{}, err
+ 	}
+-	return string(b)
+-}
+-
+-// MemoryGameQueryRepository 内存游戏查询仓储
+-type MemoryGameQueryRepository struct {
+-	repo repo.GameRepository
+-}
+-
+-// NewMemoryGameQueryRepository 创建内存游戏查询仓储
+-func NewMemoryGameQueryRepository(gameRepo repo.GameRepository) repo.GameQueryRepository {
+-	return &MemoryGameQueryRepository{repo: gameRepo}
+-}
+-
+-func (r *MemoryGameQueryRepository) FindByDeveloper(ctx context.Context, developer string, limit, offset int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
++	if id == "" {
++		return repo.GameMutationResult{}, pkgErrors.ErrInvalidGameID
+ 	}
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range games {
+-		if game.Developer() == developer {
+-			results = append(results, game)
+-		}
++	if change == nil {
++		return repo.GameMutationResult{}, pkgErrors.ErrInvalidInput
+ 	}
+-
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, nil
+-	}
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
+-	}
+-	return results[offset:end], nil
+-}
+-
+-func (r *MemoryGameQueryRepository) FindByPublisher(ctx context.Context, publisher string, limit, offset int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range games {
+-		if game.Publisher() == publisher {
+-			results = append(results, game)
+-		}
+-	}
+-
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, nil
+-	}
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
+-	}
+-	return results[offset:end], nil
+-}
+-
+-func (r *MemoryGameQueryRepository) FindByGenre(ctx context.Context, genre string, limit, offset int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range games {
+-		for _, g := range game.Genres() {
+-			if g == genre {
+-				results = append(results, game)
+-				break
+-			}
+-		}
+-	}
+-
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, nil
+-	}
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
+-	}
+-	return results[offset:end], nil
+-}
+-
+-func (r *MemoryGameQueryRepository) FindByPriceRange(ctx context.Context, minPrice, maxPrice float64, limit, offset int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range games {
+-		price := game.CurrentPrice().GetPrice()
+-		if price >= minPrice && price <= maxPrice {
+-			results = append(results, game)
+-		}
+-	}
+-
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, nil
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if err := ctx.Err(); err != nil {
++		return repo.GameMutationResult{}, err
+ 	}
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
++	current := r.data[id].Snapshot()
++	if current != nil {
++		current.PullEvents()
+ 	}
+-	return results[offset:end], nil
+-}
+-
+-func (r *MemoryGameQueryRepository) FindOnSale(ctx context.Context, limit, offset int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
++	changed, err := change(current)
+ 	if err != nil {
+-		return nil, err
+-	}
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range games {
+-		if game.IsOnSale() {
+-			results = append(results, game)
+-		}
+-	}
+-
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, nil
++		return repo.GameMutationResult{}, err
+ 	}
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
++	if err := ctx.Err(); err != nil {
++		return repo.GameMutationResult{}, err
+ 	}
+-	return results[offset:end], nil
+-}
+-
+-func (r *MemoryGameQueryRepository) FindTopRated(ctx context.Context, limit int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
++	if changed != nil && changed.ID() != id {
++		return repo.GameMutationResult{}, fmt.Errorf("game mutation returned id %q for key %q: %w", changed.ID(), id, pkgErrors.ErrInvalidGameID)
+ 	}
+-
+-	// 简单排序（按 Metacritic 分数）
+-	for i := 0; i < len(games)-1; i++ {
+-		for j := i + 1; j < len(games); j++ {
+-			if games[j].MetacriticScore() > games[i].MetacriticScore() {
+-				games[i], games[j] = games[j], games[i]
+-			}
+-		}
+-	}
+-
+-	if limit > len(games) {
+-		limit = len(games)
++	var events []gameAgg.DomainEvent
++	if changed != nil {
++		stored := changed.Snapshot()
++		events = stored.PullEvents()
++		r.data[id] = stored
++		return repo.GameMutationResult{Game: stored.Snapshot(), Events: events}, nil
+ 	}
+-	return games[:limit], nil
++	delete(r.data, id)
++	return repo.GameMutationResult{Events: events}, nil
+ }
+ 
+-func (r *MemoryGameQueryRepository) FindRecentlyUpdated(ctx context.Context, limit int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	// 按更新时间排序
+-	for i := 0; i < len(games)-1; i++ {
+-		for j := i + 1; j < len(games); j++ {
+-			if games[j].UpdatedAt().After(games[i].UpdatedAt()) {
+-				games[i], games[j] = games[j], games[i]
+-			}
+-		}
+-	}
+-
+-	if limit > len(games) {
+-		limit = len(games)
++func validContext(ctx context.Context) error {
++	if ctx == nil {
++		return pkgErrors.ErrInvalidInput
+ 	}
+-	return games[:limit], nil
++	return ctx.Err()
+ }
+diff --git a/internal/infrastructure/persistence/mysql/game_repository.go b/internal/infrastructure/persistence/mysql/game_repository.go
+index 1ae0ab1..22eb214 100644
+--- a/internal/infrastructure/persistence/mysql/game_repository.go
++++ b/internal/infrastructure/persistence/mysql/game_repository.go
+@@ -15,23 +15,23 @@ import (
+ 
+ // GameModel 游戏数据库模型
+ type GameModel struct {
+-	ID               int64          `db:"id"`
+-	SteamAppID       string         `db:"steam_app_id"`
+-	Name             string         `db:"name"`
+-	Description      sql.NullString `db:"description"`
+-	ShortDescription sql.NullString `db:"short_description"`
+-	ReleaseDate      sql.NullTime   `db:"release_date"`
+-	Developer        sql.NullString `db:"developer"`
+-	Publisher        sql.NullString `db:"publisher"`
+-	HeaderImage      sql.NullString `db:"header_image"`
+-	MetacriticScore  sql.NullInt32  `db:"metacritic_score"`
+-	OpenCriticScore  sql.NullInt32  `db:"opencritic_score"`
++	ID               int64           `db:"id"`
++	SteamAppID       string          `db:"steam_app_id"`
++	Name             string          `db:"name"`
++	Description      sql.NullString  `db:"description"`
++	ShortDescription sql.NullString  `db:"short_description"`
++	ReleaseDate      sql.NullTime    `db:"release_date"`
++	Developer        sql.NullString  `db:"developer"`
++	Publisher        sql.NullString  `db:"publisher"`
++	HeaderImage      sql.NullString  `db:"header_image"`
++	MetacriticScore  sql.NullInt32   `db:"metacritic_score"`
++	OpenCriticScore  sql.NullInt32   `db:"opencritic_score"`
+ 	CurrentPrice     sql.NullFloat64 `db:"current_price"`
+-	CurrentCurrency  sql.NullString `db:"current_currency"`
+-	IsFree           bool           `db:"is_free"`
+-	Status           int8           `db:"status"`
+-	CreatedAt        time.Time      `db:"created_at"`
+-	UpdatedAt        time.Time      `db:"updated_at"`
++	CurrentCurrency  sql.NullString  `db:"current_currency"`
++	IsFree           bool            `db:"is_free"`
++	Status           int8            `db:"status"`
++	CreatedAt        time.Time       `db:"created_at"`
++	UpdatedAt        time.Time       `db:"updated_at"`
+ }
+ 
+ // MySQLGameRepository MySQL 游戏仓储实现
+@@ -53,9 +53,9 @@ func (r *MySQLGameRepository) FindByID(ctx context.Context, id string) (*gameAgg
+ 		FROM games
+ 		WHERE steam_app_id = ? AND status = 1
+ 	`
+-	
++
+ 	row := r.db.QueryRowContext(ctx, query, id)
+-	
++
+ 	var m GameModel
+ 	err := row.Scan(
+ 		&m.ID, &m.SteamAppID, &m.Name, &m.Description, &m.ShortDescription,
+@@ -108,7 +108,7 @@ func (r *MySQLGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*g
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query games: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var games []*gameAgg.GameAgg
+ 	for rows.Next() {
+@@ -123,9 +123,15 @@ func (r *MySQLGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*g
+ 			return nil, fmt.Errorf("scan game: %w", err)
+ 		}
+ 
+-		genres, _ := r.getGameGenres(ctx, m.ID)
+-		tags, _ := r.getGameTags(ctx, m.ID)
+-		
++		genres, gErr := r.getGameGenres(ctx, m.ID)
++		if gErr != nil {
++			continue
++		}
++		tags, tErr := r.getGameTags(ctx, m.ID)
++		if tErr != nil {
++			continue
++		}
++
+ 		game, err := r.modelToAggregate(&m, genres, tags)
+ 		if err != nil {
+ 			continue
+@@ -141,7 +147,7 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
+ 	// 计算总数
+ 	countQuery := `SELECT COUNT(*) FROM games WHERE status = 1 AND (name LIKE ? OR short_description LIKE ?)`
+ 	searchTerm := "%" + query + "%"
+-	
++
+ 	var total int64
+ 	err := r.db.QueryRowContext(ctx, countQuery, searchTerm, searchTerm).Scan(&total)
+ 	if err != nil {
+@@ -163,7 +169,7 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("search games: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var games []*gameAgg.GameAgg
+ 	for rows.Next() {
+@@ -178,9 +184,15 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
+ 			continue
+ 		}
+ 
+-		genres, _ := r.getGameGenres(ctx, m.ID)
+-		tags, _ := r.getGameTags(ctx, m.ID)
+-		
++		genres, gErr := r.getGameGenres(ctx, m.ID)
++		if gErr != nil {
++			continue
++		}
++		tags, tErr := r.getGameTags(ctx, m.ID)
++		if tErr != nil {
++			continue
++		}
++
+ 		game, err := r.modelToAggregate(&m, genres, tags)
+ 		if err != nil {
+ 			continue
+@@ -203,22 +215,26 @@ func (r *MySQLGameRepository) Save(ctx context.Context, game *gameAgg.GameAgg) e
+ 
+ 		if err == sql.ErrNoRows {
+ 			// 插入新记录
+-			result, err := tx.ExecContext(ctx, `
+-				INSERT INTO games (steam_app_id, name, description, release_date, developer, publisher,
+-				                   metacritic_score, opencritic_score, current_price, current_currency, status)
+-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+-			`,
++			result, insertErr := tx.ExecContext(ctx, `
++			INSERT INTO games (steam_app_id, name, description, release_date, developer, publisher,
++			                   metacritic_score, opencritic_score, current_price, current_currency, status)
++			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
++		`,
+ 				game.ID(), game.Name(), game.Description(),
+ 				nullTime(game.ReleaseDate()), game.Developer(), game.Publisher(),
+ 				nullInt(game.MetacriticScore()), nullInt(game.OpenCriticScore()),
+ 				nullFloat(game.CurrentPrice().GetPrice()),
+ 				nullString(game.CurrentPrice().GetCurrency().Code()),
+ 			)
+-			if err != nil {
+-				return fmt.Errorf("insert game: %w", err)
++			if insertErr != nil {
++				return fmt.Errorf("insert game: %w", insertErr)
+ 			}
+ 
+-			existingID, _ = result.LastInsertId()
++			lastID, idErr := result.LastInsertId()
++			if idErr != nil {
++				return fmt.Errorf("get last insert id: %w", idErr)
++			}
++			existingID = lastID
+ 		} else if err != nil {
+ 			return fmt.Errorf("check existing: %w", err)
+ 		} else {
+@@ -298,7 +314,7 @@ func (r *MySQLGameRepository) getGameGenres(ctx context.Context, gameID int64) (
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var genres []string
+ 	for rows.Next() {
+@@ -319,7 +335,7 @@ func (r *MySQLGameRepository) getGameTags(ctx context.Context, gameID int64) ([]
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var tags []string
+ 	for rows.Next() {
+@@ -388,13 +404,19 @@ func (r *MySQLGameRepository) modelToAggregate(m *GameModel, genres, tags []stri
+ 		game.SetPublisher(m.Publisher.String)
+ 	}
+ 	if m.ReleaseDate.Valid {
+-		_ = game.SetReleaseDate(m.ReleaseDate.Time)
++		if err := game.SetReleaseDate(m.ReleaseDate.Time); err != nil {
++			return nil, fmt.Errorf("set release date: %w", err)
++		}
+ 	}
+ 	if m.MetacriticScore.Valid {
+-		_ = game.SetMetacriticScore(int(m.MetacriticScore.Int32))
++		if err := game.SetMetacriticScore(int(m.MetacriticScore.Int32)); err != nil {
++			return nil, fmt.Errorf("set metacritic score: %w", err)
++		}
+ 	}
+ 	if m.OpenCriticScore.Valid {
+-		_ = game.SetOpenCriticScore(int(m.OpenCriticScore.Int32))
++		if err := game.SetOpenCriticScore(int(m.OpenCriticScore.Int32)); err != nil {
++			return nil, fmt.Errorf("set opencritic score: %w", err)
++		}
+ 	}
+ 
+ 	game.SetGenres(genres)
+@@ -402,11 +424,13 @@ func (r *MySQLGameRepository) modelToAggregate(m *GameModel, genres, tags []stri
+ 
+ 	// 设置当前价格
+ 	if m.CurrentPrice.Valid && m.CurrentCurrency.Valid {
+-		currency, err := valueObject.NewCurrency(m.CurrentCurrency.String)
+-		if err == nil {
+-			priceHistory, err := valueObject.NewPriceHistory(m.CurrentPrice.Float64, currency)
+-			if err == nil {
+-				_ = game.UpdatePrice(priceHistory)
++		currency, currErr := valueObject.NewCurrency(m.CurrentCurrency.String)
++		if currErr == nil {
++			priceHistory, priceErr := valueObject.NewPriceHistory(m.CurrentPrice.Float64, currency)
++			if priceErr == nil {
++				if err := game.UpdatePrice(priceHistory); err != nil {
++					return nil, fmt.Errorf("restore price: %w", err)
++				}
+ 			}
+ 		}
+ 	}
+@@ -426,6 +450,9 @@ func nullInt(i int) sql.NullInt32 {
+ 	if i == 0 {
+ 		return sql.NullInt32{}
+ 	}
++	if i > 2147483647 || i < -2147483648 {
++		return sql.NullInt32{}
++	}
+ 	return sql.NullInt32{Int32: int32(i), Valid: true}
+ }
+ 
+diff --git a/internal/infrastructure/persistence/mysql/review_repository.go b/internal/infrastructure/persistence/mysql/review_repository.go
+index 71e2d15..479d9df 100644
+--- a/internal/infrastructure/persistence/mysql/review_repository.go
++++ b/internal/infrastructure/persistence/mysql/review_repository.go
+@@ -97,7 +97,7 @@ func (r *MySQLReviewRepository) FindByUUID(ctx context.Context, uuid string) (*R
+ }
+ 
+ // FindByGameID 根据游戏 ID 查找评测
+-func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, limit, offset int) ([]*Review, int64, error) {
++func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, limit, offset int) ([]*Review, int64, error) { //nolint:dupl // 与 FindByUserID 结构相似
+ 	// 计算总数
+ 	countQuery := `SELECT COUNT(*) FROM reviews WHERE game_id = ? AND status = 1`
+ 	var total int64
+@@ -119,7 +119,7 @@ func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64,
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("query reviews: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	reviews, err := r.scanReviews(rows)
+ 	if err != nil {
+@@ -130,7 +130,7 @@ func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64,
+ }
+ 
+ // FindByUserID 根据用户 ID 查找评测
+-func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, limit, offset int) ([]*Review, int64, error) {
++func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, limit, offset int) ([]*Review, int64, error) { //nolint:dupl // 与 FindByGameID 结构相似
+ 	// 计算总数
+ 	countQuery := `SELECT COUNT(*) FROM reviews WHERE user_id = ? AND status >= 0`
+ 	var total int64
+@@ -152,7 +152,7 @@ func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64,
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("query reviews: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	reviews, err := r.scanReviews(rows)
+ 	if err != nil {
+diff --git a/internal/infrastructure/persistence/mysql/user_repository.go b/internal/infrastructure/persistence/mysql/user_repository.go
+index 8dba9a0..3a2dac2 100644
+--- a/internal/infrastructure/persistence/mysql/user_repository.go
++++ b/internal/infrastructure/persistence/mysql/user_repository.go
+@@ -161,7 +161,7 @@ func (r *MySQLUserRepository) Delete(ctx context.Context, id int64) error {
+ // Exists 检查用户名或邮箱是否已存在
+ func (r *MySQLUserRepository) Exists(ctx context.Context, username, email string) (bool, error) {
+ 	query := `SELECT COUNT(*) FROM users WHERE (username = ? OR email = ?) AND status >= 0`
+-	
++
+ 	var count int
+ 	err := r.db.QueryRowContext(ctx, query, username, email).Scan(&count)
+ 	if err != nil {
+diff --git a/internal/infrastructure/persistence/redis/cache.go b/internal/infrastructure/persistence/redis/cache.go
+index 6ae78fd..2db6cc8 100644
+--- a/internal/infrastructure/persistence/redis/cache.go
++++ b/internal/infrastructure/persistence/redis/cache.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"encoding/json"
+ 	"fmt"
++	"log"
+ 	"time"
+ 
+ 	"GList/internal/domain/repo"
+@@ -108,7 +109,7 @@ func (c *RedisCache) GetOrSet(ctx context.Context, key string, ttl time.Duration
+ 
+ 	// 设置缓存
+ 	if err := c.Set(ctx, key, result, ttl); err != nil {
+-		// 设置失败不影响返回值
++		log.Printf("[redis-cache] set %s: %v", key, err)
+ 	}
+ 
+ 	return result, nil
+@@ -129,12 +130,15 @@ func (c *RedisCache) GetOrSetJSON(ctx context.Context, key string, dest interfac
+ 	}
+ 
+ 	// 设置缓存
+-	if err := c.SetJSON(ctx, key, result, ttl); err != nil {
+-		// 设置失败不影响返回值
++	if err = c.SetJSON(ctx, key, result, ttl); err != nil {
++		log.Printf("[redis-cache] set json %s: %v", key, err)
+ 	}
+ 
+ 	// 将结果反序列化到 dest
+-	data, _ := json.Marshal(result)
++	data, err := json.Marshal(result)
++	if err != nil {
++		return fmt.Errorf("marshal result: %w", err)
++	}
+ 	return json.Unmarshal(data, dest)
+ }
+ 
+diff --git a/internal/infrastructure/persistence/redis/lock.go b/internal/infrastructure/persistence/redis/lock.go
+index 6cc32ac..8a7cf04 100644
+--- a/internal/infrastructure/persistence/redis/lock.go
++++ b/internal/infrastructure/persistence/redis/lock.go
+@@ -20,17 +20,17 @@ type DistributedLock struct {
+ 
+ // LockOptions 锁选项
+ type LockOptions struct {
+-	TTL         time.Duration
+-	RetryTimes  int
+-	RetryDelay  time.Duration
++	TTL        time.Duration
++	RetryTimes int
++	RetryDelay time.Duration
+ }
+ 
+ // DefaultLockOptions 默认锁选项
+ func DefaultLockOptions() LockOptions {
+ 	return LockOptions{
+-		TTL:         30 * time.Second,
+-		RetryTimes:  3,
+-		RetryDelay:  100 * time.Millisecond,
++		TTL:        30 * time.Second,
++		RetryTimes: 3,
++		RetryDelay: 100 * time.Millisecond,
+ 	}
+ }
+ 
+@@ -137,12 +137,12 @@ func WithLock(ctx context.Context, client *database.RedisClient, key string, fn
+ 	}
+ 
+ 	lock := NewDistributedLock(client, key, opt)
+-	
++
+ 	if err := lock.LockWithRetry(ctx, opt); err != nil {
+ 		return err
+ 	}
+ 	defer func() {
+-		_ = lock.Unlock(ctx)
++		_ = lock.Unlock(ctx) //nolint:errcheck // best-effort release
+ 	}()
+ 
+ 	return fn()
+diff --git a/internal/infrastructure/wire/wire.go b/internal/infrastructure/wire/wire.go
+index 210d671..68579f6 100644
+--- a/internal/infrastructure/wire/wire.go
++++ b/internal/infrastructure/wire/wire.go
+@@ -13,17 +13,17 @@ import (
+ 
+ // ProviderSet 依赖注入 provider 集合
+ var ProviderSet = wire.NewSet(
+-	// 基础设施层
+-	// persistence.NewESGameRepository,
+-	// cache.NewRedisCache,
+-	// mq.NewRabbitMQPublisher,
++// 基础设施层
++// persistence.NewESGameRepository,
++// cache.NewRedisCache,
++// mq.NewRabbitMQPublisher,
+ 
+-	// 应用层
+-	// service.NewGameService,
++// 应用层
++// service.NewGameService,
+ 
+-	// 接口层
+-	// rest.NewGameHandler,
+-	// api.NewGameHandler,
++// 接口层
++// rest.NewGameHandler,
++// api.NewGameHandler,
+ )
+ 
+ // InitializeGameHandler 初始化游戏处理器
+diff --git a/pkg/errors/errors.go b/pkg/errors/errors.go
+index 4a67bbf..d763b75 100644
+--- a/pkg/errors/errors.go
++++ b/pkg/errors/errors.go
+@@ -8,24 +8,24 @@ import (
+ // 领域错误定义
+ var (
+ 	// Game 相关错误
+-	ErrGameNotFound     = errors.New("game not found")
+-	ErrInvalidGameID    = errors.New("invalid game id")
+-	ErrDuplicateGame    = errors.New("game already exists")
+-	ErrInvalidPrice     = errors.New("price must be greater than or equal to 0")
+-	ErrInvalidRating    = errors.New("rating must be between 0 and 100")
++	ErrGameNotFound  = errors.New("game not found")
++	ErrInvalidGameID = errors.New("invalid game id")
++	ErrDuplicateGame = errors.New("game already exists")
++	ErrInvalidPrice  = errors.New("price must be greater than or equal to 0")
++	ErrInvalidRating = errors.New("rating must be between 0 and 100")
+ 
+ 	// User 相关错误
+-	ErrUserNotFound     = errors.New("user not found")
+-	ErrInvalidUserID    = errors.New("invalid user id")
+-	ErrDuplicateUser    = errors.New("user already exists")
+-	ErrUserBanned       = errors.New("user is banned")
+-	ErrInvalidEmail     = errors.New("invalid email format")
+-	ErrInvalidPassword  = errors.New("invalid password")
++	ErrUserNotFound    = errors.New("user not found")
++	ErrInvalidUserID   = errors.New("invalid user id")
++	ErrDuplicateUser   = errors.New("user already exists")
++	ErrUserBanned      = errors.New("user is banned")
++	ErrInvalidEmail    = errors.New("invalid email format")
++	ErrInvalidPassword = errors.New("invalid password")
+ 
+ 	// Review 相关错误
+-	ErrReviewNotFound   = errors.New("review not found")
+-	ErrDuplicateReview  = errors.New("user already reviewed this game")
+-	ErrInvalidContent   = errors.New("review content is invalid")
++	ErrReviewNotFound  = errors.New("review not found")
++	ErrDuplicateReview = errors.New("user already reviewed this game")
++	ErrInvalidContent  = errors.New("review content is invalid")
+ 
+ 	// 通用错误
+ 	ErrInvalidInput     = errors.New("invalid input")
+diff --git a/web/frontend/index.html b/web/frontend/index.html
+index 49d9ac4..14c0840 100644
+--- a/web/frontend/index.html
++++ b/web/frontend/index.html
+@@ -2,9 +2,9 @@
+ <html lang="zh-CN">
+   <head>
+     <meta charset="UTF-8" />
+-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>Gosling - 游戏数据聚合平台</title>
++    <meta name="description" content="Gosling all-in-one 学习工作台：连接外部 API，练习电商、支付、Supabase、AI 与文件管理。" />
++    <title>Gosling Learning Workspace</title>
+   </head>
+   <body>
+     <div id="root"></div>
+diff --git a/web/frontend/package.json b/web/frontend/package.json
+index b9b132a..aaea581 100644
+--- a/web/frontend/package.json
++++ b/web/frontend/package.json
+@@ -4,10 +4,10 @@
+   "version": "0.0.0",
+   "type": "module",
+   "scripts": {
+-    "dev": "vite",
+-    "build": "tsc -b && vite build",
+-    "lint": "eslint .",
+-    "preview": "vite preview"
++    "dev": "node ./node_modules/vite/bin/vite.js",
++    "build": "node ./node_modules/typescript/bin/tsc -b && node ./node_modules/vite/bin/vite.js build",
++    "lint": "node ./node_modules/eslint/bin/eslint.js .",
++    "preview": "node ./node_modules/vite/bin/vite.js preview"
+   },
+   "dependencies": {
+     "react": "^18.3.1",
+diff --git a/web/frontend/src/App.css b/web/frontend/src/App.css
+index 2dda4de..18f6711 100644
+--- a/web/frontend/src/App.css
++++ b/web/frontend/src/App.css
+@@ -1,438 +1,835 @@
+ :root {
+-  --primary: #6366f1;
+-  --primary-hover: #4f46e5;
+-  --success: #10b981;
+-  --danger: #ef4444;
+-  --bg-dark: #0f172a;
+-  --bg-card: #1e293b;
+-  --bg-input: #334155;
+-  --text: #f1f5f9;
+-  --text-muted: #94a3b8;
+-  --border: #475569;
+-}
+-
++	--ink: #10231f;
++	--ink-soft: #18332d;
++	--canvas: #f6f7f4;
++	--panel: #fff;
++	--warm: #eceee8;
++	--line: #d9ded7;
++	--text: #1a2824;
++	--muted: #66726c;
++	--green: #0c8f67;
++	--green-dark: #066348;
++	--amber: #b7791f;
++	--danger: #c04747;
++	--shadow: 0 8px 24px rgba(16, 35, 31, 0.06);
++}
+ * {
+-  box-sizing: border-box;
+-  margin: 0;
+-  padding: 0;
++	box-sizing: border-box;
+ }
+-
+ body {
+-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+-  background: var(--bg-dark);
+-  color: var(--text);
+-  min-height: 100vh;
+-}
+-
+-.app {
+-  min-height: 100vh;
+-  display: flex;
+-  flex-direction: column;
+-}
+-
+-/* Header */
+-.header {
+-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+-  padding: 2rem;
+-  text-align: center;
+-}
+-
+-.header h1 {
+-  font-size: 2.5rem;
+-  margin-bottom: 0.5rem;
+-}
+-
+-.header p {
+-  opacity: 0.9;
+-}
+-
+-/* Main */
+-.main {
+-  flex: 1;
+-  max-width: 1400px;
+-  margin: 0 auto;
+-  padding: 2rem;
+-  width: 100%;
+-}
+-
+-/* Toolbar */
+-.toolbar {
+-  display: flex;
+-  gap: 1rem;
+-  margin-bottom: 1.5rem;
+-  flex-wrap: wrap;
+-}
+-
+-.search-form {
+-  display: flex;
+-  gap: 0.5rem;
+-  flex: 1;
+-  min-width: 300px;
+-}
+-
+-.search-input {
+-  flex: 1;
+-  padding: 0.75rem 1rem;
+-  border: 1px solid var(--border);
+-  border-radius: 8px;
+-  background: var(--bg-input);
+-  color: var(--text);
+-  font-size: 1rem;
+-}
+-
+-.search-input:focus {
+-  outline: none;
+-  border-color: var(--primary);
+-}
+-
+-/* Buttons */
+-.btn {
+-  padding: 0.75rem 1.25rem;
+-  border: none;
+-  border-radius: 8px;
+-  font-size: 1rem;
+-  cursor: pointer;
+-  transition: all 0.2s;
+-  background: var(--bg-card);
+-  color: var(--text);
+-  border: 1px solid var(--border);
+-}
+-
+-.btn:hover {
+-  background: var(--bg-input);
+-}
+-
+-.btn:disabled {
+-  opacity: 0.5;
+-  cursor: not-allowed;
+-}
+-
+-.btn-primary {
+-  background: var(--primary);
+-  border-color: var(--primary);
++	margin: 0;
++	min-width: 320px;
++	background: var(--canvas);
++	color: var(--text);
++	font-family: Inter, ui-sans-serif, system-ui, sans-serif;
++}
++button,
++input,
++select,
++textarea {
++	font: inherit;
++}
++button {
++	cursor: pointer;
++	min-height: 40px;
++	min-width: 40px;
++}
++button:disabled {
++	cursor: not-allowed;
++	opacity: 0.5;
++}
++button:focus-visible,
++input:focus-visible,
++select:focus-visible,
++textarea:focus-visible {
++	outline: 2px solid var(--green);
++	outline-offset: 2px;
++}
++.app-shell {
++	display: grid;
++	grid-template-columns: 244px minmax(0, 1fr);
++	min-height: 100dvh;
++}
++.sidebar {
++	background: var(--ink);
++	color: #edf5f0;
++	display: flex;
++	flex-direction: column;
++	padding: 24px 14px 16px;
++}
++.brand {
++	display: flex;
++	gap: 10px;
++	align-items: center;
++	padding: 0 10px 30px;
++}
++.brand-mark {
++	display: grid;
++	place-items: center;
++	width: 34px;
++	height: 34px;
++	border-radius: 9px;
++	background: var(--green);
++	font-weight: 800;
++}
++.brand strong,
++.brand small,
++.env-card strong,
++.env-card small {
++	display: block;
++}
++.brand small,
++.env-card small {
++	color: #91aaa1;
++	font-size: 11px;
++	margin-top: 3px;
++}
++.workspace-label,
++.env-label {
++	color: #6f8a80;
++	font:
++		10px ui-monospace,
++		monospace;
++	letter-spacing: 0.14em;
++	padding: 0 10px 9px;
++}
++nav {
++	display: grid;
++	gap: 3px;
++}
++.nav-item {
++	display: flex;
++	align-items: center;
++	gap: 11px;
++	border: 0;
++	border-radius: 7px;
++	color: #a7beb5;
++	background: transparent;
++	padding: 10px;
++	text-align: left;
++	font-size: 13px;
++}
++.nav-item:hover,
++.nav-item.active {
++	background: #1b4036;
++	color: #fff;
++}
++.nav-item.active {
++	box-shadow: inset 2px 0 var(--green);
++}
++.icon {
++	display: inline-grid;
++	place-items: center;
++	min-width: 18px;
++	font-size: 15px;
++}
++.sidebar-bottom {
++	margin-top: auto;
++}
++.env-card {
++	display: flex;
++	align-items: center;
++	gap: 9px;
++	border: 1px solid #2d5148;
++	border-radius: 7px;
++	padding: 10px;
++	margin: 0 4px 16px;
++	background: #143129;
++	font-size: 12px;
++}
++.status-dot {
++	width: 7px;
++	height: 7px;
++	background: #54c498;
++	border-radius: 50%;
++	display: inline-block;
++	flex: none;
++}
++.token-label {
++	display: block;
++	color: #92a9a1;
++	font-size: 11px;
++	padding: 0 4px;
++}
++.token-label input {
++	width: 100%;
++	display: block;
++	margin-top: 6px;
++	background: #112a24;
++	color: #eaf4ef;
++	border: 1px solid #34564e;
++	border-radius: 5px;
++	padding: 8px;
++	font-size: 12px;
++}
++.sidebar .button {
++	color: inherit;
++	border-color: #34564e;
++}
++.main-content {
++	min-width: 0;
++}
++.topbar {
++	height: 65px;
++	display: flex;
++	align-items: center;
++	justify-content: space-between;
++	border-bottom: 1px solid var(--line);
++	padding: 0 32px;
++	background: rgba(255, 255, 255, 0.75);
++}
++.breadcrumb,
++.mono {
++	color: var(--muted);
++	font:
++		10px ui-monospace,
++		monospace;
++	letter-spacing: 0.1em;
++}
++.content {
++	max-width: 1360px;
++	margin: auto;
++	padding: 34px 32px 60px;
++}
++.page-intro {
++	display: flex;
++	justify-content: space-between;
++	align-items: flex-start;
++	gap: 20px;
++	margin-bottom: 26px;
++}
++.page-intro h1 {
++	margin: 3px 0 7px;
++	font-size: 30px;
++	letter-spacing: -0.035em;
++}
++.page-intro p,
++.muted {
++	margin: 0;
++	color: var(--muted);
++	font-size: 14px;
++	line-height: 1.6;
++}
++.eyebrow {
++	color: var(--green-dark);
++	font:
++		10px ui-monospace,
++		monospace;
++	letter-spacing: 0.14em;
++}
++.date-stamp,
++.status-line {
++	color: var(--muted);
++	font-size: 12px;
++	padding-top: 5px;
++}
++.status-line {
++	display: flex;
++	gap: 8px;
++	align-items: center;
++}
++.button {
++	min-height: 40px;
++	border: 1px solid var(--line);
++	border-radius: 7px;
++	padding: 0 13px;
++	background: var(--panel);
++	color: var(--text);
++	font-size: 12px;
++	display: inline-flex;
++	gap: 7px;
++	align-items: center;
++	justify-content: center;
++	text-decoration: none;
++}
++.button:hover {
++	border-color: #9db0a7;
++}
++.button-primary {
++	color: #fff;
++	background: var(--green);
++	border-color: var(--green);
++}
++.button-primary:hover {
++	background: var(--green-dark);
++}
++.button-quiet {
++	background: transparent;
++}
++.file-upload {
++	position: relative;
++	cursor: pointer;
++}
++.file-upload input {
++	position: absolute;
++	inset: 0;
++	width: 100%;
++	height: 100%;
++	opacity: 0;
++	cursor: pointer;
++}
++.file-upload:focus-within {
++	outline: 2px solid var(--green);
++	outline-offset: 2px;
++}
++.surface {
++	background: var(--panel);
++	border: 1px solid var(--line);
++	border-radius: 10px;
++	box-shadow: var(--shadow);
++	padding: 22px;
++	margin-bottom: 18px;
++	min-width: 0;
++}
++.surface-heading {
++	display: flex;
++	justify-content: space-between;
++	align-items: flex-start;
++	gap: 14px;
++	margin-bottom: 18px;
++}
++.surface h2 {
++	margin: 3px 0 0;
++	font-size: 17px;
++	letter-spacing: -0.015em;
++}
++.metric-grid {
++	display: grid;
++	grid-template-columns: repeat(4, minmax(0, 1fr));
++	gap: 12px;
++	margin-bottom: 18px;
++}
++.metric {
++	background: var(--panel);
++	border: 1px solid var(--line);
++	padding: 18px;
++	border-radius: 9px;
++}
++.metric span,
++.metric small {
++	display: block;
++	color: var(--muted);
++	font-size: 11px;
++}
++.metric strong {
++	display: block;
++	margin: 8px 0 4px;
++	font-size: 30px;
++	letter-spacing: -0.05em;
++}
++.overview-grid,
++.split-grid {
++	display: grid;
++	grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
++	gap: 18px;
++}
++.run-list,
++.revenue-list,
++.product-list,
++.order-list,
++.file-list {
++	display: grid;
++	gap: 2px;
++}
++.run-row,
++.revenue-row,
++.product-row,
++.order-row,
++.file-row {
++	display: flex;
++	align-items: center;
++	gap: 12px;
++	border-bottom: 1px solid var(--warm);
++	padding: 12px 0;
++	font-size: 12px;
++}
++.run-row {
++	flex-wrap: wrap;
++}
++.run-row > .execution-details {
++	flex-basis: 100%;
++	padding-left: 19px;
++}
++.execution-details {
++	min-width: 0;
++	font-size: 13px;
++}
++.execution-details summary {
++	display: flex;
++	align-items: center;
++	min-height: 40px;
++	cursor: pointer;
++	color: var(--green-dark);
++}
++.execution-result {
++	padding: 12px;
++	border: 1px solid var(--line);
++	border-radius: 7px;
++	background: var(--canvas);
++	overflow-wrap: anywhere;
++}
++.execution-meta {
++	display: flex;
++	flex-wrap: wrap;
++	align-items: center;
++	gap: 12px;
++	color: var(--muted);
++}
++.execution-text {
++	white-space: pre-wrap;
++	line-height: 1.6;
++}
++.execution-items {
++	display: grid;
++	gap: 12px;
++	list-style: none;
++	padding: 0;
++	margin-bottom: 0;
++}
++.execution-items a {
++	color: var(--green-dark);
++}
++.execution-items small {
++	display: block;
++	margin-top: 4px;
++	color: var(--muted);
++}
++.run-row:last-child,
++.revenue-row:last-child,
++.product-row:last-child,
++.order-row:last-child,
++.file-row:last-child {
++	border-bottom: 0;
++}
++.run-row > div,
++.product-row > div,
++.order-row > div,
++.file-row > div {
++	min-width: 0;
++	flex: 1;
++}
++.run-row strong,
++.run-row small,
++.product-row strong,
++.product-row small,
++.order-row strong,
++.order-row small,
++.file-row strong,
++.file-row small {
++	display: block;
++}
++.run-row small,
++.product-row small,
++.order-row small,
++.file-row small {
++	color: var(--muted);
++	margin-top: 4px;
++	white-space: nowrap;
++	overflow: hidden;
++	text-overflow: ellipsis;
++}
++.run-status {
++	width: 7px;
++	height: 7px;
++	background: var(--green);
++	border-radius: 50%;
++}
++.status-failed {
++	background: var(--danger);
++}
++.mode-badge,
++.config {
++	border-radius: 4px;
++	padding: 4px 6px;
++	font:
++		10px ui-monospace,
++		monospace;
++	letter-spacing: 0.04em;
++}
++.mode-demo {
++	background: #e9f2ed;
++	color: var(--green-dark);
++}
++.mode-live {
++	background: #fff0dd;
++	color: #98651d;
++}
++.revenue-row strong {
++	margin-left: auto;
++}
++.state {
++	display: grid;
++	place-items: center;
++	gap: 10px;
++	padding: 36px 10px;
++	color: var(--muted);
++	font-size: 13px;
++	text-align: center;
++}
++.state-error {
++	color: var(--danger);
++}
++.spinner {
++	width: 18px;
++	height: 18px;
++	border: 2px solid var(--warm);
++	border-top-color: var(--green);
++	border-radius: 50%;
++	animation: spin 0.7s linear infinite;
++}
++@keyframes spin {
++	to {
++		transform: rotate(360deg);
++	}
++}
++.provider-grid {
++	display: grid;
++	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
++	gap: 12px;
++}
++.provider-card {
++	border: 1px solid var(--line);
++	border-radius: 8px;
++	padding: 16px;
++}
++.provider-top {
++	display: flex;
++	align-items: center;
++	gap: 9px;
++}
++.provider-top h3 {
++	margin: 0 0 3px;
++	font-size: 14px;
++}
++.provider-mark {
++	display: grid;
++	place-items: center;
++	width: 30px;
++	height: 30px;
++	border: 1px solid #b7d2c6;
++	color: var(--green-dark);
++	border-radius: 7px;
++	font-weight: 700;
++}
++.config {
++	margin-left: auto;
++	color: var(--muted);
++	background: var(--warm);
++}
++.config-configured {
++	color: var(--green-dark);
++	background: #e4f4eb;
++}
++.provider-card p {
++	min-height: 44px;
++	color: var(--muted);
++	font-size: 12px;
++	line-height: 1.5;
++}
++.missing,
++.secret-note {
++	color: var(--amber);
++	font-size: 11px;
++}
++.provider-actions {
++	display: flex;
++	flex-wrap: wrap;
++	gap: 6px;
++	margin-top: 14px;
++}
++.filter-input,
++.inline-search input {
++	border: 1px solid var(--line);
++	border-radius: 6px;
++	padding: 9px 10px;
++	font-size: 12px;
++	background: var(--canvas);
++}
++.inline-search {
++	display: flex;
++	gap: 6px;
++}
++.inline-search input {
++	width: 210px;
++}
++.field-label {
++	display: grid;
++	gap: 6px;
++	color: var(--muted);
++	font-size: 12px;
++	margin-bottom: 14px;
++}
++.field-label input,
++.field-label select,
++.field-label textarea {
++	width: 100%;
++	border: 1px solid var(--line);
++	background: var(--canvas);
++	border-radius: 6px;
++	padding: 10px;
++	color: var(--text);
++}
++.field-label textarea {
++	resize: vertical;
++}
++.compact-form {
++	max-width: 470px;
+ }
+-
+-.btn-primary:hover {
+-  background: var(--primary-hover);
++.form-actions {
++	display: flex;
++	justify-content: flex-end;
++	gap: 8px;
++	margin-top: 18px;
++}
++.notice {
++	background: #f1f6ef;
++	color: var(--green-dark);
++	border: 1px solid #cce1d3;
++	border-radius: 6px;
++	padding: 10px;
++	font-size: 12px;
++}
++.error-text {
++	color: var(--danger);
++	font-size: 12px;
++}
++.result {
++	border-top: 1px solid var(--line);
++	margin-top: 22px;
++	padding-top: 16px;
++}
++.result > div {
++	display: flex;
++	align-items: center;
++	gap: 10px;
++}
++.result p {
++	color: var(--muted);
++	line-height: 1.6;
++	font-size: 13px;
++}
++.supabase-grid {
++	display: grid;
++	grid-template-columns: repeat(3, minmax(0, 1fr));
++	gap: 14px;
++}
++.pager {
++	display: flex;
++	justify-content: flex-end;
++	align-items: center;
++	gap: 8px;
++	margin-top: 18px;
++	color: var(--muted);
++	font-size: 12px;
++}
++.toast {
++	position: fixed;
++	top: 78px;
++	right: 28px;
++	z-index: 4;
++	background: var(--ink);
++	color: #fff;
++	padding: 11px 15px;
++	border-radius: 6px;
++	font-size: 12px;
++	box-shadow: var(--shadow);
+ }
+-
+-.btn-success {
+-  background: var(--success);
+-  border-color: var(--success);
++.modal-overlay {
++	position: fixed;
++	inset: 0;
++	z-index: 10;
++	display: grid;
++	place-items: center;
++	padding: 16px;
++	background: rgba(16, 35, 31, 0.42);
+ }
+-
+-.btn-success:hover {
+-  background: #059669;
++.modal {
++	width: min(520px, 100%);
++	max-height: 90dvh;
++	overflow: auto;
++	background: var(--panel);
++	border-radius: 10px;
++	padding: 22px;
++	box-shadow: 0 22px 60px rgba(16, 35, 31, 0.2);
++}
++.icon-button {
++	border: 0;
++	background: transparent;
++	font-size: 22px;
++	color: var(--muted);
++}
++.copy {
++	margin: -8px 0 18px;
+ }
+-
+-.btn-danger {
+-  background: var(--danger);
+-  border-color: var(--danger);
+-}
+-
+-.btn-danger:hover {
+-  background: #dc2626;
+-}
+-
+-.btn-secondary {
+-  background: var(--bg-input);
+-}
+-
+-.btn-sm {
+-  padding: 0.4rem 0.75rem;
+-  font-size: 0.85rem;
+-}
+-
+-/* Stats */
+-.stats {
+-  color: var(--text-muted);
+-  margin-bottom: 1rem;
+-}
+-
+-/* Game Grid */
+ .game-grid {
+-  display: grid;
+-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+-  gap: 1.5rem;
++	display: grid;
++	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
++	gap: 12px;
+ }
+-
+-/* Game Card */
+ .game-card {
+-  background: var(--bg-card);
+-  border-radius: 12px;
+-  padding: 1.5rem;
+-  border: 1px solid var(--border);
+-  transition: transform 0.2s, box-shadow 0.2s;
+-}
+-
+-.game-card:hover {
+-  transform: translateY(-4px);
+-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+-}
+-
+-.game-card-header {
+-  display: flex;
+-  justify-content: space-between;
+-  align-items: flex-start;
+-  margin-bottom: 0.75rem;
+-}
+-
++	background: var(--panel);
++	border: 1px solid var(--line);
++	border-radius: 8px;
++	padding: 15px;
++}
+ .game-title {
+-  font-size: 1.25rem;
+-  color: var(--text);
+-}
+-
+-.sale-badge {
+-  background: var(--danger);
+-  color: white;
+-  padding: 0.25rem 0.5rem;
+-  border-radius: 4px;
+-  font-size: 0.75rem;
+-  font-weight: bold;
+-}
+-
+-.game-description {
+-  color: var(--text-muted);
+-  font-size: 0.9rem;
+-  margin-bottom: 1rem;
+-  line-height: 1.5;
+-}
+-
+-.game-meta {
+-  display: grid;
+-  gap: 0.5rem;
+-  margin-bottom: 1rem;
+-}
+-
+-.meta-item {
+-  display: flex;
+-  gap: 0.5rem;
+-  font-size: 0.9rem;
+-}
+-
+-.meta-label {
+-  color: var(--text-muted);
+-}
+-
+-.meta-value {
+-  color: var(--text);
+-}
+-
+-.meta-value.price {
+-  color: var(--success);
+-  font-weight: bold;
+-}
+-
++	font-size: 15px;
++}
++.game-description,
++.meta-label,
++.update-time {
++	color: var(--muted);
++}
++.btn,
++.game-card .btn {
++	min-height: 40px;
++	border: 1px solid var(--line);
++	border-radius: 6px;
++	background: var(--panel);
++	color: var(--text);
++	padding: 0 9px;
++}
++.btn-primary {
++	background: var(--green);
++	color: #fff;
++}
++.btn-danger {
++	color: var(--danger);
++}
+ .game-tags {
+-  display: flex;
+-  flex-wrap: wrap;
+-  gap: 0.5rem;
+-  margin-bottom: 1rem;
++	display: flex;
++	flex-wrap: wrap;
++	gap: 5px;
+ }
+-
+ .tag {
+-  background: var(--bg-input);
+-  padding: 0.25rem 0.5rem;
+-  border-radius: 4px;
+-  font-size: 0.8rem;
+-  color: var(--text-muted);
+-}
+-
+-.tag.genre-tag {
+-  background: rgba(99, 102, 241, 0.2);
+-  color: var(--primary);
+-}
+-
+-.game-footer {
+-  display: flex;
+-  justify-content: space-between;
+-  align-items: center;
+-  padding-top: 1rem;
+-  border-top: 1px solid var(--border);
++	background: var(--warm);
++	border-radius: 4px;
++	padding: 3px 6px;
++	font-size: 11px;
+ }
+-
+-.update-time {
+-  font-size: 0.8rem;
+-  color: var(--text-muted);
++.game-footer {
++	display: flex;
++	align-items: center;
++	justify-content: space-between;
++	gap: 8px;
++	margin-top: 14px;
++	padding-top: 12px;
++	border-top: 1px solid var(--warm);
+ }
+-
+ .game-actions {
+-  display: flex;
+-  gap: 0.5rem;
+-}
+-
+-/* Pagination */
+-.pagination {
+-  display: flex;
+-  justify-content: center;
+-  align-items: center;
+-  gap: 1rem;
+-  margin-top: 2rem;
+-}
+-
+-.page-info {
+-  color: var(--text-muted);
+-}
+-
+-/* Modal */
+-.modal-overlay {
+-  position: fixed;
+-  inset: 0;
+-  background: rgba(0, 0, 0, 0.7);
+-  display: flex;
+-  align-items: center;
+-  justify-content: center;
+-  z-index: 1000;
+-  padding: 1rem;
+-}
+-
+-.modal {
+-  background: var(--bg-card);
+-  border-radius: 12px;
+-  padding: 2rem;
+-  max-width: 500px;
+-  width: 100%;
+-  max-height: 90vh;
+-  overflow-y: auto;
+-}
+-
+-/* Form */
+-.game-form h2 {
+-  margin-bottom: 1.5rem;
+-}
+-
+-.form-group {
+-  margin-bottom: 1rem;
+-}
+-
+-.form-group label {
+-  display: block;
+-  margin-bottom: 0.5rem;
+-  color: var(--text-muted);
+-  font-size: 0.9rem;
+-}
+-
+-.form-group input,
+-.form-group textarea,
+-.form-group select {
+-  width: 100%;
+-  padding: 0.75rem;
+-  border: 1px solid var(--border);
+-  border-radius: 8px;
+-  background: var(--bg-input);
+-  color: var(--text);
+-  font-size: 1rem;
+-}
+-
+-.form-group input:focus,
+-.form-group textarea:focus,
+-.form-group select:focus {
+-  outline: none;
+-  border-color: var(--primary);
+-}
+-
+-.form-group input:disabled {
+-  opacity: 0.5;
+-}
+-
+-.form-row {
+-  display: grid;
+-  grid-template-columns: 1fr 1fr;
+-  gap: 1rem;
+-}
+-
+-.form-actions {
+-  display: flex;
+-  justify-content: flex-end;
+-  gap: 1rem;
+-  margin-top: 1.5rem;
+-}
+-
+-/* Price History */
+-.price-history {
+-  margin: 1rem 0;
+-  padding: 1rem;
+-  background: var(--bg-dark);
+-  border-radius: 8px;
+-}
+-
+-.price-history h4 {
+-  margin-bottom: 0.5rem;
+-  color: var(--text-muted);
+-}
+-
+-.price-history ul {
+-  list-style: none;
+-}
+-
+-.price-history li {
+-  padding: 0.25rem 0;
+-  font-size: 0.9rem;
+-  color: var(--text-muted);
+-}
+-
+-/* Messages */
+-.message {
+-  padding: 1rem;
+-  border-radius: 8px;
+-  margin-bottom: 1rem;
+-  text-align: center;
+-}
+-
+-.message-success {
+-  background: rgba(16, 185, 129, 0.2);
+-  border: 1px solid var(--success);
+-  color: var(--success);
+-}
+-
+-.message-error {
+-  background: rgba(239, 68, 68, 0.2);
+-  border: 1px solid var(--danger);
+-  color: var(--danger);
+-}
+-
+-/* Loading & Empty & Error */
+-.loading,
+-.empty,
+-.error {
+-  text-align: center;
+-  padding: 3rem;
+-  color: var(--text-muted);
+-}
+-
+-.error {
+-  color: var(--danger);
+-}
+-
+-/* Footer */
+-.footer {
+-  text-align: center;
+-  padding: 1.5rem;
+-  color: var(--text-muted);
+-  border-top: 1px solid var(--border);
+-}
+-
+-/* Responsive */
++	display: flex;
++	gap: 4px;
++	flex-wrap: wrap;
++}
++@media (max-width: 900px) {
++	.app-shell {
++		grid-template-columns: 190px minmax(0, 1fr);
++	}
++	.content,
++	.topbar {
++		padding-left: 20px;
++		padding-right: 20px;
++	}
++	.metric-grid {
++		grid-template-columns: repeat(2, minmax(0, 1fr));
++	}
++	.overview-grid,
++	.split-grid {
++		grid-template-columns: 1fr;
++	}
++}
+ @media (max-width: 768px) {
+-  .toolbar {
+-    flex-direction: column;
+-  }
+-  
+-  .search-form {
+-    min-width: auto;
+-  }
+-  
+-  .form-row {
+-    grid-template-columns: 1fr;
+-  }
+-  
+-  .game-footer {
+-    flex-direction: column;
+-    gap: 1rem;
+-  }
+-  
+-  .game-actions {
+-    width: 100%;
+-    justify-content: flex-end;
+-  }
++	.app-shell {
++		display: block;
++	}
++	.sidebar {
++		padding: 12px 10px 10px;
++	}
++	.brand {
++		padding: 0 4px 12px;
++	}
++	.workspace-label,
++	.sidebar-bottom {
++		display: block;
++		margin-top: 10px;
++	}
++	nav {
++		display: flex;
++		overflow: auto;
++		gap: 4px;
++	}
++	.nav-item {
++		flex: none;
++		padding: 9px 10px;
++	}
++	.nav-item span:last-child {
++		display: inline;
++		font-size: 10px;
++	}
++	.token-label {
++		display: flex;
++		flex-wrap: wrap;
++		align-items: center;
++		gap: 6px;
++		padding: 0;
++	}
++	.token-label input {
++		min-width: 100px;
++		width: auto;
++		flex: 1;
++		margin-top: 0;
++	}
++	.token-label .button {
++		min-height: 40px;
++		padding: 0 7px;
++	}
++	.topbar {
++		height: 52px;
++		padding: 0 14px;
++	}
++	.content {
++		padding: 22px 14px 40px;
++	}
++	.page-intro {
++		align-items: stretch;
++		flex-direction: column;
++	}
++	.page-intro h1 {
++		font-size: 26px;
++	}
++	.supabase-grid {
++		grid-template-columns: 1fr;
++	}
++	.surface {
++		padding: 16px;
++	}
++	.surface-heading {
++		flex-wrap: wrap;
++	}
++	.inline-search,
++	.inline-search input {
++		width: 100%;
++	}
++	.inline-search {
++		flex-wrap: wrap;
++	}
++	.metric strong {
++		font-size: 25px;
++	}
++	.order-row {
++		flex-wrap: wrap;
++	}
++}
++@media (prefers-reduced-motion: reduce) {
++	*,
++	*::before,
++	*::after {
++		animation-duration: 0.01ms !important;
++		transition-duration: 0.01ms !important;
++	}
++}
++.icon svg {
++	width: 16px;
++	height: 16px;
++	display: block;
+ }
+diff --git a/web/frontend/src/App.tsx b/web/frontend/src/App.tsx
+index 7eb6c0e..fdc4423 100644
+--- a/web/frontend/src/App.tsx
++++ b/web/frontend/src/App.tsx
+@@ -1,202 +1,241 @@
+-import { useState, useCallback } from 'react';
+-import { useGames } from './hooks/useGames';
+-import { GameCard } from './components/GameCard';
+-import { GameForm } from './components/GameForm';
+-import { PriceModal } from './components/PriceModal';
+-import { Game, CreateGameRequest, UpdatePriceRequest } from './types/game';
+-import { gameApi } from './api/gameApi';
+-import './App.css';
++import { useCallback, useEffect, useState } from "react";
++import {
++	platformApi,
++	PlatformError,
++	getAdminToken,
++	setAdminToken,
++	type Action,
++	type Execution,
++	type Meta,
++	type Order,
++	type Product,
++	type Provider,
++} from "./api/platform";
++import { IntegrationsPage, ActionDialog } from "./pages/IntegrationsPage";
++import { OverviewPage } from "./pages/OverviewPage";
++import { CommercePage } from "./pages/CommercePage";
++import { UtilityPage, BillingPage, SupabasePage } from "./pages/UtilityPages";
++import { FilesPage } from "./pages/FilesPage";
++import { ActivityPage } from "./pages/ActivityPage";
++import { GamesPage } from "./pages/GamesPage";
++import { Icon } from "./components/ui";
++import { tabFromHash, tabs, type Tab } from "./navigation";
++import "./App.css";
+ 
+ function App() {
+-  const [page, setPage] = useState(1);
+-  const [keyword, setKeyword] = useState('');
+-  const [searchInput, setSearchInput] = useState('');
+-  const [showForm, setShowForm] = useState(false);
+-  const [editGame, setEditGame] = useState<Game | null>(null);
+-  const [priceGame, setPriceGame] = useState<Game | null>(null);
+-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+-
+-  const { games, total, totalPages, loading, error, refetch } = useGames({
+-    page,
+-    pageSize: 12,
+-    keyword,
+-  });
+-
+-  const showMessage = useCallback((type: 'success' | 'error', text: string) => {
+-    setMessage({ type, text });
+-    setTimeout(() => setMessage(null), 3000);
+-  }, []);
+-
+-  const handleSearch = (e: React.FormEvent) => {
+-    e.preventDefault();
+-    setKeyword(searchInput);
+-    setPage(1);
+-  };
+-
+-  const handleCreate = async (data: CreateGameRequest) => {
+-    try {
+-      await gameApi.create(data);
+-      showMessage('success', '游戏添加成功');
+-      setShowForm(false);
+-      refetch();
+-    } catch (err) {
+-      showMessage('error', err instanceof Error ? err.message : '添加失败');
+-    }
+-  };
+-
+-  const handleEdit = async (data: CreateGameRequest) => {
+-    if (!editGame) return;
+-    try {
+-      await gameApi.update(editGame.id, data);
+-      showMessage('success', '游戏更新成功');
+-      setEditGame(null);
+-      refetch();
+-    } catch (err) {
+-      showMessage('error', err instanceof Error ? err.message : '更新失败');
+-    }
+-  };
+-
+-  const handleDelete = async (id: string) => {
+-    if (!confirm('确定要删除这个游戏吗？')) return;
+-    try {
+-      await gameApi.delete(id);
+-      showMessage('success', '游戏删除成功');
+-      refetch();
+-    } catch (err) {
+-      showMessage('error', err instanceof Error ? err.message : '删除失败');
+-    }
+-  };
+-
+-  const handleUpdatePrice = async (id: string, data: UpdatePriceRequest) => {
+-    try {
+-      await gameApi.updatePrice(id, data);
+-      showMessage('success', '价格更新成功');
+-      setPriceGame(null);
+-      refetch();
+-    } catch (err) {
+-      showMessage('error', err instanceof Error ? err.message : '价格更新失败');
+-    }
+-  };
+-
+-  return (
+-    <div className="app">
+-      <header className="header">
+-        <div className="header-content">
+-          <h1>🎮 Gosling</h1>
+-          <p>游戏数据聚合平台</p>
+-        </div>
+-      </header>
+-
+-      <main className="main">
+-        {message && (
+-          <div className={`message message-${message.type}`}>
+-            {message.text}
+-          </div>
+-        )}
+-
+-        <div className="toolbar">
+-          <form className="search-form" onSubmit={handleSearch}>
+-            <input
+-              type="text"
+-              value={searchInput}
+-              onChange={(e) => setSearchInput(e.target.value)}
+-              placeholder="搜索游戏..."
+-              className="search-input"
+-            />
+-            <button type="submit" className="btn btn-primary">🔍 搜索</button>
+-          </form>
+-          <button className="btn btn-success" onClick={() => setShowForm(true)}>
+-            ➕ 添加游戏
+-          </button>
+-        </div>
+-
+-        {loading && <div className="loading">加载中...</div>}
+-        {error && <div className="error">错误: {error}</div>}
+-
+-        {!loading && !error && (
+-          <>
+-            <div className="stats">
+-              共 {total} 个游戏 | 第 {page} / {totalPages} 页
+-            </div>
+-
+-            <div className="game-grid">
+-              {games.map((game) => (
+-                <GameCard
+-                  key={game.id}
+-                  game={game}
+-                  onEdit={setEditGame}
+-                  onDelete={handleDelete}
+-                  onUpdatePrice={setPriceGame}
+-                />
+-              ))}
+-            </div>
+-
+-            {games.length === 0 && (
+-              <div className="empty">暂无游戏数据，点击"添加游戏"开始</div>
+-            )}
+-
+-            {totalPages > 1 && (
+-              <div className="pagination">
+-                <button
+-                  className="btn"
+-                  onClick={() => setPage(p => Math.max(1, p - 1))}
+-                  disabled={page === 1}
+-                >
+-                  上一页
+-                </button>
+-                <span className="page-info">
+-                  {page} / {totalPages}
+-                </span>
+-                <button
+-                  className="btn"
+-                  onClick={() => setPage(p => Math.min(totalPages, p + 1))}
+-                  disabled={page === totalPages}
+-                >
+-                  下一页
+-                </button>
+-              </div>
+-            )}
+-          </>
+-        )}
+-      </main>
+-
+-      {showForm && (
+-        <div className="modal-overlay" onClick={() => setShowForm(false)}>
+-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+-            <GameForm
+-              onSubmit={handleCreate}
+-              onCancel={() => setShowForm(false)}
+-            />
+-          </div>
+-        </div>
+-      )}
+-
+-      {editGame && (
+-        <div className="modal-overlay" onClick={() => setEditGame(null)}>
+-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+-            <GameForm
+-              initialData={editGame}
+-              onSubmit={handleEdit}
+-              onCancel={() => setEditGame(null)}
+-              isEdit
+-            />
+-          </div>
+-        </div>
+-      )}
+-
+-      {priceGame && (
+-        <PriceModal
+-          game={priceGame}
+-          onSubmit={handleUpdatePrice}
+-          onCancel={() => setPriceGame(null)}
+-        />
+-      )}
+-
+-      <footer className="footer">
+-        <p>Gosling - 基于 DDD 架构的游戏数据聚合服务</p>
+-      </footer>
+-    </div>
+-  );
++	const [tab, setTab] = useState<Tab>(tabFromHash);
++	const [meta, setMeta] = useState<Meta | null>(null);
++	const [overview, setOverview] = useState<
++		import("./api/platform").Overview | null
++	>(null);
++	const [products, setProducts] = useState<Product[]>([]);
++	const [orders, setOrders] = useState<Order[]>([]);
++	const [runs, setRuns] = useState<Execution[]>([]);
++	const [loading, setLoading] = useState(true);
++	const [error, setError] = useState<string | null>(null);
++	const [action, setAction] = useState<{
++		provider: Provider;
++		action: Action;
++	} | null>(null);
++	const [reloadRevision, setReloadRevision] = useState(0);
++	const navigate = (next: Tab) => {
++		setTab(next);
++		window.location.hash = next;
++	};
++	useEffect(() => {
++		const sync = () => setTab(tabFromHash());
++		window.addEventListener("hashchange", sync);
++		return () => window.removeEventListener("hashchange", sync);
++	}, []);
++	const reload = useCallback(async () => {
++		setLoading(true);
++		try {
++			const m = await platformApi.meta();
++			setMeta(m);
++			const [o, p, ord, r] = await Promise.all([
++				platformApi.overview(),
++				platformApi.products(),
++				platformApi.orders(),
++				platformApi.runs(),
++			]);
++			setOverview(o);
++			setProducts(p);
++			setOrders(ord);
++			setRuns(r);
++			setError(null);
++		} catch (e) {
++			setError(
++				e instanceof PlatformError && e.status === 401
++					? "需要管理员令牌，请在设置中配置后重试。"
++					: e instanceof Error
++						? e.message
++						: "工作区加载失败",
++			);
++		} finally {
++			setLoading(false);
++		}
++	}, []);
++	useEffect(() => {
++		void reload();
++	}, [reload]);
++	const addRun = (run: Execution) => {
++		setRuns((current) => [run, ...current]);
++	};
++	const [token, setToken] = useState(getAdminToken());
++	return (
++		<div className="app-shell">
++			<aside className="sidebar">
++				<div className="brand">
++					<span className="brand-mark">G</span>
++					<div>
++						<strong>Gosling</strong>
++						<small>learning workspace</small>
++					</div>
++				</div>
++				<div className="workspace-label">WORKSPACE</div>
++				<nav>
++					{tabs.map((item) => (
++						<button
++							className={
++								tab === item.id ? "nav-item active" : "nav-item"
++							}
++							key={item.id}
++							aria-label={item.label}
++							title={item.label}
++							aria-current={tab === item.id ? "page" : undefined}
++							onClick={() => navigate(item.id)}
++						>
++							<Icon name={item.icon} />
++							<span>{item.label}</span>
++						</button>
++					))}
++				</nav>
++				<div className="sidebar-bottom">
++					<span className="env-label">ENVIRONMENT</span>
++					<div className="env-card">
++						<span className="status-dot" />
++						<div>
++							<strong>
++								{meta?.allow_live
++									? "Live available"
++									: "Demo mode"}
++							</strong>
++							<small>
++								{meta?.persistence ?? "loading"} persistence
++							</small>
++						</div>
++					</div>
++					<div className="token-label">
++						Admin token
++						<input
++							type="password"
++							aria-label="Admin token"
++							value={token}
++							onChange={(e) => setToken(e.target.value)}
++							placeholder="optional"
++						/>
++						<button
++							className="button button-quiet"
++							type="button"
++							onClick={() => {
++								setAdminToken(token);
++								setReloadRevision((value) => value + 1);
++								void reload();
++							}}
++						>
++							保存并刷新
++						</button>
++						<button
++							className="button button-quiet"
++							type="button"
++							onClick={() => {
++								setToken("");
++								setAdminToken("");
++								setReloadRevision((value) => value + 1);
++								void reload();
++							}}
++						>
++							清除
++						</button>
++					</div>
++				</div>
++			</aside>
++			<main className="main-content">
++				<header className="topbar">
++					<span className="breadcrumb">
++						GOSLING / {tab.toUpperCase()}
++					</span>
++					<button
++						className="button button-quiet"
++						onClick={() => void reload()}
++					>
++						<Icon name="↻" />
++						刷新
++					</button>
++				</header>
++				<div className="content">
++					{tab === "overview" && (
++						<OverviewPage
++							overview={overview}
++							loading={loading}
++							error={error}
++							retry={() => void reload()}
++						/>
++					)}
++					{tab === "integrations" && (
++						<IntegrationsPage
++							key={reloadRevision}
++							meta={meta}
++							onRun={(provider, selected) =>
++								setAction({ provider, action: selected })
++							}
++						/>
++					)}
++					{tab === "commerce" && (
++						<CommercePage
++							products={products}
++							orders={orders}
++							meta={meta}
++							reload={() => void reload()}
++						/>
++					)}
++					{tab === "billing" && (
++						<BillingPage
++							orders={orders}
++							meta={meta}
++							reload={() => void reload()}
++						/>
++					)}
++					{(tab === "notifications" || tab === "ai") && (
++						<UtilityPage
++							key={tab}
++							tab={tab}
++							meta={meta}
++							onExecution={addRun}
++						/>
++					)}
++					{tab === "supabase" && (
++						<SupabasePage
++							key={reloadRevision}
++							meta={meta}
++							onExecution={addRun}
++						/>
++					)}
++					{tab === "files" && <FilesPage key={reloadRevision} />}
++					{tab === "games" && <GamesPage />}
++					{tab === "activity" && <ActivityPage runs={runs} />}
++				</div>
++			</main>
++			{action && (
++				<ActionDialog
++					provider={action.provider}
++					action={action.action}
++					meta={meta}
++					onClose={() => setAction(null)}
++					onResult={addRun}
++				/>
++			)}
++		</div>
++	);
+ }
+-
+ export default App;
+diff --git a/web/frontend/src/api/gameApi.ts b/web/frontend/src/api/gameApi.ts
+index 7ae3a54..49dd801 100644
+--- a/web/frontend/src/api/gameApi.ts
++++ b/web/frontend/src/api/gameApi.ts
+@@ -1,95 +1,149 @@
+-import { Game, GameListResponse, CreateGameRequest, UpdatePriceRequest } from '../types/game';
++import {
++	Game,
++	GameListResponse,
++	CreateGameRequest,
++	UpdatePriceRequest,
++} from "../types/game";
+ 
+-const API_BASE = '/api/v1';
++const API_BASE = "/api/v1";
++const authHeaders = (): HeadersInit => {
++	const token = sessionStorage.getItem("gosling_admin_token");
++	return token ? { Authorization: `Bearer ${token}` } : {};
++};
+ 
+ class ApiError extends Error {
+-  constructor(public status: number, message: string) {
+-    super(message);
+-    this.name = 'ApiError';
+-  }
++	constructor(
++		public status: number,
++		message: string,
++	) {
++		super(message);
++		this.name = "ApiError";
++	}
+ }
+ 
+ async function handleResponse<T>(response: Response): Promise<T> {
+-  if (!response.ok) {
+-    const text = await response.text();
+-    throw new ApiError(response.status, text || response.statusText);
+-  }
+-  return response.json();
++	if (!response.ok) {
++		const text = await response.text();
++		throw new ApiError(response.status, text || response.statusText);
++	}
++	return response.json();
+ }
+ 
+ export const gameApi = {
+-  async list(params?: { page?: number; page_size?: number; keyword?: string; genre?: string }): Promise<GameListResponse> {
+-    const searchParams = new URLSearchParams();
+-    if (params?.page) searchParams.set('page', String(params.page));
+-    if (params?.page_size) searchParams.set('page_size', String(params.page_size));
+-    if (params?.keyword) searchParams.set('keyword', params.keyword);
+-    if (params?.genre) searchParams.set('genre', params.genre);
+-    
+-    const url = `${API_BASE}/games${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+-    const response = await fetch(url);
+-    return handleResponse<GameListResponse>(response);
+-  },
++	async list(params?: {
++		page?: number;
++		page_size?: number;
++		keyword?: string;
++		genre?: string;
++	}): Promise<GameListResponse> {
++		const searchParams = new URLSearchParams();
++		if (params?.page) searchParams.set("page", String(params.page));
++		if (params?.page_size)
++			searchParams.set("page_size", String(params.page_size));
++		if (params?.keyword) searchParams.set("query", params.keyword);
++		if (params?.genre) searchParams.set("genres", params.genre);
++
++		const url = `${API_BASE}/games${searchParams.toString() ? "?" + searchParams.toString() : ""}`;
++		const response = await fetch(url, { headers: authHeaders() });
++		return handleResponse<GameListResponse>(response);
++	},
+ 
+-  async get(id: string): Promise<Game> {
+-    const response = await fetch(`${API_BASE}/games/${id}`);
+-    return handleResponse<Game>(response);
+-  },
++	async get(id: string): Promise<Game> {
++		const response = await fetch(
++			`${API_BASE}/games/${encodeURIComponent(id)}`,
++			{ headers: authHeaders() },
++		);
++		return handleResponse<Game>(response);
++	},
+ 
+-  async create(data: CreateGameRequest): Promise<Game> {
+-    const response = await fetch(`${API_BASE}/games`, {
+-      method: 'POST',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify(data),
+-    });
+-    return handleResponse<Game>(response);
+-  },
++	async create(data: CreateGameRequest): Promise<Game> {
++		const response = await fetch(`${API_BASE}/games`, {
++			method: "POST",
++			headers: { "Content-Type": "application/json", ...authHeaders() },
++			body: JSON.stringify(data),
++		});
++		return handleResponse<Game>(response);
++	},
+ 
+-  async update(id: string, data: Partial<CreateGameRequest>): Promise<Game> {
+-    const response = await fetch(`${API_BASE}/games/${id}`, {
+-      method: 'PUT',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify(data),
+-    });
+-    return handleResponse<Game>(response);
+-  },
++	async update(id: string, data: Partial<Omit<CreateGameRequest, "id" | "name">>): Promise<Game> {
++		const { description, developer, publisher, genres, tags } = data;
++		const response = await fetch(
++			`${API_BASE}/games/${encodeURIComponent(id)}`,
++			{
++				method: "PUT",
++				headers: {
++					"Content-Type": "application/json",
++					...authHeaders(),
++				},
++				body: JSON.stringify({ description, developer, publisher, genres, tags }),
++			},
++		);
++		return handleResponse<Game>(response);
++	},
+ 
+-  async delete(id: string): Promise<void> {
+-    const response = await fetch(`${API_BASE}/games/${id}`, {
+-      method: 'DELETE',
+-    });
+-    if (!response.ok) {
+-      throw new ApiError(response.status, response.statusText);
+-    }
+-  },
++	async delete(id: string): Promise<void> {
++		const response = await fetch(
++			`${API_BASE}/games/${encodeURIComponent(id)}`,
++			{
++				method: "DELETE",
++				headers: {
++					"Content-Type": "application/json",
++					...authHeaders(),
++				},
++				body: "{}",
++			},
++		);
++		if (!response.ok) {
++			throw new ApiError(response.status, response.statusText);
++		}
++	},
+ 
+-  async updatePrice(id: string, data: UpdatePriceRequest): Promise<Game> {
+-    const response = await fetch(`${API_BASE}/games/${id}/price`, {
+-      method: 'PUT',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify(data),
+-    });
+-    return handleResponse<Game>(response);
+-  },
++	async updatePrice(id: string, data: UpdatePriceRequest): Promise<Game> {
++		const response = await fetch(
++			`${API_BASE}/games/${encodeURIComponent(id)}/price`,
++			{
++				method: "PUT",
++				headers: {
++					"Content-Type": "application/json",
++					...authHeaders(),
++				},
++				body: JSON.stringify(data),
++			},
++		);
++		return handleResponse<Game>(response);
++	},
+ 
+-  async syncFromSteam(id: string): Promise<Game> {
+-    const response = await fetch(`${API_BASE}/games/${id}/sync`, {
+-      method: 'POST',
+-    });
+-    return handleResponse<Game>(response);
+-  },
++	async syncFromSteam(id: string): Promise<Game> {
++		const response = await fetch(
++			`${API_BASE}/games/${encodeURIComponent(id)}/sync`,
++			{
++				method: "POST",
++				headers: {
++					"Content-Type": "application/json",
++					...authHeaders(),
++				},
++				body: "{}",
++			},
++		);
++		return handleResponse<Game>(response);
++	},
+ 
+-  async getOnSale(): Promise<GameListResponse> {
+-    const response = await fetch(`${API_BASE}/games/on-sale`);
+-    return handleResponse<GameListResponse>(response);
+-  },
++	async getOnSale(): Promise<GameListResponse> {
++		const response = await fetch(`${API_BASE}/games/on-sale`, {
++			headers: authHeaders(),
++		});
++		return handleResponse<GameListResponse>(response);
++	},
+ 
+-  async getTopRated(): Promise<GameListResponse> {
+-    const response = await fetch(`${API_BASE}/games/top-rated`);
+-    return handleResponse<GameListResponse>(response);
+-  },
++	async getTopRated(): Promise<GameListResponse> {
++		const response = await fetch(`${API_BASE}/games/top-rated`, {
++			headers: authHeaders(),
++		});
++		return handleResponse<GameListResponse>(response);
++	},
+ };
+ 
+ export async function healthCheck(): Promise<{ status: string; time: string }> {
+-  const response = await fetch('/health');
+-  return handleResponse(response);
++	const response = await fetch("/health");
++	return handleResponse(response);
+ }
+diff --git a/web/frontend/src/components/GameCard.tsx b/web/frontend/src/components/GameCard.tsx
+index 06c591a..88bc4ad 100644
+--- a/web/frontend/src/components/GameCard.tsx
++++ b/web/frontend/src/components/GameCard.tsx
+@@ -1,71 +1,96 @@
+-import { Game } from '../types/game';
++import { Game } from "../types/game";
+ 
+ interface GameCardProps {
+-  game: Game;
+-  onEdit: (game: Game) => void;
+-  onDelete: (id: string) => void;
+-  onUpdatePrice: (game: Game) => void;
++	game: Game;
++	onEdit: (game: Game) => void;
++	onDelete: (id: string) => void;
++	onUpdatePrice: (game: Game) => void;
+ }
+ 
+-export function GameCard({ game, onEdit, onDelete, onUpdatePrice }: GameCardProps) {
+-  const formatPrice = (price?: { price: number; currency: string }) => {
+-    if (!price) return '暂无价格';
+-    if (price.price === 0) return '免费';
+-    return `${price.currency} ${price.price.toFixed(2)}`;
+-  };
++export function GameCard({
++	game,
++	onEdit,
++	onDelete,
++	onUpdatePrice,
++}: GameCardProps) {
++	const formatPrice = (price?: { price: number; currency: string }) => {
++		if (!price) return "暂无价格";
++		if (price.price === 0) return "免费";
++		return `${price.currency} ${price.price.toFixed(2)}`;
++	};
+ 
+-  const formatDate = (dateStr: string) => {
+-    return new Date(dateStr).toLocaleDateString('zh-CN');
+-  };
++	const formatDate = (dateStr: string) => {
++		return new Date(dateStr).toLocaleDateString("zh-CN");
++	};
+ 
+-  return (
+-    <div className="game-card">
+-      <div className="game-card-header">
+-        <h3 className="game-title">{game.name}</h3>
+-        {game.is_on_sale && <span className="sale-badge">促销中</span>}
+-      </div>
+-      
+-      <p className="game-description">{game.description || '暂无描述'}</p>
+-      
+-      <div className="game-meta">
+-        <div className="meta-item">
+-          <span className="meta-label">开发商:</span>
+-          <span className="meta-value">{game.developer || '-'}</span>
+-        </div>
+-        <div className="meta-item">
+-          <span className="meta-label">发行商:</span>
+-          <span className="meta-value">{game.publisher || '-'}</span>
+-        </div>
+-        <div className="meta-item">
+-          <span className="meta-label">价格:</span>
+-          <span className="meta-value price">{formatPrice(game.current_price)}</span>
+-        </div>
+-      </div>
++	return (
++		<div className="game-card">
++			<div className="game-card-header">
++				<h3 className="game-title">{game.name}</h3>
++				{game.is_on_sale && <span className="sale-badge">促销中</span>}
++			</div>
+ 
+-      {game.genres && game.genres.length > 0 && (
+-        <div className="game-tags">
+-          {game.genres.map((genre) => (
+-            <span key={genre} className="tag genre-tag">{genre}</span>
+-          ))}
+-        </div>
+-      )}
++			<p className="game-description">{game.description || "暂无描述"}</p>
+ 
+-      {game.tags && game.tags.length > 0 && (
+-        <div className="game-tags">
+-          {game.tags.map((tag) => (
+-            <span key={tag} className="tag">{tag}</span>
+-          ))}
+-        </div>
+-      )}
++			<div className="game-meta">
++				<div className="meta-item">
++					<span className="meta-label">开发商:</span>
++					<span className="meta-value">{game.developer || "-"}</span>
++				</div>
++				<div className="meta-item">
++					<span className="meta-label">发行商:</span>
++					<span className="meta-value">{game.publisher || "-"}</span>
++				</div>
++				<div className="meta-item">
++					<span className="meta-label">价格:</span>
++					<span className="meta-value price">
++						{formatPrice(game.current_price)}
++					</span>
++				</div>
++			</div>
+ 
+-      <div className="game-footer">
+-        <span className="update-time">更新于: {formatDate(game.updated_at)}</span>
+-        <div className="game-actions">
+-          <button className="btn btn-sm" onClick={() => onUpdatePrice(game)}>💰 价格</button>
+-          <button className="btn btn-sm" onClick={() => onEdit(game)}>✏️ 编辑</button>
+-          <button className="btn btn-sm btn-danger" onClick={() => onDelete(game.id)}>🗑️ 删除</button>
+-        </div>
+-      </div>
+-    </div>
+-  );
++			{game.genres && game.genres.length > 0 && (
++				<div className="game-tags">
++					{game.genres.map((genre) => (
++						<span key={genre} className="tag genre-tag">
++							{genre}
++						</span>
++					))}
++				</div>
++			)}
++
++			{game.tags && game.tags.length > 0 && (
++				<div className="game-tags">
++					{game.tags.map((tag) => (
++						<span key={tag} className="tag">
++							{tag}
++						</span>
++					))}
++				</div>
++			)}
++
++			<div className="game-footer">
++				<span className="update-time">
++					更新于: {formatDate(game.updated_at)}
++				</span>
++				<div className="game-actions">
++					<button
++						className="btn btn-sm"
++						onClick={() => onUpdatePrice(game)}
++					>
++						价格
++					</button>
++					<button className="btn btn-sm" onClick={() => onEdit(game)}>
++						编辑
++					</button>
++					<button
++						className="btn btn-sm btn-danger"
++						onClick={() => onDelete(game.id)}
++					>
++						删除
++					</button>
++				</div>
++			</div>
++		</div>
++	);
+ }
+diff --git a/web/frontend/src/components/GameForm.tsx b/web/frontend/src/components/GameForm.tsx
+index aaa679e..6c6ea0d 100644
+--- a/web/frontend/src/components/GameForm.tsx
++++ b/web/frontend/src/components/GameForm.tsx
+@@ -1,130 +1,169 @@
+-import { useState } from 'react';
+-import { CreateGameRequest } from '../types/game';
++import { useState } from "react";
++import { CreateGameRequest } from "../types/game";
+ 
+ interface GameFormProps {
+-  initialData?: Partial<CreateGameRequest>;
+-  onSubmit: (data: CreateGameRequest) => void;
+-  onCancel: () => void;
+-  isEdit?: boolean;
++	initialData?: Partial<CreateGameRequest>;
++	onSubmit: (data: CreateGameRequest) => void;
++	onCancel: () => void;
++	isEdit?: boolean;
+ }
+ 
+-export function GameForm({ initialData, onSubmit, onCancel, isEdit = false }: GameFormProps) {
+-  const [formData, setFormData] = useState<CreateGameRequest>({
+-    id: initialData?.id || '',
+-    name: initialData?.name || '',
+-    description: initialData?.description || '',
+-    developer: initialData?.developer || '',
+-    publisher: initialData?.publisher || '',
+-    genres: initialData?.genres || [],
+-    tags: initialData?.tags || [],
+-  });
++export function GameForm({
++	initialData,
++	onSubmit,
++	onCancel,
++	isEdit = false,
++}: GameFormProps) {
++	const [formData, setFormData] = useState<CreateGameRequest>({
++		id: initialData?.id || "",
++		name: initialData?.name || "",
++		description: initialData?.description || "",
++		developer: initialData?.developer || "",
++		publisher: initialData?.publisher || "",
++		genres: initialData?.genres || [],
++		tags: initialData?.tags || [],
++	});
+ 
+-  const [genresInput, setGenresInput] = useState(initialData?.genres?.join(', ') || '');
+-  const [tagsInput, setTagsInput] = useState(initialData?.tags?.join(', ') || '');
++	const [genresInput, setGenresInput] = useState(
++		initialData?.genres?.join(", ") || "",
++	);
++	const [tagsInput, setTagsInput] = useState(
++		initialData?.tags?.join(", ") || "",
++	);
+ 
+-  const handleSubmit = (e: React.FormEvent) => {
+-    e.preventDefault();
+-    onSubmit({
+-      ...formData,
+-      genres: genresInput.split(',').map(s => s.trim()).filter(Boolean),
+-      tags: tagsInput.split(',').map(s => s.trim()).filter(Boolean),
+-    });
+-  };
++	const handleSubmit = (e: React.FormEvent) => {
++		e.preventDefault();
++		onSubmit({
++			...formData,
++			genres: genresInput
++				.split(",")
++				.map((s) => s.trim())
++				.filter(Boolean),
++			tags: tagsInput
++				.split(",")
++				.map((s) => s.trim())
++				.filter(Boolean),
++		});
++	};
+ 
+-  return (
+-    <form className="game-form" onSubmit={handleSubmit}>
+-      <h2>{isEdit ? '编辑游戏' : '添加游戏'}</h2>
+-      
+-      <div className="form-group">
+-        <label htmlFor="id">游戏ID (Steam App ID)</label>
+-        <input
+-          type="text"
+-          id="id"
+-          value={formData.id}
+-          onChange={(e) => setFormData({ ...formData, id: e.target.value })}
+-          disabled={isEdit}
+-          required
+-          placeholder="例如: 730"
+-        />
+-      </div>
++	return (
++		<form className="game-form" onSubmit={handleSubmit}>
++			<h2>{isEdit ? "编辑游戏" : "添加游戏"}</h2>
+ 
+-      <div className="form-group">
+-        <label htmlFor="name">游戏名称</label>
+-        <input
+-          type="text"
+-          id="name"
+-          value={formData.name}
+-          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+-          required
+-          placeholder="例如: Counter-Strike 2"
+-        />
+-      </div>
++			<div className="form-group">
++				<label htmlFor="id">游戏ID (Steam App ID)</label>
++				<input
++					type="text"
++					id="id"
++					value={formData.id}
++					onChange={(e) =>
++						setFormData({ ...formData, id: e.target.value })
++					}
++					disabled={isEdit}
++					required
++					placeholder="例如: 730"
++				/>
++			</div>
+ 
+-      <div className="form-group">
+-        <label htmlFor="description">描述</label>
+-        <textarea
+-          id="description"
+-          value={formData.description}
+-          onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+-          rows={3}
+-          placeholder="游戏描述..."
+-        />
+-      </div>
++			<div className="form-group">
++				<label htmlFor="name">游戏名称</label>
++				<input
++					type="text"
++					id="name"
++					disabled={isEdit}
++					value={formData.name}
++					onChange={(e) =>
++						setFormData({ ...formData, name: e.target.value })
++					}
++					required
++					placeholder="例如: Counter-Strike 2"
++				/>
++			</div>
+ 
+-      <div className="form-row">
+-        <div className="form-group">
+-          <label htmlFor="developer">开发商</label>
+-          <input
+-            type="text"
+-            id="developer"
+-            value={formData.developer}
+-            onChange={(e) => setFormData({ ...formData, developer: e.target.value })}
+-            placeholder="例如: Valve"
+-          />
+-        </div>
++			<div className="form-group">
++				<label htmlFor="description">描述</label>
++				<textarea
++					id="description"
++					value={formData.description}
++					onChange={(e) =>
++						setFormData({
++							...formData,
++							description: e.target.value,
++						})
++					}
++					rows={3}
++					placeholder="游戏描述..."
++				/>
++			</div>
+ 
+-        <div className="form-group">
+-          <label htmlFor="publisher">发行商</label>
+-          <input
+-            type="text"
+-            id="publisher"
+-            value={formData.publisher}
+-            onChange={(e) => setFormData({ ...formData, publisher: e.target.value })}
+-            placeholder="例如: Valve"
+-          />
+-        </div>
+-      </div>
++			<div className="form-row">
++				<div className="form-group">
++					<label htmlFor="developer">开发商</label>
++					<input
++						type="text"
++						id="developer"
++						value={formData.developer}
++						onChange={(e) =>
++							setFormData({
++								...formData,
++								developer: e.target.value,
++							})
++						}
++						placeholder="例如: Valve"
++					/>
++				</div>
+ 
+-      <div className="form-group">
+-        <label htmlFor="genres">类型 (逗号分隔)</label>
+-        <input
+-          type="text"
+-          id="genres"
+-          value={genresInput}
+-          onChange={(e) => setGenresInput(e.target.value)}
+-          placeholder="例如: Action, FPS, Multiplayer"
+-        />
+-      </div>
++				<div className="form-group">
++					<label htmlFor="publisher">发行商</label>
++					<input
++						type="text"
++						id="publisher"
++						value={formData.publisher}
++						onChange={(e) =>
++							setFormData({
++								...formData,
++								publisher: e.target.value,
++							})
++						}
++						placeholder="例如: Valve"
++					/>
++				</div>
++			</div>
+ 
+-      <div className="form-group">
+-        <label htmlFor="tags">标签 (逗号分隔)</label>
+-        <input
+-          type="text"
+-          id="tags"
+-          value={tagsInput}
+-          onChange={(e) => setTagsInput(e.target.value)}
+-          placeholder="例如: Competitive, Free to Play"
+-        />
+-      </div>
++			<div className="form-group">
++				<label htmlFor="genres">类型 (逗号分隔)</label>
++				<input
++					type="text"
++					id="genres"
++					value={genresInput}
++					onChange={(e) => setGenresInput(e.target.value)}
++					placeholder="例如: Action, FPS, Multiplayer"
++				/>
++			</div>
+ 
+-      <div className="form-actions">
+-        <button type="button" className="btn btn-secondary" onClick={onCancel}>
+-          取消
+-        </button>
+-        <button type="submit" className="btn btn-primary">
+-          {isEdit ? '保存' : '添加'}
+-        </button>
+-      </div>
+-    </form>
+-  );
++			<div className="form-group">
++				<label htmlFor="tags">标签 (逗号分隔)</label>
++				<input
++					type="text"
++					id="tags"
++					value={tagsInput}
++					onChange={(e) => setTagsInput(e.target.value)}
++					placeholder="例如: Competitive, Free to Play"
++				/>
++			</div>
++
++			<div className="form-actions">
++				<button
++					type="button"
++					className="btn btn-secondary"
++					onClick={onCancel}
++				>
++					取消
++				</button>
++				<button type="submit" className="btn btn-primary">
++					{isEdit ? "保存" : "添加"}
++				</button>
++			</div>
++		</form>
++	);
+ }
+diff --git a/web/frontend/src/components/PriceModal.tsx b/web/frontend/src/components/PriceModal.tsx
+index fe0be8f..0ba4501 100644
+--- a/web/frontend/src/components/PriceModal.tsx
++++ b/web/frontend/src/components/PriceModal.tsx
+@@ -1,83 +1,122 @@
+-import { useState } from 'react';
+-import { Game, UpdatePriceRequest } from '../types/game';
++import { useEffect, useRef, useState } from "react";
++import { Game, UpdatePriceRequest } from "../types/game";
+ 
+ interface PriceModalProps {
+-  game: Game;
+-  onSubmit: (id: string, data: UpdatePriceRequest) => void;
+-  onCancel: () => void;
++	game: Game;
++	onSubmit: (id: string, data: UpdatePriceRequest) => void;
++	onCancel: () => void;
+ }
+ 
+ export function PriceModal({ game, onSubmit, onCancel }: PriceModalProps) {
+-  const [price, setPrice] = useState(game.current_price?.price?.toString() || '0');
+-  const [currency, setCurrency] = useState(game.current_price?.currency || 'USD');
++	const modalRef = useRef<HTMLDivElement>(null);
++	useEffect(() => {
++		modalRef.current?.focus();
++		const handler = (event: KeyboardEvent) => {
++			if (event.key === "Escape") onCancel();
++		};
++		document.addEventListener("keydown", handler);
++		return () => document.removeEventListener("keydown", handler);
++	}, [onCancel]);
++	const [price, setPrice] = useState(
++		game.current_price?.price?.toString() || "0",
++	);
++	const [currency, setCurrency] = useState(
++		game.current_price?.currency || "USD",
++	);
+ 
+-  const handleSubmit = (e: React.FormEvent) => {
+-    e.preventDefault();
+-    onSubmit(game.id, {
+-      price: parseFloat(price) || 0,
+-      currency,
+-    });
+-  };
++	const handleSubmit = (e: React.FormEvent) => {
++		e.preventDefault();
++		onSubmit(game.id, {
++			price: parseFloat(price) || 0,
++			currency,
++		});
++	};
+ 
+-  return (
+-    <div className="modal-overlay" onClick={onCancel}>
+-      <div className="modal" onClick={(e) => e.stopPropagation()}>
+-        <h2>更新价格 - {game.name}</h2>
+-        
+-        <form onSubmit={handleSubmit}>
+-          <div className="form-row">
+-            <div className="form-group">
+-              <label htmlFor="currency">货币</label>
+-              <select
+-                id="currency"
+-                value={currency}
+-                onChange={(e) => setCurrency(e.target.value)}
+-              >
+-                <option value="USD">USD</option>
+-                <option value="CNY">CNY</option>
+-                <option value="EUR">EUR</option>
+-                <option value="JPY">JPY</option>
+-                <option value="GBP">GBP</option>
+-              </select>
+-            </div>
++	return (
++		<div
++			className="modal-overlay"
++			role="presentation"
++			onMouseDown={(event) => {
++				if (event.target === event.currentTarget) onCancel();
++			}}
++		>
++			<div
++				className="modal"
++				ref={modalRef}
++				role="dialog"
++				aria-modal="true"
++				aria-label={`更新价格 - ${game.name}`}
++				tabIndex={-1}
++				onClick={(e) => e.stopPropagation()}
++			>
++				<h2>更新价格 - {game.name}</h2>
+ 
+-            <div className="form-group">
+-              <label htmlFor="price">价格</label>
+-              <input
+-                type="number"
+-                id="price"
+-                value={price}
+-                onChange={(e) => setPrice(e.target.value)}
+-                min="0"
+-                step="0.01"
+-                required
+-              />
+-            </div>
+-          </div>
++				<form onSubmit={handleSubmit}>
++					<div className="form-row">
++						<div className="form-group">
++							<label htmlFor="currency">货币</label>
++							<select
++								id="currency"
++								value={currency}
++								onChange={(e) => setCurrency(e.target.value)}
++							>
++								<option value="USD">USD</option>
++								<option value="CNY">CNY</option>
++								<option value="EUR">EUR</option>
++								<option value="JPY">JPY</option>
++								<option value="GBP">GBP</option>
++							</select>
++						</div>
+ 
+-          {game.price_histories && game.price_histories.length > 0 && (
+-            <div className="price-history">
+-              <h4>价格历史</h4>
+-              <ul>
+-                {game.price_histories.slice(-5).reverse().map((h, i) => (
+-                  <li key={i}>
+-                    {h.currency} {h.price.toFixed(2)} - {new Date(h.time).toLocaleString('zh-CN')}
+-                  </li>
+-                ))}
+-              </ul>
+-            </div>
+-          )}
++						<div className="form-group">
++							<label htmlFor="price">价格</label>
++							<input
++								type="number"
++								id="price"
++								value={price}
++								onChange={(e) => setPrice(e.target.value)}
++								min="0"
++								step="0.01"
++								required
++							/>
++						</div>
++					</div>
+ 
+-          <div className="form-actions">
+-            <button type="button" className="btn btn-secondary" onClick={onCancel}>
+-              取消
+-            </button>
+-            <button type="submit" className="btn btn-primary">
+-              更新价格
+-            </button>
+-          </div>
+-        </form>
+-      </div>
+-    </div>
+-  );
++					{game.price_histories &&
++						game.price_histories.length > 0 && (
++							<div className="price-history">
++								<h4>价格历史</h4>
++								<ul>
++									{game.price_histories
++										.slice(-5)
++										.reverse()
++										.map((h, i) => (
++											<li key={i}>
++												{h.currency}{" "}
++												{h.price.toFixed(2)} -{" "}
++												{new Date(
++													h.time,
++												).toLocaleString("zh-CN")}
++											</li>
++										))}
++								</ul>
++							</div>
++						)}
++
++					<div className="form-actions">
++						<button
++							type="button"
++							className="btn btn-secondary"
++							onClick={onCancel}
++						>
++							取消
++						</button>
++						<button type="submit" className="btn btn-primary">
++							更新价格
++						</button>
++					</div>
++				</form>
++			</div>
++		</div>
++	);
+ }
+diff --git a/web/frontend/src/hooks/useGames.ts b/web/frontend/src/hooks/useGames.ts
+index 0b01998..a4684cc 100644
+--- a/web/frontend/src/hooks/useGames.ts
++++ b/web/frontend/src/hooks/useGames.ts
+@@ -1,56 +1,58 @@
+-import { useState, useEffect, useCallback } from 'react';
+-import { Game, GameListResponse } from '../types/game';
+-import { gameApi } from '../api/gameApi';
++import { useState, useEffect, useCallback } from "react";
++import { Game, GameListResponse } from "../types/game";
++import { gameApi } from "../api/gameApi";
+ 
+ interface UseGamesParams {
+-  page?: number;
+-  pageSize?: number;
+-  keyword?: string;
+-  genre?: string;
++	page?: number;
++	pageSize?: number;
++	keyword?: string;
++	genre?: string;
+ }
+ 
+ interface UseGamesReturn {
+-  games: Game[];
+-  total: number;
+-  totalPages: number;
+-  loading: boolean;
+-  error: string | null;
+-  refetch: () => void;
++	games: Game[];
++	total: number;
++	totalPages: number;
++	loading: boolean;
++	error: string | null;
++	refetch: () => void;
+ }
+ 
+ export function useGames(params: UseGamesParams = {}): UseGamesReturn {
+-  const [data, setData] = useState<GameListResponse | null>(null);
+-  const [loading, setLoading] = useState(true);
+-  const [error, setError] = useState<string | null>(null);
++	const [data, setData] = useState<GameListResponse | null>(null);
++	const [loading, setLoading] = useState(true);
++	const [error, setError] = useState<string | null>(null);
+ 
+-  const fetchGames = useCallback(async () => {
+-    setLoading(true);
+-    setError(null);
+-    try {
+-      const result = await gameApi.list({
+-        page: params.page,
+-        page_size: params.pageSize,
+-        keyword: params.keyword,
+-        genre: params.genre,
+-      });
+-      setData(result);
+-    } catch (err) {
+-      setError(err instanceof Error ? err.message : 'Failed to fetch games');
+-    } finally {
+-      setLoading(false);
+-    }
+-  }, [params.page, params.pageSize, params.keyword, params.genre]);
++	const fetchGames = useCallback(async () => {
++		setLoading(true);
++		setError(null);
++		try {
++			const result = await gameApi.list({
++				page: params.page,
++				page_size: params.pageSize,
++				keyword: params.keyword,
++				genre: params.genre,
++			});
++			setData(result);
++		} catch (err) {
++			setError(
++				err instanceof Error ? err.message : "Failed to fetch games",
++			);
++		} finally {
++			setLoading(false);
++		}
++	}, [params.page, params.pageSize, params.keyword, params.genre]);
+ 
+-  useEffect(() => {
+-    fetchGames();
+-  }, [fetchGames]);
++	useEffect(() => {
++		fetchGames();
++	}, [fetchGames]);
+ 
+-  return {
+-    games: data?.games || [],
+-    total: data?.total || 0,
+-    totalPages: data?.total_pages || 0,
+-    loading,
+-    error,
+-    refetch: fetchGames,
+-  };
++	return {
++		games: data?.games || [],
++		total: data?.total || 0,
++		totalPages: data?.total_pages || 0,
++		loading,
++		error,
++		refetch: fetchGames,
++	};
+ }
+diff --git a/web/frontend/src/index.css b/web/frontend/src/index.css
+index 6119ad9..1a6f345 100644
+--- a/web/frontend/src/index.css
++++ b/web/frontend/src/index.css
+@@ -1,68 +1,6 @@
+-:root {
+-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+-  line-height: 1.5;
+-  font-weight: 400;
+-
+-  color-scheme: light dark;
+-  color: rgba(255, 255, 255, 0.87);
+-  background-color: #242424;
+-
+-  font-synthesis: none;
+-  text-rendering: optimizeLegibility;
+-  -webkit-font-smoothing: antialiased;
+-  -moz-osx-font-smoothing: grayscale;
++html {
++	background: #f6f7f4;
+ }
+-
+-a {
+-  font-weight: 500;
+-  color: #646cff;
+-  text-decoration: inherit;
+-}
+-a:hover {
+-  color: #535bf2;
+-}
+-
+-body {
+-  margin: 0;
+-  display: flex;
+-  place-items: center;
+-  min-width: 320px;
+-  min-height: 100vh;
+-}
+-
+-h1 {
+-  font-size: 3.2em;
+-  line-height: 1.1;
+-}
+-
+-button {
+-  border-radius: 8px;
+-  border: 1px solid transparent;
+-  padding: 0.6em 1.2em;
+-  font-size: 1em;
+-  font-weight: 500;
+-  font-family: inherit;
+-  background-color: #1a1a1a;
+-  cursor: pointer;
+-  transition: border-color 0.25s;
+-}
+-button:hover {
+-  border-color: #646cff;
+-}
+-button:focus,
+-button:focus-visible {
+-  outline: 4px auto -webkit-focus-ring-color;
+-}
+-
+-@media (prefers-color-scheme: light) {
+-  :root {
+-    color: #213547;
+-    background-color: #ffffff;
+-  }
+-  a:hover {
+-    color: #747bff;
+-  }
+-  button {
+-    background-color: #f9f9f9;
+-  }
++#root {
++	min-height: 100dvh;
+ }
+diff --git a/web/frontend/src/main.tsx b/web/frontend/src/main.tsx
+index bef5202..9cd1cc6 100644
+--- a/web/frontend/src/main.tsx
++++ b/web/frontend/src/main.tsx
+@@ -1,10 +1,10 @@
+-import { StrictMode } from 'react'
+-import { createRoot } from 'react-dom/client'
+-import './index.css'
+-import App from './App.tsx'
++import { StrictMode } from "react";
++import { createRoot } from "react-dom/client";
++import "./index.css";
++import App from "./App.tsx";
+ 
+-createRoot(document.getElementById('root')!).render(
+-  <StrictMode>
+-    <App />
+-  </StrictMode>,
+-)
++createRoot(document.getElementById("root")!).render(
++	<StrictMode>
++		<App />
++	</StrictMode>,
++);
+diff --git a/web/frontend/src/types/game.ts b/web/frontend/src/types/game.ts
+index 3da99e4..e083551 100644
+--- a/web/frontend/src/types/game.ts
++++ b/web/frontend/src/types/game.ts
+@@ -1,43 +1,43 @@
+ export interface PriceInfo {
+-  price: number;
+-  currency: string;
+-  time: string;
++	price: number;
++	currency: string;
++	time: string;
+ }
+ 
+ export interface Game {
+-  id: string;
+-  name: string;
+-  description: string;
+-  developer: string;
+-  publisher: string;
+-  genres: string[];
+-  tags: string[];
+-  current_price?: PriceInfo;
+-  price_histories?: PriceInfo[];
+-  is_on_sale: boolean;
+-  rating?: number;
+-  updated_at: string;
++	id: string;
++	name: string;
++	description: string;
++	developer: string;
++	publisher: string;
++	genres: string[];
++	tags: string[];
++	current_price?: PriceInfo;
++	price_histories?: PriceInfo[];
++	is_on_sale: boolean;
++	rating?: number;
++	updated_at: string;
+ }
+ 
+ export interface GameListResponse {
+-  games: Game[];
+-  total: number;
+-  page: number;
+-  page_size: number;
+-  total_pages: number;
++	games: Game[];
++	total: number;
++	page: number;
++	page_size: number;
++	total_pages: number;
+ }
+ 
+ export interface CreateGameRequest {
+-  id: string;
+-  name: string;
+-  description?: string;
+-  developer?: string;
+-  publisher?: string;
+-  genres?: string[];
+-  tags?: string[];
++	id: string;
++	name: string;
++	description?: string;
++	developer?: string;
++	publisher?: string;
++	genres?: string[];
++	tags?: string[];
+ }
+ 
+ export interface UpdatePriceRequest {
+-  price: number;
+-  currency: string;
++	price: number;
++	currency: string;
+ }
+diff --git a/web/frontend/vite.config.ts b/web/frontend/vite.config.ts
+index db6e262..a53086e 100644
+--- a/web/frontend/vite.config.ts
++++ b/web/frontend/vite.config.ts
+@@ -1,17 +1,20 @@
+-import { defineConfig } from 'vite'
++import { defineConfig, loadEnv } from 'vite'
+ import react from '@vitejs/plugin-react'
+ 
+-export default defineConfig({
++export default defineConfig(({ mode }) => {
++  const env = loadEnv(mode, '.', 'VITE_')
++  const apiTarget = env.VITE_API_TARGET ?? 'http://127.0.0.1:8080'
++  return {
+   plugins: [react()],
+   server: {
+     port: 3000,
+     proxy: {
+       '/api': {
+-        target: 'http://localhost:8889',
++        target: apiTarget,
+         changeOrigin: true,
+       },
+       '/health': {
+-        target: 'http://localhost:8889',
++        target: apiTarget,
+         changeOrigin: true,
+       },
+     },
+@@ -20,4 +23,5 @@ export default defineConfig({
+     outDir: 'dist',
+     sourcemap: true,
+   },
++  }
+ })

@@ -1,0 +1,1895 @@
+diff --git a/.gitignore b/.gitignore
+index f7dc28e..f4fbf1e 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -16,6 +16,7 @@ coverage.txt
+ 
+ # Dependency directories
+ vendor/
++node_modules/
+ 
+ # Go workspace file
+ go.work
+diff --git a/.golangci.yml b/.golangci.yml
+index b2691dd..fab8eb1 100644
+--- a/.golangci.yml
++++ b/.golangci.yml
+@@ -1,13 +1,16 @@
++version: "2"
++
++run:
++  timeout: 5m
++
+ linters:
++  default: none
+   enable:
+     - errcheck
+-    - gosimple
+     - govet
+     - ineffassign
+     - staticcheck
+     - unused
+-    - gofmt
+-    - goimports
+     - misspell
+     - unconvert
+     - dupl
+@@ -15,37 +18,45 @@ linters:
+     - gosec
+     - prealloc
+ 
+-linters-settings:
+-  errcheck:
+-    check-type-assertions: true
+-    check-blank: true
+-  govet:
+-    check-shadowing: true
+-  gofmt:
+-    simplify: true
+-  goimports:
+-    local-prefixes: GList
+-  misspell:
+-    locale: US
+-  dupl:
+-    threshold: 100
+-  goconst:
+-    min-len: 3
+-    min-occurrences: 3
++  settings:
++    errcheck:
++      check-type-assertions: true
++      check-blank: true
++    govet:
++      enable:
++        - shadow
++    misspell:
++      locale: US
++    dupl:
++      threshold: 100
++    goconst:
++      min-len: 3
++      min-occurrences: 3
+ 
+-issues:
+-  exclude-rules:
+-    - path: _test\.go
+-      linters:
+-        - dupl
+-        - gosec
+-    - path: wire\.go
+-      linters:
+-        - unused
++  formatters:
++    enable:
++      - gofmt
++      - goimports
++    settings:
++      gofmt:
++        simplify: true
++      goimports:
++        local-prefixes:
++          - GList
++
++  exclusions:
++    paths:
++      - vendor
++      - bin
++      - dist
++      - node_modules
++    rules:
++      - path: _test\.go
++        linters:
++          - dupl
++          - gosec
++          - goconst
++      - path: wire\.go
++        linters:
++          - unused
+ 
+-run:
+-  timeout: 5m
+-  skip-dirs:
+-    - vendor
+-    - bin
+-    - dist
+diff --git a/Dockerfile b/Dockerfile
+index 983b4e7..60c1cc2 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -1,5 +1,5 @@
+ # Build stage
+-FROM golang:1.23-alpine AS builder
++FROM golang:1.24-alpine AS builder
+ 
+ WORKDIR /app
+ 
+diff --git a/Makefile b/Makefile
+index 9f19c53..5fb6bea 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,7 +1,8 @@
+-.PHONY: all build test lint clean run docker help
++.PHONY: all build test lint clean run docker docker-app-up help
+ 
+ # Variables
+ APP_NAME := gosling
++GOSLING_PORT ?= 8080
+ MAIN_PATH := ./cmd/main.go
+ BIN_DIR := bin
+ COVERAGE_FILE := coverage.out
+@@ -44,8 +45,8 @@ test-coverage-html: test-coverage
+ ## lint: Run linter
+ lint:
+ 	@echo "Running linter..."
+-	@which golangci-lint > /dev/null || (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest)
+-	golangci-lint run ./...
++	@which golangci-lint > /dev/null || (echo "Installing golangci-lint..." && go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest)
++	golangci-lint run ./cmd/... ./internal/... ./pkg/...
+ 
+ ## fmt: Format code
+ fmt:
+@@ -92,6 +93,10 @@ docker-run:
+ docker-up:
+ 	docker-compose up -d
+ 
++## docker-app-up: Start only Gosling (set GOSLING_PORT=8081 if host port 8080 is busy)
++docker-app-up:
++	GOSLING_PORT=$(GOSLING_PORT) docker-compose up -d gosling
++
+ ## docker-down: Stop all services
+ docker-down:
+ 	docker-compose down
+diff --git a/cmd/main.go b/cmd/main.go
+index 549b2d0..c64a348 100644
+--- a/cmd/main.go
++++ b/cmd/main.go
+@@ -7,6 +7,7 @@ import (
+ 	"net/http"
+ 	"os"
+ 	"os/signal"
++	"path/filepath"
+ 	"syscall"
+ 	"time"
+ 
+@@ -37,12 +38,26 @@ func main() {
+ 	// 创建路由
+ 	r := gin.Default()
+ 
+-	// 静态文件服务
+-	r.Static("/static", "./web/static")
++	// 前端：Vite 构建产物位于 web/frontend/dist（需先在 web/frontend 下执行 npm run build）
++	frontendDist := "./web/frontend/dist"
++	r.Static("/assets", filepath.Join(frontendDist, "assets"))
+ 
+-	// 首页 - 返回前端页面
++	// 首页 - 返回前端页面；未构建时降级为 API 信息，避免 404
+ 	r.GET("/", func(c *gin.Context) {
+-		c.File("./web/templates/index.html")
++		indexPath := filepath.Join(frontendDist, "index.html")
++		if _, err := os.Stat(indexPath); err == nil {
++			c.File(indexPath)
++			return
++		}
++		c.JSON(http.StatusOK, gin.H{
++			"name":    "Gosling API",
++			"version": "1.0.0",
++			"message": "frontend not built; run `npm run build` in web/frontend",
++			"endpoints": []string{
++				"GET /api/v1/games",
++				"GET /health",
++			},
++		})
+ 	})
+ 
+ 	// 健康检查
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 580dd46..a659e79 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -1,6 +1,27 @@
+-version: '3.8'
+-
+ services:
++  # Gosling 应用服务（基于 Dockerfile 构建）
++  gosling:
++    build: .
++    container_name: gosling
++    restart: unless-stopped
++    ports:
++      - "${GOSLING_PORT:-8080}:8080"
++    environment:
++      # 覆盖 config.yaml 中的本地地址，指向 compose 网络内的服务名
++      MYSQL_HOST: mysql
++      MYSQL_PASSWORD: userpass
++      REDIS_HOST: redis
++      REDIS_PASSWORD: redispass
++      GIN_MODE: release
++    networks:
++      - app_network
++    healthcheck:
++      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health >/dev/null || exit 1"]
++      interval: 30s
++      timeout: 5s
++      retries: 5
++      start_period: 10s
++
+   # 基础服务（升级版本）
+   elasticsearch:
+     image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+@@ -313,4 +334,4 @@ volumes:
+ 
+ networks:
+   app_network:
+-    driver: bridge
+\ No newline at end of file
++    driver: bridge
+diff --git a/internal/application/assembler/game_assembler.go b/internal/application/assembler/game_assembler.go
+index 69b4d3b..30ba41c 100644
+--- a/internal/application/assembler/game_assembler.go
++++ b/internal/application/assembler/game_assembler.go
+@@ -1,8 +1,8 @@
+ package assembler
+ 
+ import (
+-	gameAgg "GList/internal/domain/aggregate/game"
+ 	"GList/internal/application/dto"
++	gameAgg "GList/internal/domain/aggregate/game"
+ )
+ 
+ // GameAssembler 游戏对象转换器
+diff --git a/internal/application/service/game_service.go b/internal/application/service/game_service.go
+index 9e51611..a89cbe0 100644
+--- a/internal/application/service/game_service.go
++++ b/internal/application/service/game_service.go
+@@ -3,13 +3,15 @@ package service
+ import (
+ 	"context"
+ 	"fmt"
++	"log"
+ 	"time"
+ 
++	"GList/internal/application/assembler"
++	"GList/internal/application/dto"
+ 	gameAgg "GList/internal/domain/aggregate/game"
+ 	"GList/internal/domain/repo"
++	domainService "GList/internal/domain/service"
+ 	valueObject "GList/internal/domain/value/game"
+-	"GList/internal/application/assembler"
+-	"GList/internal/application/dto"
+ 	pkgErrors "GList/pkg/errors"
+ )
+ 
+@@ -18,6 +20,9 @@ type SteamAPIClient interface {
+ 	FetchGameDetails(ctx context.Context, gameID string) (*gameAgg.GameAgg, error)
+ }
+ 
++// maxFetchLimit 读取全量结果时的上限（当前仅内存仓储在用，避免分页前丢失总数）
++const maxFetchLimit = 10000
++
+ // EventPublisher 事件发布者接口
+ type EventPublisher interface {
+ 	Publish(ctx context.Context, events []gameAgg.DomainEvent) error
+@@ -25,13 +30,14 @@ type EventPublisher interface {
+ 
+ // GameService 游戏应用服务
+ type GameService struct {
+-	repo       repo.GameRepository
+-	queryRepo  repo.GameQueryRepository
+-	cache      repo.Cache
+-	steamAPI   SteamAPIClient
+-	publisher  EventPublisher
+-	assembler  *assembler.GameAssembler
+-	cacheTTL   time.Duration
++	repo        repo.GameRepository
++	queryRepo   repo.GameQueryRepository
++	cache       repo.Cache
++	steamAPI    SteamAPIClient
++	publisher   EventPublisher
++	assembler   *assembler.GameAssembler
++	syncService *domainService.GameSyncService
++	cacheTTL    time.Duration
+ }
+ 
+ // NewGameService 创建游戏应用服务
+@@ -43,13 +49,21 @@ func NewGameService(
+ 	publisher EventPublisher,
+ ) *GameService {
+ 	return &GameService{
+-		repo:      repo,
+-		queryRepo: queryRepo,
+-		cache:     cache,
+-		steamAPI:  steamAPI,
+-		publisher: publisher,
+-		assembler: assembler.NewGameAssembler(),
+-		cacheTTL:  1 * time.Hour,
++		repo:        repo,
++		queryRepo:   queryRepo,
++		cache:       cache,
++		steamAPI:    steamAPI,
++		publisher:   publisher,
++		assembler:   assembler.NewGameAssembler(),
++		syncService: domainService.NewGameSyncService(),
++		cacheTTL:    1 * time.Hour,
++	}
++}
++
++// logErr 记录非致命错误（缓存、事件发布等最佳努力操作）
++func (s *GameService) logErr(op string, err error) {
++	if err != nil {
++		log.Printf("[gameservice] %s: %v", op, err)
+ 	}
+ }
+ 
+@@ -77,7 +91,7 @@ func (s *GameService) GetGameByID(ctx context.Context, gameID string) (*dto.Game
+ 	}
+ 
+ 	// 3. 设置缓存
+-	_ = s.cache.Set(ctx, cacheKey, game, s.cacheTTL)
++	s.logErr("cache set game", s.cache.Set(ctx, cacheKey, game, s.cacheTTL))
+ 
+ 	return s.assembler.ToDTO(game), nil
+ }
+@@ -90,12 +104,80 @@ func (s *GameService) SearchGames(ctx context.Context, req *dto.GameSearchReques
+ 
+ 	offset := (req.Page - 1) * req.PageSize
+ 
+-	games, total, err := s.repo.Search(ctx, req.Query, req.PageSize, offset)
++	// 先取出全部文本匹配结果，再在内存中应用结构化过滤，最后分页。
++	// 当前仅内存仓储在用；接入 Elasticsearch 后应在仓储层完成过滤与分页。
++	matches, total, err := s.repo.Search(ctx, req.Query, maxFetchLimit, 0)
+ 	if err != nil {
+ 		return nil, pkgErrors.Wrap(err, "search games")
+ 	}
+ 
+-	return s.assembler.ToListDTO(games, total, req.Page, req.PageSize), nil
++	if hasSearchFilters(req) {
++		matches = applySearchFilters(matches, req)
++		total = int64(len(matches))
++	}
++
++	start, end := pageBounds(offset, req.PageSize, len(matches))
++	return s.assembler.ToListDTO(matches[start:end], total, req.Page, req.PageSize), nil
++}
++
++// hasSearchFilters 是否带有结构化过滤条件
++func hasSearchFilters(req *dto.GameSearchRequest) bool {
++	return len(req.Genres) > 0 || req.MinPrice != nil || req.MaxPrice != nil || req.OnSale != nil
++}
++
++// applySearchFilters 在内存中对文本匹配结果应用结构化过滤
++func applySearchFilters(games []*gameAgg.GameAgg, req *dto.GameSearchRequest) []*gameAgg.GameAgg {
++	out := make([]*gameAgg.GameAgg, 0, len(games))
++	for _, g := range games {
++		if !matchGenres(g, req.Genres) {
++			continue
++		}
++		if !matchPrice(g, req.MinPrice, req.MaxPrice) {
++			continue
++		}
++		if req.OnSale != nil && g.IsOnSale() != *req.OnSale {
++			continue
++		}
++		out = append(out, g)
++	}
++	return out
++}
++
++func matchGenres(g *gameAgg.GameAgg, genres []string) bool {
++	if len(genres) == 0 {
++		return true
++	}
++	for _, want := range genres {
++		for _, have := range g.Genres() {
++			if have == want {
++				return true
++			}
++		}
++	}
++	return false
++}
++
++func matchPrice(g *gameAgg.GameAgg, minPrice, maxPrice *float64) bool {
++	price := g.CurrentPrice().GetPrice()
++	if minPrice != nil && price < *minPrice {
++		return false
++	}
++	if maxPrice != nil && price > *maxPrice {
++		return false
++	}
++	return true
++}
++
++// pageBounds 计算分页切片的 [start, end) 边界
++func pageBounds(offset, pageSize, total int) (int, int) {
++	if offset > total {
++		offset = total
++	}
++	end := offset + pageSize
++	if end > total {
++		end = total
++	}
++	return offset, end
+ }
+ 
+ // CreateGame 创建游戏
+@@ -128,7 +210,7 @@ func (s *GameService) CreateGame(ctx context.Context, req *dto.GameCreateRequest
+ 	}
+ 
+ 	// 清除相关缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGameList, "all"))
++	s.logErr("cache delete game list", s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGameList, "all")))
+ 
+ 	return s.assembler.ToDTO(game), nil
+ }
+@@ -172,14 +254,11 @@ func (s *GameService) UpdateGame(ctx context.Context, gameID string, req *dto.Ga
+ 
+ 	// 发布领域事件
+ 	if game.HasEvents() {
+-		events := game.PullEvents()
+-		if err := s.publisher.Publish(ctx, events); err != nil {
+-			// 记录日志但不返回错误
+-		}
++		s.logErr("publish events", s.publisher.Publish(ctx, game.PullEvents()))
+ 	}
+ 
+ 	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
++	s.logErr("cache delete game", s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID)))
+ 
+ 	return s.assembler.ToDTO(game), nil
+ }
+@@ -219,14 +298,11 @@ func (s *GameService) UpdateGamePrice(ctx context.Context, gameID string, req *d
+ 
+ 	// 发布领域事件
+ 	if game.HasEvents() {
+-		events := game.PullEvents()
+-		if err := s.publisher.Publish(ctx, events); err != nil {
+-			// 记录日志但不返回错误
+-		}
++		s.logErr("publish events", s.publisher.Publish(ctx, game.PullEvents()))
+ 	}
+ 
+ 	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
++	s.logErr("cache delete game", s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID)))
+ 
+ 	return s.assembler.ToDTO(game), nil
+ }
+@@ -246,7 +322,7 @@ func (s *GameService) DeleteGame(ctx context.Context, gameID string) error {
+ 	}
+ 
+ 	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
++	s.logErr("cache delete game", s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID)))
+ 
+ 	return nil
+ }
+@@ -261,12 +337,16 @@ func (s *GameService) GetOnSaleGames(ctx context.Context, page, pageSize int) (*
+ 	}
+ 
+ 	offset := (page - 1) * pageSize
+-	games, err := s.queryRepo.FindOnSale(ctx, pageSize, offset)
++
++	// 读取全量打折游戏以计算正确的总数（内存实现，数据量有限），再分页。
++	all, err := s.queryRepo.FindOnSale(ctx, maxFetchLimit, 0)
+ 	if err != nil {
+ 		return nil, pkgErrors.Wrap(err, "find on sale games")
+ 	}
++	total := int64(len(all))
+ 
+-	return s.assembler.ToListDTO(games, int64(len(games)), page, pageSize), nil
++	start, end := pageBounds(offset, pageSize, len(all))
++	return s.assembler.ToListDTO(all[start:end], total, page, pageSize), nil
+ }
+ 
+ // GetTopRatedGames 获取评分最高的游戏
+@@ -290,44 +370,34 @@ func (s *GameService) SyncFromSteam(ctx context.Context, gameID string) (*dto.Ga
+ 	if err != nil {
+ 		return nil, pkgErrors.Wrap(err, "fetch from steam api")
+ 	}
++	if steamGame == nil {
++		return nil, pkgErrors.ErrGameNotFound
++	}
+ 
+ 	// 检查本地是否存在
+-	localGame, _ := s.repo.FindByID(ctx, gameID)
+-
+-	if localGame == nil {
+-		// 新游戏，直接保存
+-		if err := s.repo.Save(ctx, steamGame); err != nil {
+-			return nil, pkgErrors.Wrap(err, "save steam game")
+-		}
+-		return s.assembler.ToDTO(steamGame), nil
++	localGame, err := s.repo.FindByID(ctx, gameID)
++	if err != nil {
++		return nil, pkgErrors.Wrap(err, "find local game")
+ 	}
+ 
+-	// 合并数据（Steam 数据优先）
+-	localGame.SetDescription(steamGame.Description())
+-	localGame.SetDeveloper(steamGame.Developer())
+-	localGame.SetPublisher(steamGame.Publisher())
+-	localGame.SetGenres(steamGame.Genres())
+-	localGame.SetTags(steamGame.Tags())
+-
+-	// 更新价格
+-	currentPrice := steamGame.CurrentPrice()
+-	if !currentPrice.IsZero() {
+-		_ = localGame.UpdatePrice(currentPrice)
++	// 使用领域服务合并数据：仅当远程字段非空时覆盖，避免空值冲掉本地数据
++	merged, err := s.syncService.MergeGames(ctx, localGame, steamGame)
++	if err != nil {
++		return nil, pkgErrors.Wrap(err, "merge steam game")
+ 	}
+ 
+ 	// 保存
+-	if err := s.repo.Save(ctx, localGame); err != nil {
++	if err := s.repo.Save(ctx, merged); err != nil {
+ 		return nil, pkgErrors.Wrap(err, "save merged game")
+ 	}
+ 
+ 	// 发布领域事件
+-	if localGame.HasEvents() {
+-		events := localGame.PullEvents()
+-		_ = s.publisher.Publish(ctx, events)
++	if merged.HasEvents() {
++		s.logErr("publish events", s.publisher.Publish(ctx, merged.PullEvents()))
+ 	}
+ 
+ 	// 清除缓存
+-	_ = s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID))
++	s.logErr("cache delete game", s.cache.Delete(ctx, repo.BuildCacheKey(repo.CacheKeyGame, gameID)))
+ 
+-	return s.assembler.ToDTO(localGame), nil
++	return s.assembler.ToDTO(merged), nil
+ }
+diff --git a/internal/domain/aggregate/game/game.go b/internal/domain/aggregate/game/game.go
+index 50da2f7..8d93fa3 100644
+--- a/internal/domain/aggregate/game/game.go
++++ b/internal/domain/aggregate/game/game.go
+@@ -42,7 +42,7 @@ type PriceChangedEvent struct {
+ 	ChangedAt   time.Time
+ }
+ 
+-func (e PriceChangedEvent) EventName() string    { return "game.price_changed" }
++func (e PriceChangedEvent) EventName() string     { return "game.price_changed" }
+ func (e PriceChangedEvent) OccurredAt() time.Time { return e.ChangedAt }
+ func (e PriceChangedEvent) AggregateID() string   { return e.GameID }
+ 
+@@ -63,19 +63,19 @@ func NewGameAgg(id, name string) (*GameAgg, error) {
+ }
+ 
+ // Getters
+-func (g *GameAgg) ID() string                              { return g.id }
+-func (g *GameAgg) Name() string                            { return g.name }
+-func (g *GameAgg) Description() string                     { return g.description }
+-func (g *GameAgg) ReleaseDate() time.Time                  { return g.releaseDate }
+-func (g *GameAgg) Developer() string                       { return g.developer }
+-func (g *GameAgg) Publisher() string                       { return g.publisher }
+-func (g *GameAgg) Genres() []string                        { return g.genres }
+-func (g *GameAgg) Tags() []string                          { return g.tags }
+-func (g *GameAgg) MetacriticScore() int                    { return g.metacriticScore }
+-func (g *GameAgg) OpenCriticScore() int                    { return g.openCriticScore }
++func (g *GameAgg) ID() string                                 { return g.id }
++func (g *GameAgg) Name() string                               { return g.name }
++func (g *GameAgg) Description() string                        { return g.description }
++func (g *GameAgg) ReleaseDate() time.Time                     { return g.releaseDate }
++func (g *GameAgg) Developer() string                          { return g.developer }
++func (g *GameAgg) Publisher() string                          { return g.publisher }
++func (g *GameAgg) Genres() []string                           { return g.genres }
++func (g *GameAgg) Tags() []string                             { return g.tags }
++func (g *GameAgg) MetacriticScore() int                       { return g.metacriticScore }
++func (g *GameAgg) OpenCriticScore() int                       { return g.openCriticScore }
+ func (g *GameAgg) PriceHistories() []valueObject.PriceHistory { return g.priceHistories }
+-func (g *GameAgg) CurrentPrice() valueObject.PriceHistory  { return g.currentPrice }
+-func (g *GameAgg) UpdatedAt() time.Time                    { return g.updatedAt }
++func (g *GameAgg) CurrentPrice() valueObject.PriceHistory     { return g.currentPrice }
++func (g *GameAgg) UpdatedAt() time.Time                       { return g.updatedAt }
+ 
+ // SetDescription 设置描述
+ func (g *GameAgg) SetDescription(desc string) {
+@@ -170,7 +170,7 @@ func (g *GameAgg) IsOnSale() bool {
+ 	if len(g.priceHistories) < 2 {
+ 		return false
+ 	}
+-	
++
+ 	// 比较当前价格与历史最高价
+ 	var maxPrice float64
+ 	for _, ph := range g.priceHistories[:len(g.priceHistories)-1] {
+@@ -178,7 +178,7 @@ func (g *GameAgg) IsOnSale() bool {
+ 			maxPrice = ph.GetPrice()
+ 		}
+ 	}
+-	
++
+ 	return g.currentPrice.GetPrice() < maxPrice
+ }
+ 
+diff --git a/internal/domain/aggregate/game/game_test.go b/internal/domain/aggregate/game/game_test.go
+index 65be535..29ede6e 100644
+--- a/internal/domain/aggregate/game/game_test.go
++++ b/internal/domain/aggregate/game/game_test.go
+@@ -9,11 +9,11 @@ import (
+ 
+ func TestNewGameAgg(t *testing.T) {
+ 	tests := []struct {
+-		name    string
+-		id      string
++		name     string
++		id       string
+ 		gameName string
+-		wantErr bool
+-		errMsg  string
++		wantErr  bool
++		errMsg   string
+ 	}{
+ 		// 正常情况
+ 		{"valid game", "123", "Test Game", false, ""},
+@@ -174,7 +174,7 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
+ 
+ 	// 第一次设置价格不产生事件
+ 	price1 := mustNewPriceHistory(60, valueObject.USD)
+-	_ = game.UpdatePrice(price1)
++	mustUpdatePrice(game, price1)
+ 	events := game.PullEvents()
+ 	if len(events) != 0 {
+ 		t.Errorf("First price update should not produce events, got %d", len(events))
+@@ -182,7 +182,7 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
+ 
+ 	// 第二次更新价格产生事件
+ 	price2 := mustNewPriceHistory(30, valueObject.USD)
+-	_ = game.UpdatePrice(price2)
++	mustUpdatePrice(game, price2)
+ 	events = game.PullEvents()
+ 	if len(events) != 1 {
+ 		t.Errorf("Second price update should produce 1 event, got %d", len(events))
+@@ -211,43 +211,43 @@ func TestGameAgg_UpdatePrice_Events(t *testing.T) {
+ 
+ func TestGameAgg_IsOnSale(t *testing.T) {
+ 	tests := []struct {
+-		name   string
+-		setup  func(*GameAgg)
+-		want   bool
++		name  string
++		setup func(*GameAgg)
++		want  bool
+ 	}{
+ 		{
+-			name: "no price history",
++			name:  "no price history",
+ 			setup: func(g *GameAgg) {},
+ 			want:  false,
+ 		},
+ 		{
+ 			name: "single price",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+ 			},
+ 			want: false,
+ 		},
+ 		{
+ 			name: "on sale",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+-				_ = g.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(30, valueObject.USD))
+ 			},
+ 			want: true,
+ 		},
+ 		{
+ 			name: "price increased",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(30, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+ 			},
+ 			want: false,
+ 		},
+ 		{
+ 			name: "same price",
+ 			setup: func(g *GameAgg) {
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+-				_ = g.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
++				mustUpdatePrice(g, mustNewPriceHistory(60, valueObject.USD))
+ 			},
+ 			want: false,
+ 		},
+@@ -309,8 +309,8 @@ func TestGameAgg_HasEvents(t *testing.T) {
+ 		t.Errorf("New game should not have events")
+ 	}
+ 
+-	_ = game.UpdatePrice(mustNewPriceHistory(60, valueObject.USD))
+-	_ = game.UpdatePrice(mustNewPriceHistory(30, valueObject.USD))
++	mustUpdatePrice(game, mustNewPriceHistory(60, valueObject.USD))
++	mustUpdatePrice(game, mustNewPriceHistory(30, valueObject.USD))
+ 
+ 	if !game.HasEvents() {
+ 		t.Errorf("Game should have events after price change")
+@@ -360,3 +360,9 @@ func mustNewPriceHistory(price float64, currency valueObject.Currency) valueObje
+ 	}
+ 	return p
+ }
++
++func mustUpdatePrice(g *GameAgg, price valueObject.PriceHistory) {
++	if err := g.UpdatePrice(price); err != nil {
++		panic(err)
++	}
++}
+diff --git a/internal/domain/event/event.go b/internal/domain/event/event.go
+index 55a75be..6ec3ecd 100644
+--- a/internal/domain/event/event.go
++++ b/internal/domain/event/event.go
+@@ -2,6 +2,7 @@ package event
+ 
+ import (
+ 	"encoding/json"
++	"fmt"
+ 	"time"
+ )
+ 
+@@ -16,18 +17,21 @@ type DomainEvent interface {
+ 
+ // BaseEvent 基础事件
+ type BaseEvent struct {
+-	ID          string    `json:"id"`
+-	Name        string    `json:"name"`
+-	AggID       string    `json:"aggregate_id"`
+-	OccurredOn  time.Time `json:"occurred_at"`
++	ID         string    `json:"id"`
++	Name       string    `json:"name"`
++	AggID      string    `json:"aggregate_id"`
++	OccurredOn time.Time `json:"occurred_at"`
+ }
+ 
+-func (e BaseEvent) EventID() string      { return e.ID }
+-func (e BaseEvent) EventName() string    { return e.Name }
++func (e BaseEvent) EventID() string       { return e.ID }
++func (e BaseEvent) EventName() string     { return e.Name }
+ func (e BaseEvent) OccurredAt() time.Time { return e.OccurredOn }
+ func (e BaseEvent) AggregateID() string   { return e.AggID }
+ func (e BaseEvent) String() string {
+-	b, _ := json.Marshal(e)
++	b, err := json.Marshal(e)
++	if err != nil {
++		return fmt.Sprintf("%s:%s", e.Name, e.AggID)
++	}
+ 	return string(b)
+ }
+ 
+diff --git a/internal/domain/repo/cache.go b/internal/domain/repo/cache.go
+index c4743b4..15e79c1 100644
+--- a/internal/domain/repo/cache.go
++++ b/internal/domain/repo/cache.go
+@@ -37,9 +37,9 @@ type Cache interface {
+ 
+ // CachePrefix 缓存键前缀
+ const (
+-	CacheKeyGame        = "game:"
+-	CacheKeyUser        = "user:"
+-	CacheKeyGameList    = "game_list:"
++	CacheKeyGame         = "game:"
++	CacheKeyUser         = "user:"
++	CacheKeyGameList     = "game_list:"
+ 	CacheKeySearchResult = "search:"
+ )
+ 
+diff --git a/internal/domain/service/game_service.go b/internal/domain/service/game_service.go
+index 56f21e2..4524b87 100644
+--- a/internal/domain/service/game_service.go
++++ b/internal/domain/service/game_service.go
+@@ -92,7 +92,9 @@ func (s *GameSyncService) MergeGames(
+ 	// 更新价格
+ 	remotePrice := remote.CurrentPrice()
+ 	if !remotePrice.IsZero() {
+-		_ = local.UpdatePrice(remotePrice)
++		if err := local.UpdatePrice(remotePrice); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	return local, nil
+diff --git a/internal/domain/value/game/currency.go b/internal/domain/value/game/currency.go
+index e5569e9..7f7e980 100644
+--- a/internal/domain/value/game/currency.go
++++ b/internal/domain/value/game/currency.go
+@@ -11,20 +11,29 @@ type Currency struct {
+ 
+ // 预定义货币常量
+ var (
+-	USD = Currency{code: "USD", name: "US Dollar", symbol: "$"}
+-	CNY = Currency{code: "CNY", name: "Chinese Yuan", symbol: "¥"}
+-	EUR = Currency{code: "EUR", name: "Euro", symbol: "€"}
+-	GBP = Currency{code: "GBP", name: "British Pound", symbol: "£"}
+-	JPY = Currency{code: "JPY", name: "Japanese Yen", symbol: "¥"}
++	USD = Currency{code: currencyCodeUSD, name: "US Dollar", symbol: "$"}
++	CNY = Currency{code: currencyCodeCNY, name: "Chinese Yuan", symbol: "¥"}
++	EUR = Currency{code: currencyCodeEUR, name: "Euro", symbol: "€"}
++	GBP = Currency{code: currencyCodeGBP, name: "British Pound", symbol: "£"}
++	JPY = Currency{code: currencyCodeJPY, name: "Japanese Yen", symbol: "¥"}
++)
++
++// 货币代码
++const (
++	currencyCodeUSD = "USD"
++	currencyCodeCNY = "CNY"
++	currencyCodeEUR = "EUR"
++	currencyCodeGBP = "GBP"
++	currencyCodeJPY = "JPY"
+ )
+ 
+ // 货币映射
+ var currencyMap = map[string]Currency{
+-	"USD": USD,
+-	"CNY": CNY,
+-	"EUR": EUR,
+-	"GBP": GBP,
+-	"JPY": JPY,
++	currencyCodeUSD: USD,
++	currencyCodeCNY: CNY,
++	currencyCodeEUR: EUR,
++	currencyCodeGBP: GBP,
++	currencyCodeJPY: JPY,
+ }
+ 
+ // Code 返回货币代码
+diff --git a/internal/domain/value/game/currency_test.go b/internal/domain/value/game/currency_test.go
+index 1c1d2be..f7a44b9 100644
+--- a/internal/domain/value/game/currency_test.go
++++ b/internal/domain/value/game/currency_test.go
+@@ -69,10 +69,10 @@ func TestCurrency_IsZero(t *testing.T) {
+ 
+ func TestCurrency_Equals(t *testing.T) {
+ 	tests := []struct {
+-		name  string
+-		c1    Currency
+-		c2    Currency
+-		want  bool
++		name string
++		c1   Currency
++		c2   Currency
++		want bool
+ 	}{
+ 		{"Same currency", USD, USD, true},
+ 		{"Different currency", USD, CNY, false},
+@@ -147,7 +147,7 @@ func TestMustCurrency(t *testing.T) {
+ 			t.Errorf("MustCurrency panicked for valid currency: %v", r)
+ 		}
+ 	}()
+-	
++
+ 	c := MustCurrency("USD")
+ 	if !c.Equals(USD) {
+ 		t.Errorf("MustCurrency() = %v, want %v", c, USD)
+@@ -160,7 +160,7 @@ func TestMustCurrency_Panic(t *testing.T) {
+ 			t.Errorf("MustCurrency should panic for invalid currency")
+ 		}
+ 	}()
+-	
++
+ 	MustCurrency("INVALID")
+ }
+ 
+@@ -170,6 +170,6 @@ func TestMustCurrency_PanicEmpty(t *testing.T) {
+ 			t.Errorf("MustCurrency should panic for empty currency")
+ 		}
+ 	}()
+-	
++
+ 	MustCurrency("")
+ }
+diff --git a/internal/domain/value/game/price_history_test.go b/internal/domain/value/game/price_history_test.go
+index 4423198..f260ff2 100644
+--- a/internal/domain/value/game/price_history_test.go
++++ b/internal/domain/value/game/price_history_test.go
+@@ -197,10 +197,10 @@ func TestPriceHistory_Add(t *testing.T) {
+ 
+ func TestPriceHistory_Equals(t *testing.T) {
+ 	ts := time.Date(2024, 1, 1, 0, 0, 0, 0, time.UTC)
+-	p1, _ := NewPriceHistoryWithTime(10, USD, ts)
+-	p2, _ := NewPriceHistoryWithTime(10, USD, ts)
+-	p3, _ := NewPriceHistoryWithTime(20, USD, ts)
+-	p4, _ := NewPriceHistoryWithTime(10, CNY, ts)
++	p1 := mustNewPriceHistoryWithTime(10, USD, ts)
++	p2 := mustNewPriceHistoryWithTime(10, USD, ts)
++	p3 := mustNewPriceHistoryWithTime(20, USD, ts)
++	p4 := mustNewPriceHistoryWithTime(10, CNY, ts)
+ 
+ 	tests := []struct {
+ 		name string
+@@ -346,3 +346,11 @@ func mustNewPriceHistory(price float64, currency Currency) PriceHistory {
+ 	}
+ 	return p
+ }
++
++func mustNewPriceHistoryWithTime(price float64, currency Currency, timestamp time.Time) PriceHistory {
++	p, err := NewPriceHistoryWithTime(price, currency, timestamp)
++	if err != nil {
++		panic(err)
++	}
++	return p
++}
+diff --git a/internal/infrastructure/cache/memory_cache.go b/internal/infrastructure/cache/memory_cache.go
+index c3b68d0..2f247a2 100644
+--- a/internal/infrastructure/cache/memory_cache.go
++++ b/internal/infrastructure/cache/memory_cache.go
+@@ -12,8 +12,8 @@ import (
+ 
+ // MemoryCache 内存缓存实现
+ type MemoryCache struct {
+-	data  map[string]*cacheItem
+-	mu    sync.RWMutex
++	data map[string]*cacheItem
++	mu   sync.RWMutex
+ }
+ 
+ type cacheItem struct {
+@@ -197,8 +197,11 @@ func (c *MemoryCache) GetJSON(ctx context.Context, key string, dest interface{})
+ 
+ 	data, ok := val.([]byte)
+ 	if !ok {
+-		// 尝试直接赋值
+-		data, _ = json.Marshal(val)
++		b, err := json.Marshal(val)
++		if err != nil {
++			return fmt.Errorf("marshal cache value: %w", err)
++		}
++		data = b
+ 	}
+ 
+ 	return json.Unmarshal(data, dest)
+diff --git a/internal/infrastructure/client/noop_steam.go b/internal/infrastructure/client/noop_steam.go
+index f894d3b..76be1d3 100644
+--- a/internal/infrastructure/client/noop_steam.go
++++ b/internal/infrastructure/client/noop_steam.go
+@@ -26,7 +26,9 @@ func (c *NoopSteamClient) FetchGameDetails(ctx context.Context, gameID string) (
+ 	game.SetPublisher("Mock Publisher")
+ 	game.SetGenres([]string{"Action", "Adventure"})
+ 	game.SetTags([]string{"Singleplayer", "Story Rich"})
+-	_ = game.SetMetacriticScore(80)
++	if err := game.SetMetacriticScore(80); err != nil {
++		return nil, err
++	}
+ 
+ 	return game, nil
+ }
+diff --git a/internal/infrastructure/config/config.go b/internal/infrastructure/config/config.go
+index 3547199..347f10d 100644
+--- a/internal/infrastructure/config/config.go
++++ b/internal/infrastructure/config/config.go
+@@ -81,13 +81,29 @@ type SteamConfig struct {
+ }
+ 
+ type CacheConfig struct {
+-	DefaultTTL time.Duration `yaml:"default_ttl"`
+-	GameTTL    time.Duration `yaml:"game_ttl"`
+-	SearchTTL  time.Duration `yaml:"search_ttl"`
++	DefaultTTLSeconds int `yaml:"default_ttl"`
++	GameTTLSeconds    int `yaml:"game_ttl"`
++	SearchTTLSeconds  int `yaml:"search_ttl"`
++}
++
++// DefaultTTL 返回默认缓存过期时间
++func (c CacheConfig) DefaultTTL() time.Duration {
++	return time.Duration(c.DefaultTTLSeconds) * time.Second
++}
++
++// GameTTL 返回游戏缓存过期时间
++func (c CacheConfig) GameTTL() time.Duration {
++	return time.Duration(c.GameTTLSeconds) * time.Second
++}
++
++// SearchTTL 返回搜索结果缓存过期时间
++func (c CacheConfig) SearchTTL() time.Duration {
++	return time.Duration(c.SearchTTLSeconds) * time.Second
+ }
+ 
+ // Load 从文件加载配置
+ func Load(path string) (*Config, error) {
++	//nolint:gosec // G304: config path is operator-provided via -config flag
+ 	data, err := os.ReadFile(path)
+ 	if err != nil {
+ 		return nil, err
+@@ -98,11 +114,6 @@ func Load(path string) (*Config, error) {
+ 		return nil, err
+ 	}
+ 
+-	// 转换秒为 Duration
+-	cfg.Cache.DefaultTTL *= time.Second
+-	cfg.Cache.GameTTL *= time.Second
+-	cfg.Cache.SearchTTL *= time.Second
+-
+ 	// 从环境变量覆盖
+ 	cfg.overrideFromEnv()
+ 
+@@ -157,9 +168,9 @@ func DefaultConfig() *Config {
+ 			PoolSize: 100,
+ 		},
+ 		Cache: CacheConfig{
+-			DefaultTTL: 1 * time.Hour,
+-			GameTTL:    30 * time.Minute,
+-			SearchTTL:  5 * time.Minute,
++			DefaultTTLSeconds: 3600,
++			GameTTLSeconds:    1800,
++			SearchTTLSeconds:  300,
+ 		},
+ 	}
+ }
+diff --git a/internal/infrastructure/database/clickhouse.go b/internal/infrastructure/database/clickhouse.go
+index 7239b48..28d3219 100644
+--- a/internal/infrastructure/database/clickhouse.go
++++ b/internal/infrastructure/database/clickhouse.go
+@@ -89,5 +89,5 @@ func (c *ClickHouseClient) PrepareBatch(ctx context.Context, query string) (driv
+ 
+ // AsyncInsert 异步插入（高吞吐场景）
+ func (c *ClickHouseClient) AsyncInsert(ctx context.Context, query string, wait bool, args ...interface{}) error {
+-	return c.conn.AsyncInsert(ctx, query, wait, args...)
++	return c.conn.AsyncInsert(ctx, query, wait, args...) //nolint:staticcheck // SA1019: 迁移至 WithAsync() API（接入真实后端时处理）
+ }
+diff --git a/internal/infrastructure/database/elasticsearch.go b/internal/infrastructure/database/elasticsearch.go
+index 9295efb..2ca2d48 100644
+--- a/internal/infrastructure/database/elasticsearch.go
++++ b/internal/infrastructure/database/elasticsearch.go
+@@ -42,7 +42,7 @@ func NewElasticsearchClient(cfg config.ElasticsearchConfig) (*ElasticsearchClien
+ 	if err != nil {
+ 		return nil, fmt.Errorf("failed to get elasticsearch info: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return nil, fmt.Errorf("elasticsearch error: %s", res.String())
+@@ -68,7 +68,7 @@ func (c *ElasticsearchClient) HealthCheck(ctx context.Context) error {
+ 	if err != nil {
+ 		return err
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("cluster health error: %s", res.String())
+@@ -102,7 +102,7 @@ func (c *ElasticsearchClient) Index(ctx context.Context, index, id string, body
+ 	if err != nil {
+ 		return fmt.Errorf("index request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("index error: %s", res.String())
+@@ -120,7 +120,7 @@ func (c *ElasticsearchClient) Get(ctx context.Context, index, id string) ([]byte
+ 	if err != nil {
+ 		return nil, fmt.Errorf("get request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.StatusCode == 404 {
+ 		return nil, nil
+@@ -158,7 +158,7 @@ func (c *ElasticsearchClient) Search(ctx context.Context, index string, query ma
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("search request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return nil, 0, fmt.Errorf("search error: %s", res.String())
+@@ -203,7 +203,7 @@ func (c *ElasticsearchClient) Delete(ctx context.Context, index, id string) erro
+ 	if err != nil {
+ 		return fmt.Errorf("delete request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() && res.StatusCode != 404 {
+ 		return fmt.Errorf("delete error: %s", res.String())
+@@ -221,7 +221,7 @@ func (c *ElasticsearchClient) Exists(ctx context.Context, index, id string) (boo
+ 	if err != nil {
+ 		return false, fmt.Errorf("exists request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	return res.StatusCode == 200, nil
+ }
+@@ -238,8 +238,14 @@ func (c *ElasticsearchClient) BulkIndex(ctx context.Context, index string, docs
+ 				"_id":    id,
+ 			},
+ 		}
+-		metaJSON, _ := json.Marshal(meta)
+-		docJSON, _ := json.Marshal(doc)
++		metaJSON, err := json.Marshal(meta)
++		if err != nil {
++			return fmt.Errorf("marshal meta: %w", err)
++		}
++		docJSON, err := json.Marshal(doc)
++		if err != nil {
++			return fmt.Errorf("marshal doc: %w", err)
++		}
+ 
+ 		buf.Write(metaJSON)
+ 		buf.WriteString("\n")
+@@ -255,7 +261,7 @@ func (c *ElasticsearchClient) BulkIndex(ctx context.Context, index string, docs
+ 	if err != nil {
+ 		return fmt.Errorf("bulk request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("bulk error: %s", res.String())
+@@ -278,7 +284,7 @@ func (c *ElasticsearchClient) CreateIndex(ctx context.Context, index string, map
+ 	if err != nil {
+ 		return fmt.Errorf("create index request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	if res.IsError() {
+ 		return fmt.Errorf("create index error: %s", res.String())
+@@ -295,7 +301,7 @@ func (c *ElasticsearchClient) IndexExists(ctx context.Context, index string) (bo
+ 	if err != nil {
+ 		return false, fmt.Errorf("index exists request: %w", err)
+ 	}
+-	defer res.Body.Close()
++	defer res.Body.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	return res.StatusCode == 200, nil
+ }
+diff --git a/internal/infrastructure/database/mysql.go b/internal/infrastructure/database/mysql.go
+index 3274a95..eae3b5f 100644
+--- a/internal/infrastructure/database/mysql.go
++++ b/internal/infrastructure/database/mysql.go
+@@ -95,7 +95,7 @@ func (c *MySQLClient) WithTransaction(ctx context.Context, fn func(tx *sql.Tx) e
+ 
+ 	defer func() {
+ 		if p := recover(); p != nil {
+-			_ = tx.Rollback()
++			_ = tx.Rollback() //nolint:errcheck // best-effort rollback during panic
+ 			panic(p)
+ 		}
+ 	}()
+diff --git a/internal/infrastructure/database/redis.go b/internal/infrastructure/database/redis.go
+index 8575b6b..e3dad50 100644
+--- a/internal/infrastructure/database/redis.go
++++ b/internal/infrastructure/database/redis.go
+@@ -76,7 +76,7 @@ func (c *RedisClient) Exists(ctx context.Context, keys ...string) (int64, error)
+ 
+ // SetNX 仅当键不存在时设置（用于分布式锁）
+ func (c *RedisClient) SetNX(ctx context.Context, key string, value interface{}, ttl time.Duration) (bool, error) {
+-	return c.client.SetNX(ctx, key, value, ttl).Result()
++	return c.client.SetNX(ctx, key, value, ttl).Result() //nolint:staticcheck // SA1019: 迁移至 Set+NX 选项（接入真实后端时处理）
+ }
+ 
+ // Incr 自增
+diff --git a/internal/infrastructure/interfaces/rest/game_handler.go b/internal/infrastructure/interfaces/rest/game_handler.go
+index 4fed053..a3fdffb 100644
+--- a/internal/infrastructure/interfaces/rest/game_handler.go
++++ b/internal/infrastructure/interfaces/rest/game_handler.go
+@@ -74,7 +74,7 @@ func (h *GameHandler) SearchGames(c *gin.Context) {
+ 	var req dto.GameSearchRequest
+ 	if err := c.ShouldBindQuery(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -103,7 +103,7 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
+ 	var req dto.GameCreateRequest
+ 	if err := c.ShouldBindJSON(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -128,13 +128,13 @@ func (h *GameHandler) CreateGame(c *gin.Context) {
+ // @Success 200 {object} dto.GameDTO
+ // @Failure 404 {object} ErrorResponse
+ // @Router /api/v1/games/{id} [put]
+-func (h *GameHandler) UpdateGame(c *gin.Context) {
++func (h *GameHandler) UpdateGame(c *gin.Context) { //nolint:dupl // bind+call+respond 与 UpdatePrice 结构相似
+ 	gameID := c.Param("id")
+ 
+ 	var req dto.GameUpdateRequest
+ 	if err := c.ShouldBindJSON(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -179,13 +179,13 @@ func (h *GameHandler) DeleteGame(c *gin.Context) {
+ // @Success 200 {object} dto.GameDTO
+ // @Failure 404 {object} ErrorResponse
+ // @Router /api/v1/games/{id}/price [put]
+-func (h *GameHandler) UpdatePrice(c *gin.Context) {
++func (h *GameHandler) UpdatePrice(c *gin.Context) { //nolint:dupl // bind+call+respond 与 UpdateGame 结构相似
+ 	gameID := c.Param("id")
+ 
+ 	var req dto.PriceUpdateRequest
+ 	if err := c.ShouldBindJSON(&req); err != nil {
+ 		c.JSON(http.StatusBadRequest, ErrorResponse{
+-			Code:    "INVALID_REQUEST",
++			Code:    invalidRequestCode,
+ 			Message: err.Error(),
+ 		})
+ 		return
+@@ -230,8 +230,8 @@ func (h *GameHandler) SyncFromSteam(c *gin.Context) {
+ // @Success 200 {object} dto.GameListDTO
+ // @Router /api/v1/games/on-sale [get]
+ func (h *GameHandler) GetOnSaleGames(c *gin.Context) {
+-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+-	pageSize, _ := strconv.Atoi(c.DefaultQuery("page_size", "20"))
++	page := atoiOrDefault(c.DefaultQuery("page", "1"), 1)
++	pageSize := atoiOrDefault(c.DefaultQuery("page_size", "20"), 20)
+ 
+ 	result, err := h.service.GetOnSaleGames(c.Request.Context(), page, pageSize)
+ 	if err != nil {
+@@ -251,7 +251,7 @@ func (h *GameHandler) GetOnSaleGames(c *gin.Context) {
+ // @Success 200 {array} dto.GameDTO
+ // @Router /api/v1/games/top-rated [get]
+ func (h *GameHandler) GetTopRatedGames(c *gin.Context) {
+-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
++	limit := atoiOrDefault(c.DefaultQuery("limit", "10"), 10)
+ 
+ 	games, err := h.service.GetTopRatedGames(c.Request.Context(), limit)
+ 	if err != nil {
+@@ -268,6 +268,18 @@ type ErrorResponse struct {
+ 	Message string `json:"message"`
+ }
+ 
++// invalidRequestCode 表示请求参数无效的错误码
++const invalidRequestCode = "INVALID_REQUEST"
++
++// atoiOrDefault 解析字符串为整数，失败时返回默认值
++func atoiOrDefault(s string, def int) int {
++	v, err := strconv.Atoi(s)
++	if err != nil {
++		return def
++	}
++	return v
++}
++
+ // handleError 统一错误处理
+ func handleError(c *gin.Context, err error) {
+ 	switch {
+diff --git a/internal/infrastructure/mq/noop_publisher.go b/internal/infrastructure/mq/noop_publisher.go
+index 01eb9af..b6822be 100644
+--- a/internal/infrastructure/mq/noop_publisher.go
++++ b/internal/infrastructure/mq/noop_publisher.go
+@@ -18,8 +18,8 @@ func NewNoopEventPublisher() *NoopEventPublisher {
+ // Publish 发布事件（记录日志但不实际发送）
+ func (p *NoopEventPublisher) Publish(ctx context.Context, events []gameAgg.DomainEvent) error {
+ 	for _, event := range events {
+-		log.Printf("[EVENT] %s: %s (aggregate: %s)", 
+-			event.EventName(), 
++		log.Printf("[EVENT] %s: %s (aggregate: %s)",
++			event.EventName(),
+ 			event.OccurredAt().Format("2006-01-02 15:04:05"),
+ 			event.AggregateID())
+ 	}
+diff --git a/internal/infrastructure/persistence/clickhouse/analytics_repository.go b/internal/infrastructure/persistence/clickhouse/analytics_repository.go
+index a527d2b..8a719d8 100644
+--- a/internal/infrastructure/persistence/clickhouse/analytics_repository.go
++++ b/internal/infrastructure/persistence/clickhouse/analytics_repository.go
+@@ -3,6 +3,7 @@ package clickhouse
+ import (
+ 	"context"
+ 	"fmt"
++	"log"
+ 	"time"
+ 
+ 	"GList/internal/infrastructure/database"
+@@ -106,7 +107,7 @@ func (r *AnalyticsRepository) InitSchema(ctx context.Context) error {
+ 		GROUP BY game_id, toDate(recorded_at)
+ 	`
+ 	if err := r.client.Exec(ctx, dailyStatsDDL); err != nil {
+-		// 忽略已存在错误
++		log.Printf("[clickhouse] create daily stats materialized view: %v", err)
+ 	}
+ 
+ 	return nil
+@@ -169,7 +170,7 @@ func (r *AnalyticsRepository) GetPriceHistory(ctx context.Context, gameID string
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query price history: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var records []*PriceRecord
+ 	for rows.Next() {
+@@ -242,7 +243,7 @@ func (r *AnalyticsRepository) GetLowestPrices(ctx context.Context, limit int) ([
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query lowest prices: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var results []*PriceAnalytics
+ 	for rows.Next() {
+@@ -282,7 +283,7 @@ func (r *AnalyticsRepository) GetPriceTrend(ctx context.Context, gameID string,
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query price trend: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var results []map[string]interface{}
+ 	for rows.Next() {
+diff --git a/internal/infrastructure/persistence/es/game_document.go b/internal/infrastructure/persistence/es/game_document.go
+index 4519fd5..9211d66 100644
+--- a/internal/infrastructure/persistence/es/game_document.go
++++ b/internal/infrastructure/persistence/es/game_document.go
+@@ -89,15 +89,21 @@ func (d *GameDocument) ToAggregate() (*gameAgg.GameAgg, error) {
+ 	game.SetTags(d.Tags)
+ 
+ 	if d.ReleaseDate != nil {
+-		_ = game.SetReleaseDate(*d.ReleaseDate)
++		if err := game.SetReleaseDate(*d.ReleaseDate); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	if d.MetacriticScore > 0 {
+-		_ = game.SetMetacriticScore(d.MetacriticScore)
++		if err := game.SetMetacriticScore(d.MetacriticScore); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	if d.OpenCriticScore > 0 {
+-		_ = game.SetOpenCriticScore(d.OpenCriticScore)
++		if err := game.SetOpenCriticScore(d.OpenCriticScore); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	// 恢复价格历史
+@@ -110,7 +116,9 @@ func (d *GameDocument) ToAggregate() (*gameAgg.GameAgg, error) {
+ 		if err != nil {
+ 			continue
+ 		}
+-		_ = game.UpdatePrice(priceHistory)
++		if err = game.UpdatePrice(priceHistory); err != nil {
++			return nil, err
++		}
+ 	}
+ 
+ 	return game, nil
+diff --git a/internal/infrastructure/persistence/memory/game_repository.go b/internal/infrastructure/persistence/memory/game_repository.go
+index 07832bb..1266b75 100644
+--- a/internal/infrastructure/persistence/memory/game_repository.go
++++ b/internal/infrastructure/persistence/memory/game_repository.go
+@@ -150,7 +150,8 @@ func NewMemoryGameQueryRepository(gameRepo repo.GameRepository) repo.GameQueryRe
+ 	return &MemoryGameQueryRepository{repo: gameRepo}
+ }
+ 
+-func (r *MemoryGameQueryRepository) FindByDeveloper(ctx context.Context, developer string, limit, offset int) ([]*gameAgg.GameAgg, error) {
++// findByField 在全量数据中按断言过滤后分页（供 Developer/Publisher 等值匹配复用）
++func (r *MemoryGameQueryRepository) findByField(ctx context.Context, match func(*gameAgg.GameAgg) bool, limit, offset int) ([]*gameAgg.GameAgg, error) {
+ 	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+ 	if err != nil {
+ 		return nil, err
+@@ -158,7 +159,7 @@ func (r *MemoryGameQueryRepository) FindByDeveloper(ctx context.Context, develop
+ 
+ 	var results []*gameAgg.GameAgg
+ 	for _, game := range games {
+-		if game.Developer() == developer {
++		if match(game) {
+ 			results = append(results, game)
+ 		}
+ 	}
+@@ -173,27 +174,12 @@ func (r *MemoryGameQueryRepository) FindByDeveloper(ctx context.Context, develop
+ 	return results[offset:end], nil
+ }
+ 
+-func (r *MemoryGameQueryRepository) FindByPublisher(ctx context.Context, publisher string, limit, offset int) ([]*gameAgg.GameAgg, error) {
+-	games, _, err := r.repo.Search(ctx, "", 1000, 0)
+-	if err != nil {
+-		return nil, err
+-	}
+-
+-	var results []*gameAgg.GameAgg
+-	for _, game := range games {
+-		if game.Publisher() == publisher {
+-			results = append(results, game)
+-		}
+-	}
++func (r *MemoryGameQueryRepository) FindByDeveloper(ctx context.Context, developer string, limit, offset int) ([]*gameAgg.GameAgg, error) {
++	return r.findByField(ctx, func(g *gameAgg.GameAgg) bool { return g.Developer() == developer }, limit, offset)
++}
+ 
+-	if offset >= len(results) {
+-		return []*gameAgg.GameAgg{}, nil
+-	}
+-	end := offset + limit
+-	if end > len(results) {
+-		end = len(results)
+-	}
+-	return results[offset:end], nil
++func (r *MemoryGameQueryRepository) FindByPublisher(ctx context.Context, publisher string, limit, offset int) ([]*gameAgg.GameAgg, error) {
++	return r.findByField(ctx, func(g *gameAgg.GameAgg) bool { return g.Publisher() == publisher }, limit, offset)
+ }
+ 
+ func (r *MemoryGameQueryRepository) FindByGenre(ctx context.Context, genre string, limit, offset int) ([]*gameAgg.GameAgg, error) {
+diff --git a/internal/infrastructure/persistence/mysql/game_repository.go b/internal/infrastructure/persistence/mysql/game_repository.go
+index 1ae0ab1..22eb214 100644
+--- a/internal/infrastructure/persistence/mysql/game_repository.go
++++ b/internal/infrastructure/persistence/mysql/game_repository.go
+@@ -15,23 +15,23 @@ import (
+ 
+ // GameModel 游戏数据库模型
+ type GameModel struct {
+-	ID               int64          `db:"id"`
+-	SteamAppID       string         `db:"steam_app_id"`
+-	Name             string         `db:"name"`
+-	Description      sql.NullString `db:"description"`
+-	ShortDescription sql.NullString `db:"short_description"`
+-	ReleaseDate      sql.NullTime   `db:"release_date"`
+-	Developer        sql.NullString `db:"developer"`
+-	Publisher        sql.NullString `db:"publisher"`
+-	HeaderImage      sql.NullString `db:"header_image"`
+-	MetacriticScore  sql.NullInt32  `db:"metacritic_score"`
+-	OpenCriticScore  sql.NullInt32  `db:"opencritic_score"`
++	ID               int64           `db:"id"`
++	SteamAppID       string          `db:"steam_app_id"`
++	Name             string          `db:"name"`
++	Description      sql.NullString  `db:"description"`
++	ShortDescription sql.NullString  `db:"short_description"`
++	ReleaseDate      sql.NullTime    `db:"release_date"`
++	Developer        sql.NullString  `db:"developer"`
++	Publisher        sql.NullString  `db:"publisher"`
++	HeaderImage      sql.NullString  `db:"header_image"`
++	MetacriticScore  sql.NullInt32   `db:"metacritic_score"`
++	OpenCriticScore  sql.NullInt32   `db:"opencritic_score"`
+ 	CurrentPrice     sql.NullFloat64 `db:"current_price"`
+-	CurrentCurrency  sql.NullString `db:"current_currency"`
+-	IsFree           bool           `db:"is_free"`
+-	Status           int8           `db:"status"`
+-	CreatedAt        time.Time      `db:"created_at"`
+-	UpdatedAt        time.Time      `db:"updated_at"`
++	CurrentCurrency  sql.NullString  `db:"current_currency"`
++	IsFree           bool            `db:"is_free"`
++	Status           int8            `db:"status"`
++	CreatedAt        time.Time       `db:"created_at"`
++	UpdatedAt        time.Time       `db:"updated_at"`
+ }
+ 
+ // MySQLGameRepository MySQL 游戏仓储实现
+@@ -53,9 +53,9 @@ func (r *MySQLGameRepository) FindByID(ctx context.Context, id string) (*gameAgg
+ 		FROM games
+ 		WHERE steam_app_id = ? AND status = 1
+ 	`
+-	
++
+ 	row := r.db.QueryRowContext(ctx, query, id)
+-	
++
+ 	var m GameModel
+ 	err := row.Scan(
+ 		&m.ID, &m.SteamAppID, &m.Name, &m.Description, &m.ShortDescription,
+@@ -108,7 +108,7 @@ func (r *MySQLGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*g
+ 	if err != nil {
+ 		return nil, fmt.Errorf("query games: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var games []*gameAgg.GameAgg
+ 	for rows.Next() {
+@@ -123,9 +123,15 @@ func (r *MySQLGameRepository) FindByIDs(ctx context.Context, ids []string) ([]*g
+ 			return nil, fmt.Errorf("scan game: %w", err)
+ 		}
+ 
+-		genres, _ := r.getGameGenres(ctx, m.ID)
+-		tags, _ := r.getGameTags(ctx, m.ID)
+-		
++		genres, gErr := r.getGameGenres(ctx, m.ID)
++		if gErr != nil {
++			continue
++		}
++		tags, tErr := r.getGameTags(ctx, m.ID)
++		if tErr != nil {
++			continue
++		}
++
+ 		game, err := r.modelToAggregate(&m, genres, tags)
+ 		if err != nil {
+ 			continue
+@@ -141,7 +147,7 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
+ 	// 计算总数
+ 	countQuery := `SELECT COUNT(*) FROM games WHERE status = 1 AND (name LIKE ? OR short_description LIKE ?)`
+ 	searchTerm := "%" + query + "%"
+-	
++
+ 	var total int64
+ 	err := r.db.QueryRowContext(ctx, countQuery, searchTerm, searchTerm).Scan(&total)
+ 	if err != nil {
+@@ -163,7 +169,7 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("search games: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var games []*gameAgg.GameAgg
+ 	for rows.Next() {
+@@ -178,9 +184,15 @@ func (r *MySQLGameRepository) Search(ctx context.Context, query string, limit, o
+ 			continue
+ 		}
+ 
+-		genres, _ := r.getGameGenres(ctx, m.ID)
+-		tags, _ := r.getGameTags(ctx, m.ID)
+-		
++		genres, gErr := r.getGameGenres(ctx, m.ID)
++		if gErr != nil {
++			continue
++		}
++		tags, tErr := r.getGameTags(ctx, m.ID)
++		if tErr != nil {
++			continue
++		}
++
+ 		game, err := r.modelToAggregate(&m, genres, tags)
+ 		if err != nil {
+ 			continue
+@@ -203,22 +215,26 @@ func (r *MySQLGameRepository) Save(ctx context.Context, game *gameAgg.GameAgg) e
+ 
+ 		if err == sql.ErrNoRows {
+ 			// 插入新记录
+-			result, err := tx.ExecContext(ctx, `
+-				INSERT INTO games (steam_app_id, name, description, release_date, developer, publisher,
+-				                   metacritic_score, opencritic_score, current_price, current_currency, status)
+-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+-			`,
++			result, insertErr := tx.ExecContext(ctx, `
++			INSERT INTO games (steam_app_id, name, description, release_date, developer, publisher,
++			                   metacritic_score, opencritic_score, current_price, current_currency, status)
++			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
++		`,
+ 				game.ID(), game.Name(), game.Description(),
+ 				nullTime(game.ReleaseDate()), game.Developer(), game.Publisher(),
+ 				nullInt(game.MetacriticScore()), nullInt(game.OpenCriticScore()),
+ 				nullFloat(game.CurrentPrice().GetPrice()),
+ 				nullString(game.CurrentPrice().GetCurrency().Code()),
+ 			)
+-			if err != nil {
+-				return fmt.Errorf("insert game: %w", err)
++			if insertErr != nil {
++				return fmt.Errorf("insert game: %w", insertErr)
+ 			}
+ 
+-			existingID, _ = result.LastInsertId()
++			lastID, idErr := result.LastInsertId()
++			if idErr != nil {
++				return fmt.Errorf("get last insert id: %w", idErr)
++			}
++			existingID = lastID
+ 		} else if err != nil {
+ 			return fmt.Errorf("check existing: %w", err)
+ 		} else {
+@@ -298,7 +314,7 @@ func (r *MySQLGameRepository) getGameGenres(ctx context.Context, gameID int64) (
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var genres []string
+ 	for rows.Next() {
+@@ -319,7 +335,7 @@ func (r *MySQLGameRepository) getGameTags(ctx context.Context, gameID int64) ([]
+ 	if err != nil {
+ 		return nil, err
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	var tags []string
+ 	for rows.Next() {
+@@ -388,13 +404,19 @@ func (r *MySQLGameRepository) modelToAggregate(m *GameModel, genres, tags []stri
+ 		game.SetPublisher(m.Publisher.String)
+ 	}
+ 	if m.ReleaseDate.Valid {
+-		_ = game.SetReleaseDate(m.ReleaseDate.Time)
++		if err := game.SetReleaseDate(m.ReleaseDate.Time); err != nil {
++			return nil, fmt.Errorf("set release date: %w", err)
++		}
+ 	}
+ 	if m.MetacriticScore.Valid {
+-		_ = game.SetMetacriticScore(int(m.MetacriticScore.Int32))
++		if err := game.SetMetacriticScore(int(m.MetacriticScore.Int32)); err != nil {
++			return nil, fmt.Errorf("set metacritic score: %w", err)
++		}
+ 	}
+ 	if m.OpenCriticScore.Valid {
+-		_ = game.SetOpenCriticScore(int(m.OpenCriticScore.Int32))
++		if err := game.SetOpenCriticScore(int(m.OpenCriticScore.Int32)); err != nil {
++			return nil, fmt.Errorf("set opencritic score: %w", err)
++		}
+ 	}
+ 
+ 	game.SetGenres(genres)
+@@ -402,11 +424,13 @@ func (r *MySQLGameRepository) modelToAggregate(m *GameModel, genres, tags []stri
+ 
+ 	// 设置当前价格
+ 	if m.CurrentPrice.Valid && m.CurrentCurrency.Valid {
+-		currency, err := valueObject.NewCurrency(m.CurrentCurrency.String)
+-		if err == nil {
+-			priceHistory, err := valueObject.NewPriceHistory(m.CurrentPrice.Float64, currency)
+-			if err == nil {
+-				_ = game.UpdatePrice(priceHistory)
++		currency, currErr := valueObject.NewCurrency(m.CurrentCurrency.String)
++		if currErr == nil {
++			priceHistory, priceErr := valueObject.NewPriceHistory(m.CurrentPrice.Float64, currency)
++			if priceErr == nil {
++				if err := game.UpdatePrice(priceHistory); err != nil {
++					return nil, fmt.Errorf("restore price: %w", err)
++				}
+ 			}
+ 		}
+ 	}
+@@ -426,6 +450,9 @@ func nullInt(i int) sql.NullInt32 {
+ 	if i == 0 {
+ 		return sql.NullInt32{}
+ 	}
++	if i > 2147483647 || i < -2147483648 {
++		return sql.NullInt32{}
++	}
+ 	return sql.NullInt32{Int32: int32(i), Valid: true}
+ }
+ 
+diff --git a/internal/infrastructure/persistence/mysql/review_repository.go b/internal/infrastructure/persistence/mysql/review_repository.go
+index 71e2d15..479d9df 100644
+--- a/internal/infrastructure/persistence/mysql/review_repository.go
++++ b/internal/infrastructure/persistence/mysql/review_repository.go
+@@ -97,7 +97,7 @@ func (r *MySQLReviewRepository) FindByUUID(ctx context.Context, uuid string) (*R
+ }
+ 
+ // FindByGameID 根据游戏 ID 查找评测
+-func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, limit, offset int) ([]*Review, int64, error) {
++func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64, limit, offset int) ([]*Review, int64, error) { //nolint:dupl // 与 FindByUserID 结构相似
+ 	// 计算总数
+ 	countQuery := `SELECT COUNT(*) FROM reviews WHERE game_id = ? AND status = 1`
+ 	var total int64
+@@ -119,7 +119,7 @@ func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64,
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("query reviews: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	reviews, err := r.scanReviews(rows)
+ 	if err != nil {
+@@ -130,7 +130,7 @@ func (r *MySQLReviewRepository) FindByGameID(ctx context.Context, gameID int64,
+ }
+ 
+ // FindByUserID 根据用户 ID 查找评测
+-func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, limit, offset int) ([]*Review, int64, error) {
++func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64, limit, offset int) ([]*Review, int64, error) { //nolint:dupl // 与 FindByGameID 结构相似
+ 	// 计算总数
+ 	countQuery := `SELECT COUNT(*) FROM reviews WHERE user_id = ? AND status >= 0`
+ 	var total int64
+@@ -152,7 +152,7 @@ func (r *MySQLReviewRepository) FindByUserID(ctx context.Context, userID int64,
+ 	if err != nil {
+ 		return nil, 0, fmt.Errorf("query reviews: %w", err)
+ 	}
+-	defer rows.Close()
++	defer rows.Close() //nolint:errcheck // best-effort cleanup
+ 
+ 	reviews, err := r.scanReviews(rows)
+ 	if err != nil {
+diff --git a/internal/infrastructure/persistence/mysql/user_repository.go b/internal/infrastructure/persistence/mysql/user_repository.go
+index 8dba9a0..3a2dac2 100644
+--- a/internal/infrastructure/persistence/mysql/user_repository.go
++++ b/internal/infrastructure/persistence/mysql/user_repository.go
+@@ -161,7 +161,7 @@ func (r *MySQLUserRepository) Delete(ctx context.Context, id int64) error {
+ // Exists 检查用户名或邮箱是否已存在
+ func (r *MySQLUserRepository) Exists(ctx context.Context, username, email string) (bool, error) {
+ 	query := `SELECT COUNT(*) FROM users WHERE (username = ? OR email = ?) AND status >= 0`
+-	
++
+ 	var count int
+ 	err := r.db.QueryRowContext(ctx, query, username, email).Scan(&count)
+ 	if err != nil {
+diff --git a/internal/infrastructure/persistence/redis/cache.go b/internal/infrastructure/persistence/redis/cache.go
+index 6ae78fd..2db6cc8 100644
+--- a/internal/infrastructure/persistence/redis/cache.go
++++ b/internal/infrastructure/persistence/redis/cache.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"encoding/json"
+ 	"fmt"
++	"log"
+ 	"time"
+ 
+ 	"GList/internal/domain/repo"
+@@ -108,7 +109,7 @@ func (c *RedisCache) GetOrSet(ctx context.Context, key string, ttl time.Duration
+ 
+ 	// 设置缓存
+ 	if err := c.Set(ctx, key, result, ttl); err != nil {
+-		// 设置失败不影响返回值
++		log.Printf("[redis-cache] set %s: %v", key, err)
+ 	}
+ 
+ 	return result, nil
+@@ -129,12 +130,15 @@ func (c *RedisCache) GetOrSetJSON(ctx context.Context, key string, dest interfac
+ 	}
+ 
+ 	// 设置缓存
+-	if err := c.SetJSON(ctx, key, result, ttl); err != nil {
+-		// 设置失败不影响返回值
++	if err = c.SetJSON(ctx, key, result, ttl); err != nil {
++		log.Printf("[redis-cache] set json %s: %v", key, err)
+ 	}
+ 
+ 	// 将结果反序列化到 dest
+-	data, _ := json.Marshal(result)
++	data, err := json.Marshal(result)
++	if err != nil {
++		return fmt.Errorf("marshal result: %w", err)
++	}
+ 	return json.Unmarshal(data, dest)
+ }
+ 
+diff --git a/internal/infrastructure/persistence/redis/lock.go b/internal/infrastructure/persistence/redis/lock.go
+index 6cc32ac..8a7cf04 100644
+--- a/internal/infrastructure/persistence/redis/lock.go
++++ b/internal/infrastructure/persistence/redis/lock.go
+@@ -20,17 +20,17 @@ type DistributedLock struct {
+ 
+ // LockOptions 锁选项
+ type LockOptions struct {
+-	TTL         time.Duration
+-	RetryTimes  int
+-	RetryDelay  time.Duration
++	TTL        time.Duration
++	RetryTimes int
++	RetryDelay time.Duration
+ }
+ 
+ // DefaultLockOptions 默认锁选项
+ func DefaultLockOptions() LockOptions {
+ 	return LockOptions{
+-		TTL:         30 * time.Second,
+-		RetryTimes:  3,
+-		RetryDelay:  100 * time.Millisecond,
++		TTL:        30 * time.Second,
++		RetryTimes: 3,
++		RetryDelay: 100 * time.Millisecond,
+ 	}
+ }
+ 
+@@ -137,12 +137,12 @@ func WithLock(ctx context.Context, client *database.RedisClient, key string, fn
+ 	}
+ 
+ 	lock := NewDistributedLock(client, key, opt)
+-	
++
+ 	if err := lock.LockWithRetry(ctx, opt); err != nil {
+ 		return err
+ 	}
+ 	defer func() {
+-		_ = lock.Unlock(ctx)
++		_ = lock.Unlock(ctx) //nolint:errcheck // best-effort release
+ 	}()
+ 
+ 	return fn()
+diff --git a/internal/infrastructure/wire/wire.go b/internal/infrastructure/wire/wire.go
+index 210d671..68579f6 100644
+--- a/internal/infrastructure/wire/wire.go
++++ b/internal/infrastructure/wire/wire.go
+@@ -13,17 +13,17 @@ import (
+ 
+ // ProviderSet 依赖注入 provider 集合
+ var ProviderSet = wire.NewSet(
+-	// 基础设施层
+-	// persistence.NewESGameRepository,
+-	// cache.NewRedisCache,
+-	// mq.NewRabbitMQPublisher,
++// 基础设施层
++// persistence.NewESGameRepository,
++// cache.NewRedisCache,
++// mq.NewRabbitMQPublisher,
+ 
+-	// 应用层
+-	// service.NewGameService,
++// 应用层
++// service.NewGameService,
+ 
+-	// 接口层
+-	// rest.NewGameHandler,
+-	// api.NewGameHandler,
++// 接口层
++// rest.NewGameHandler,
++// api.NewGameHandler,
+ )
+ 
+ // InitializeGameHandler 初始化游戏处理器
+diff --git a/pkg/errors/errors.go b/pkg/errors/errors.go
+index 4a67bbf..d763b75 100644
+--- a/pkg/errors/errors.go
++++ b/pkg/errors/errors.go
+@@ -8,24 +8,24 @@ import (
+ // 领域错误定义
+ var (
+ 	// Game 相关错误
+-	ErrGameNotFound     = errors.New("game not found")
+-	ErrInvalidGameID    = errors.New("invalid game id")
+-	ErrDuplicateGame    = errors.New("game already exists")
+-	ErrInvalidPrice     = errors.New("price must be greater than or equal to 0")
+-	ErrInvalidRating    = errors.New("rating must be between 0 and 100")
++	ErrGameNotFound  = errors.New("game not found")
++	ErrInvalidGameID = errors.New("invalid game id")
++	ErrDuplicateGame = errors.New("game already exists")
++	ErrInvalidPrice  = errors.New("price must be greater than or equal to 0")
++	ErrInvalidRating = errors.New("rating must be between 0 and 100")
+ 
+ 	// User 相关错误
+-	ErrUserNotFound     = errors.New("user not found")
+-	ErrInvalidUserID    = errors.New("invalid user id")
+-	ErrDuplicateUser    = errors.New("user already exists")
+-	ErrUserBanned       = errors.New("user is banned")
+-	ErrInvalidEmail     = errors.New("invalid email format")
+-	ErrInvalidPassword  = errors.New("invalid password")
++	ErrUserNotFound    = errors.New("user not found")
++	ErrInvalidUserID   = errors.New("invalid user id")
++	ErrDuplicateUser   = errors.New("user already exists")
++	ErrUserBanned      = errors.New("user is banned")
++	ErrInvalidEmail    = errors.New("invalid email format")
++	ErrInvalidPassword = errors.New("invalid password")
+ 
+ 	// Review 相关错误
+-	ErrReviewNotFound   = errors.New("review not found")
+-	ErrDuplicateReview  = errors.New("user already reviewed this game")
+-	ErrInvalidContent   = errors.New("review content is invalid")
++	ErrReviewNotFound  = errors.New("review not found")
++	ErrDuplicateReview = errors.New("user already reviewed this game")
++	ErrInvalidContent  = errors.New("review content is invalid")
+ 
+ 	// 通用错误
+ 	ErrInvalidInput     = errors.New("invalid input")
+diff --git a/web/frontend/vite.config.ts b/web/frontend/vite.config.ts
+index db6e262..512f375 100644
+--- a/web/frontend/vite.config.ts
++++ b/web/frontend/vite.config.ts
+@@ -7,11 +7,11 @@ export default defineConfig({
+     port: 3000,
+     proxy: {
+       '/api': {
+-        target: 'http://localhost:8889',
++        target: 'http://localhost:8080',
+         changeOrigin: true,
+       },
+       '/health': {
+-        target: 'http://localhost:8889',
++        target: 'http://localhost:8080',
+         changeOrigin: true,
+       },
+     },

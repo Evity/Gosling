@@ -1,0 +1,49 @@
+{
+  "verdict": "PASS",
+  "checked_at": "2026-10-09T12:12:38.864941+00:00",
+  "binding": {
+    "checked_at": "2026-10-09T12:10:47.777026+00:00",
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "source_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "source_files": 173,
+    "mismatches": [],
+    "changed_since_6ecc": [
+      "web/frontend/src/App.css",
+      "web/frontend/src/components/ui.tsx",
+      "web/frontend/src/pages/FilesPage.tsx",
+      "web/frontend/src/pages/GamesPage.tsx"
+    ]
+  },
+  "fresh_http_checks": 7,
+  "fresh_browser_commands": 17,
+  "fresh_browser_assertions": {
+    "initial_unauthorized": true,
+    "authenticated_metrics": true,
+    "cleared_unauthorized": true,
+    "empty_field_and_storage": true,
+    "no_console_output": true,
+    "no_page_errors": true,
+    "session_closed": true
+  },
+  "reused_backend_http_scenarios": [
+    "health",
+    "public-meta",
+    "public-catalog",
+    "protected-unauthorized",
+    "protected-wrong-token",
+    "protected-authorized",
+    "protected-meta",
+    "protected-overview",
+    "live-disabled",
+    "unknown-provider",
+    "unknown-action",
+    "malformed-json",
+    "index-no-store",
+    "future-modified-since"
+  ],
+  "reuse_basis": "All 169 non-delta source hashes unchanged; exactly four reviewed frontend files changed. Prior browser scenarios reused as historical functional evidence, with current leader browser and keyboard receipts supplying current UI continuation coverage.",
+  "root_browser_records": 94,
+  "keyboard_records": 67,
+  "credential_hygiene": "Fixture fill action redacted; no cookies collected; Clear emptied credential and storage; only owned session closed.",
+  "validation_scope": "Bounded local manual QA; no new products/orders/games/files, Demo, cloud, or live provider execution. No screenshot or full visual certification in this lane."
+}

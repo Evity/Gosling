@@ -1,0 +1,19 @@
+Review started: 2026-09-30 Asia/Shanghai
+Verification resumed: 2026-10-01 Asia/Shanghai
+Repository: /home/evity/Repos/Gosling
+Base HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Current source snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+Working-tree diff SHA-256: 05b3222a1de9c9265571134780f35b9b8f3a9ec45f111adea402f081c11cf665
+Review source: /tmp/gosling-review-20261001-DMwGyk/source
+QA copy: /tmp/gosling-review-20261001-DMwGyk/qa
+HEAD baseline: /tmp/gosling-review-20261001-DMwGyk/baseline
+Diff evidence: /tmp/gosling-review-20261001-DMwGyk/worktree.diff
+Scope: 36 tracked changed files versus HEAD plus relevant untracked project configs/specs. Excludes generated review artifacts and .omo/.omx runtime state.
+Previous temporary snapshot was lost after interruption; previous snapshot hash is not used as verification evidence.
+Artifact directory: /home/evity/Repos/Gosling/docs/architecture/reviews/2026-09-30
+
+Review delivered: 2026-10-01 Asia/Shanghai
+Result: REQUEST_CHANGES
+Final source check: 121 archived files byte-identical; diff hash unchanged.
+Main report: report.md
+Delivery evidence: delivery-check.txt

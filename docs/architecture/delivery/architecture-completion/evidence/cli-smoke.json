@@ -1,0 +1,29 @@
+{
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "03d84d63a47831d7cf5d6902b0d0cf6bf76807fc7e4c702b98b95d6397308a3d",
+    "files": 185,
+    "date": "2026-10-12",
+    "previous_worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "baseline_diff_sha256": "67a19ce725344c3e6f2fa43e3569a461cc93050240b315e3760a6273de60fd5e"
+  },
+  "completed": true,
+  "checks": [
+    {
+      "arguments": [
+        "-help"
+      ],
+      "exit_code": 0,
+      "expected": 0,
+      "output": "Usage of /tmp/gosling-architecture-iengcldv/gosling:\n  -config string\n    \tConfiguration file path (default \"configs/config.yaml\")\n"
+    },
+    {
+      "arguments": [
+        "-not-a-real-flag"
+      ],
+      "exit_code": 2,
+      "expected": 2,
+      "output": "flag provided but not defined: -not-a-real-flag\nUsage of /tmp/gosling-architecture-iengcldv/gosling:\n  -config string\n    \tConfiguration file path (default \"configs/config.yaml\")\n"
+    }
+  ]
+}

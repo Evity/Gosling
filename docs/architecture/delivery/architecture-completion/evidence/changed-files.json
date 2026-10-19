@@ -1,0 +1,117 @@
+[
+  {
+    "path": "README.md",
+    "previous_sha256": "ccfd36eabe87d1432348019407c3a9be4119dfeb64063d2980c4af4a37fa7626",
+    "current_sha256": "f09fce78cb800ac113aa99f1678f71e5824a820b72678ee5ca844fb1c4d7fd71"
+  },
+  {
+    "path": "docs/api/platform.md",
+    "previous_sha256": "d3491127bb24f3aadb8612c88e0ebec235f5af97732625168d20c98f29f32588",
+    "current_sha256": "c52fe7bee915c34c3a093a482ba69ba0b91c1ad52be399dd484d96319141c4b5"
+  },
+  {
+    "path": "docs/architecture/adr/0003-auth-application-and-payment-domain.md",
+    "previous_sha256": null,
+    "current_sha256": "41d70de304185d036622f8cd9aba9015cf71088e0368b70f3342df90d7badc17"
+  },
+  {
+    "path": "docs/setup/supabase.md",
+    "previous_sha256": "c2a46eeb89f1384c809eb55e9c1381c0726299dbd53137efd5effacded3b963f",
+    "current_sha256": "a4bbcf581a9347e6337dd95eb4520e9a5d3e5a9830de16180e53f035fa5711ba"
+  },
+  {
+    "path": "internal/app/auth_flow_test.go",
+    "previous_sha256": null,
+    "current_sha256": "72dc094213033eebec80c594ab0ae035cd6b7b45dd28bec568137954731ac43d"
+  },
+  {
+    "path": "internal/app/learning.go",
+    "previous_sha256": "762a97d8625849ae4bbed5b614ebea9542f99979bffbb0c0cf7786f45deb7c75",
+    "current_sha256": "aeb2d58a71cf5405b0fe121ea776a1929d52dfc9f38af8d5e62e89fd002af320"
+  },
+  {
+    "path": "internal/application/assembler/auth.go",
+    "previous_sha256": null,
+    "current_sha256": "c8f47bff47b5cb226f85e66010ffb07e1b1b7a001f54d0382230ca185d4afc70"
+  },
+  {
+    "path": "internal/application/dto/auth.go",
+    "previous_sha256": null,
+    "current_sha256": "e006fb3eeb9325ace079f0054ba4244bda21a6be0517018c05c9b857d9cc762b"
+  },
+  {
+    "path": "internal/application/platformauth/service.go",
+    "previous_sha256": null,
+    "current_sha256": "0b5b1aea6534272c37bdcea14c0c22ee3103155332c986ac5da39fa2e5a0f532"
+  },
+  {
+    "path": "internal/application/platformauth/service_test.go",
+    "previous_sha256": null,
+    "current_sha256": "9bd1a9640c03bec73bcb3bb3b6fa12633b72e70343d488e0e41d1134a5847aa3"
+  },
+  {
+    "path": "internal/domain/platform/auth.go",
+    "previous_sha256": null,
+    "current_sha256": "9ad91fa0f5432f5b2c3bf78054d2fc084c938c4f8e3488371c2a15fb223d1699"
+  },
+  {
+    "path": "internal/domain/platform/order.go",
+    "previous_sha256": null,
+    "current_sha256": "797c5f4027b4bed55f74482374605cd0c3f910d539a332b06cd1a2e761ab0e8a"
+  },
+  {
+    "path": "internal/domain/platform/order_boundaries_test.go",
+    "previous_sha256": null,
+    "current_sha256": "26bef654d56d74693c77319edd0afe55771e4b2a3db745691e6be80a81153575"
+  },
+  {
+    "path": "internal/domain/platform/order_test.go",
+    "previous_sha256": null,
+    "current_sha256": "24fc7805615aed26830ad7122b4620e8dbcc160fe82342631646228aa8b26b6a"
+  },
+  {
+    "path": "internal/infrastructure/client/supabaselearning/client.go",
+    "previous_sha256": "a5b9c0b73b1d0a124d61a6d37cb3f70872a4e4742d0dae965b96bb5a773feb2c",
+    "current_sha256": "ab9aaf86f90303a53856112647ba0ae7fcdb8273b9257e9f91138b6113a2ca74"
+  },
+  {
+    "path": "internal/infrastructure/interfaces/rest/supabase_auth.go",
+    "previous_sha256": "8d3ad133d75920b2c5e11840e0946bdd4ecc9c9955e6e27b73e0fc524fdcc063",
+    "current_sha256": "85e1c6bbc947b6fc9a1cebb9fb0bebfb2fcc0d02dce2702cbce429113ac06f18"
+  },
+  {
+    "path": "internal/infrastructure/interfaces/rest/supabase_auth_test.go",
+    "previous_sha256": "8c19c0c7aa0a9460a7d64bc982a3f0b875073d97354cea3eee3bcfdd9e70ef08",
+    "current_sha256": "44f05268a39ced853b878af89875e4891a6c2fe8219c0304d16f7c33ff405ec4"
+  },
+  {
+    "path": "internal/infrastructure/persistence/platformfile/payment_noop_test.go",
+    "previous_sha256": null,
+    "current_sha256": "dbcf02db32eb975b2071800d516d2bb1db4f418edc1c3b6d79e0db70577b2fd9"
+  },
+  {
+    "path": "internal/infrastructure/persistence/platformfile/payments.go",
+    "previous_sha256": "6f0790bb905e6f4b4e2f6c054933ae90e15c78893fe72db31b22db39fb99e7e6",
+    "current_sha256": "f1ca994daee9aa522cd0cb771c6ed971dbe45227e1d24ddc2a170daceb5b7bf1"
+  },
+  {
+    "path": "internal/infrastructure/persistence/platformfile/persistence.go",
+    "previous_sha256": "9f5a6b2dc17519c841aa4f5cc03eec62eae824a6c3f01322b496000f1739ab8b",
+    "current_sha256": "6dea7a1bcd2b57a8b90fdaa8cc9a4bd8f48b616ae8b2b8172155ccad4c94373f"
+  },
+  {
+    "path": "internal/infrastructure/persistence/platformfile/store.go",
+    "previous_sha256": "6761ee8511768bcbad0705e6a4b51f0a5d4889780bef5e1a725c3a78e17fdc6e",
+    "current_sha256": "2aadfd73ea735a101a790a43b144434db228b650074c6b05950be1d25eada6e2"
+  },
+  {
+    "path": "internal/infrastructure/persistence/platformfile/store_test.go",
+    "previous_sha256": "d939b6a29fd775892f26a8ee05613f2a05da004fae52b639a620d71f4e8c5ae4",
+    "current_sha256": "6f88e7a6e9040269e7dab32ff66c0fcbbdc63b3bf2afbef5116c25cf30916a8a"
+  },
+  {
+    "path": "test/architecture/layers_test.go",
+    "previous_sha256": null,
+    "current_sha256": "966186f3e5eae0eceb8fe4b36d7bfe7d3b3a30f2adac3d7b88da27f50ea983a6"
+  }
+]

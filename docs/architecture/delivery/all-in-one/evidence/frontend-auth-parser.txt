@@ -1,0 +1,1 @@
+PASS: logged-out nullable user, logged-in user, malformed user, malformed authenticated flag

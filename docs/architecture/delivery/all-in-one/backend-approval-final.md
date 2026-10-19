@@ -1,0 +1,208 @@
+# All-in-one backend final approval
+
+这是对 `backend-approval.md` 之后 Supabase Storage folder 兼容性和结果链接修复的最终定向复审。旧报告保留；本报告明确 supersede 旧 approval stamp。
+
+## Code Review Summary
+
+**Files Reviewed:** 54 个后端、运行时和回归边界文件
+**Total Issues:** 0
+
+### By Severity
+
+- CRITICAL: 0
+- HIGH: 0
+- MEDIUM: 0
+- LOW: 0
+
+### Recommendation
+
+**APPROVE**
+
+## Supabase 修复复核
+
+- `internal/infrastructure/client/supabaselearning/actions.go:93-109` 将 Storage list 的 `id` 和 `updated_at` 按可空值解码；folder 没有 `id` 时使用 `prefix/name` 生成稳定非空 ID，`name` 为空时返回 `platform.ErrUpstream`，不会产生空标识或错误成功结果。
+- 结果项不再构造指向本站或 Supabase Storage 的假 URL。需要 Supabase API JWT/apikey 才能访问的对象不会被伪装成可直接打开的链接；profile、records 和 files 结果只返回可验证的 ID、标题和时间字段。
+- `TestListFilesScopesPrefixToUser` 的 fixture 已加入 `id:null`、`updated_at:null` folder，验证 folder ID 稳定、用户前缀仍正确、后续 scoped list 仍正常。
+- 前置 `supabase-folder-red.txt` 保留了修复前 folder 空 ID 的失败证据；当前 Supabase 测试、race、vet 和 lint 均通过。
+
+## Previously fixed boundaries
+
+- live disabled 时，已持久化 live 商品不能创建订单或扣库存。
+- 空体 DELETE 仍检查 Origin/Admin token；只有真正无体 DELETE 跳过 JSON media type，其他写请求仍要求 JSON。
+- Shopify 导入、Stripe test-only Checkout/webhook、JSON 持久化回滚、local files、Supabase JWT/header、文件边界和 REST 错误映射在上一份 approval 中已通过，本次未发现回归。
+
+## Verification
+
+本次定向复跑：
+
+```text
+GOTOOLCHAIN=go1.26.4 go test ./internal/application/service ./internal/infrastructure/client/stripelearning ./internal/infrastructure/persistence/platformfile ./internal/infrastructure/client/connectors ./internal/infrastructure/client/supabaselearning ./internal/infrastructure/interfaces/rest ./internal/app ./internal/infrastructure/config ./internal/infrastructure/persistence/localfiles
+PASS（全部相关包）
+
+GOTOOLCHAIN=go1.26.4 go test -race ./internal/infrastructure/client/supabaselearning ./internal/application/service ./internal/infrastructure/interfaces/rest
+PASS
+
+GOTOOLCHAIN=go1.26.4 go vet ./internal/infrastructure/client/supabaselearning ./internal/application/service ./internal/infrastructure/interfaces/rest
+PASS
+
+GOTOOLCHAIN=go1.26.4 golangci-lint run ./internal/infrastructure/client/supabaselearning/... ./internal/application/service/... ./internal/infrastructure/interfaces/rest/...
+0 issues
+```
+
+没有使用真实 Supabase、Stripe、Shopify 凭据，也没有创建远程资源或真实付款。Docker 网络和镜像构建不作为本报告的成功依据。
+
+## Review binding
+
+- Git HEAD：`a16e4fee52cf44cf6a974e605e68f47c8f98249b`
+- HEAD 未变化；本报告绑定该 HEAD 加当前未提交工作树。
+- 旧报告：`backend-approval.md`，旧源码清单聚合 SHA-256：`6671e778a121822cb0875c2fd9df6cab3247af3eaf33afb174d3f67274fbf04e`
+- 本报告 supersede 旧 approval；本次最终源码清单聚合 SHA-256：`cfacc257ca5de0064bcf06561bf7d925f0e2f55c6082be2622e2cbe099d60ae9`
+- 审查日期：2026-10-03（Asia/Shanghai）
+
+```text
+11a7f04b83e43840b4fc7c5859e346a7d11edfe14500fc7b5d448ba98c48a7d5  cmd/main.go
+65eef6483521fb82ae8c4d86f048ec063b6e398627a08e6a142665a4ffbe58eb  Dockerfile
+178d3fc4abf65cc920af606de135a5dbf970b48a197a331302cc97a12b94ed38  docker-compose.learning.yml
+553007fde8b97da3cf1a8bb24d3b8e7afdefbb8d2b85ad12937461c1737ec453  .dockerignore
+8620dd19774e481b8aa2f60e0889d4e05c726f88c41c9fec68ab03bb1e7beb1c  internal/app/app.go
+762a97d8625849ae4bbed5b614ebea9542f99979bffbb0c0cf7786f45deb7c75  internal/app/learning.go
+463b44fee82ae2c3ac2d217bcf077260bf411bea1ed33f2aca11bc15a0876170  internal/app/router.go
+b0beb6099c9959b832cb84fdff62a757654024ab96f48c54b2ca21eba0f0ce8d  internal/application/assembler/file_assembler.go
+7c4390dd373992b6f271a58aa5ccc27aa61bff0332b3fbe45d5ef2b1e0f11d22  internal/application/assembler/platform.go
+e7cd86cc86d350bb707451c4d230749d86d7f80d867f570964b79abddc1756ab  internal/application/dto/platform.go
+85da66f4cdf35a4c7220153583763fe9c0e84bb385704b3a6eb78dca6a9d3977  internal/application/platformfiles/service.go
+2d17d3d4f26a2b0a77c87953cf8becd914ed02e4af0de7f93c7e573e9f6498ee  internal/application/service/platform.go
+ef9004a97739390951b023d22028910becffb0eee2e245a03ccc5fc9412c9474  internal/application/service/platform_orders.go
+cfdb81ec673d57283db4229e868cef3cf090c44ee8ed558cd9dc6df3d4621189  internal/application/service/platform_orders_test.go
+4407c360c2d7891de852da1ba0e09739c8ac39d044f8be9fcd44c12d6f6069c4  internal/application/service/platform_payments.go
+47ff36a0fabebd9ac5a2d715feef13fecb00a3207e1f9e4a4109683e4f786f4f  internal/application/service/platform_runs.go
+d5cbc74957add8c7d9ced67b47ffa9bcee3e30180f1826a4005b22465465a84a  internal/domain/platform/files.go
+522bb9eb50edf74181fad31e5acff2fb2c59fec1eeb8fc0ffd9289e5d100b94e  internal/domain/platform/model.go
+cdf46abcc7ba41241a35fc0e4476b3c528bb39721f91819d9096f59a2cf14e38  internal/domain/platform/ports.go
+72d96c38fb4ccf02ec3e81f5eb3c9644939178251c838180bd4843e71ae8227f  internal/infrastructure/client/connectors/catalog.go
+a6fcd5a1277d72c216cb1c2308f5e04278e76f06a8b47c96cc7785e64dfc1db5  internal/infrastructure/client/connectors/catalog_live.go
+062df314d9454c2c7318ff256290bd5f249647922761dde202ecc23c2f1775e0  internal/infrastructure/client/connectors/constants.go
+62c3d6dd18ecdb031876128cc12c9fe3464f3d73a10f49e57facb19448e0c128  internal/infrastructure/client/connectors/demo.go
+f619285df81301c06a07b182fde5fce9eea2b9b40756c91f1728a208b88d9b22  internal/infrastructure/client/connectors/execute.go
+70014409ae81afe93970a5a730696eac7f2d70fa8e218fdc63265b0e32d8d4ea  internal/infrastructure/client/connectors/http.go
+7c371b506269d682b822f09eba59f3203f8406418c51dbc8c8d58699a22c11ba  internal/infrastructure/client/connectors/misc.go
+bc0336722cc71fd1a4811b3aebec539694ef28aff3039297a16f2b0ee30055ab  internal/infrastructure/client/connectors/objects.go
+ced4b12f52312e20e1fe9bdd0772abcc0428a171c0504c6851af64b8bdb12026  internal/infrastructure/client/connectors/types.go
+433d14f330317ca834e50005bc79a2d774ab00da4ae8f715801ccd020e6067fe  internal/infrastructure/client/stripelearning/stripe.go
+63d2eabf2fd09023bc17dcaf6dacbdda1f19686cc0fe206805cf030099fa6821  internal/infrastructure/client/stripelearning/stripe_test.go
+3c2004810c2fc27b53df2f2b26c393868ccb6a5dfb70f6aa6763ed498288e3fb  internal/infrastructure/client/stripelearning/stripe_integration_test.go
+29aa98504cff68d1a6126d63f5b1dc4099e2f70ebb4143955b4b2badce3483e6  internal/infrastructure/client/supabaselearning/actions.go
+2daa4b235235aac3d409189151eac2a63d2ccfc8b62ef2541a08805289a8e794  internal/infrastructure/client/supabaselearning/client.go
+cadbdf2c5f0d9006537911c028957e92896ec74bc2022bf560c5139eed781e63  internal/infrastructure/client/supabaselearning/client_test.go
+0d6e37ce92af73020a36aa164419bb1af48bc267e111ed0256d16eb0d7b337eb  internal/infrastructure/client/supabaselearning/demo.go
+3ecf90a8da58b73126f442011611033dede8e02628699f1f3d2087ac89013d8e  internal/infrastructure/client/supabaselearning/token.go
+8a3f01cb6ea9da9e151f29cbacc56b2995b72aaa8f59fdf0dd072cbc39b7ceca  internal/infrastructure/config/config.go
+a7cc5660d9b5e41d27daa9e41c8414a3595f254675e15374862403040d5b94f0  internal/infrastructure/config/learning.go
+b001b5275197243d66a385f6b6fec226579ad60764b23ca5ec395ff1fa923d2e  internal/infrastructure/interfaces/rest/files_handler.go
+14aeab6b5a2ecde3d773e3dcd628dda25e7181b3110b52317323c3de40001077  internal/infrastructure/interfaces/rest/game_handler.go
+5a05450a33670194842ec2dcb4a8d397133dbcd1bab2727d38ae500d38074a48  internal/infrastructure/interfaces/rest/learning_access.go
+dc9a8b4bf60d35cc2dcac46cd21851e7080392d01b776eece640bb87ee9cac42  internal/infrastructure/interfaces/rest/learning_access_test.go
+7c7a919427f099f276c0d8b7bc5f0f1ce8ae846ea9ce11b1fa21ed371c2e64b1  internal/infrastructure/interfaces/rest/learning_contract.go
+c4fb7f1d40972da6eed418f9faab181484e1680dac8d718a235305ef590d8c9c  internal/infrastructure/interfaces/rest/platform.go
+b8c6cc17e826146cc7098eba97c5f3b84169bcf5617039d1114b937f5c419bfb  internal/infrastructure/interfaces/rest/platform_errors.go
+8d3ad133d75920b2c5e11840e0946bdd4ecc9c9955e6e27b73e0fc524fdcc063  internal/infrastructure/interfaces/rest/supabase_auth.go
+9fa34b22018180d8545cc68dc9e9cd7e79f57d5f7db99e9b32e44393eaa56ae5  internal/infrastructure/observability/http_metrics.go
+68c0dacdcfee71f5f9458ede0e6ecf4cfd0e7f5f21cbe2702e4adf2b4fdd9dad  internal/infrastructure/persistence/localfiles/store.go
+7dc2a80a9fb14f1765edbc2eab649e03a16e15c2ba2060970f64340b1d618d2b  internal/infrastructure/persistence/platformfile/logs.go
+68d5ccafce4e28ca29a63a34c9dbf3623b4ea934096fa8ad65a70452ef8bf95c  internal/infrastructure/persistence/platformfile/orders.go
+6f0790bb905e6f4b4e2f6c054933ae90e15c78893fe72db31b22db39fb99e7e6  internal/infrastructure/persistence/platformfile/payments.go
+9f5a6b2dc17519c841aa4f5cc03eec62eae824a6c3f01322b496000f1739ab8b  internal/infrastructure/persistence/platformfile/persistence.go
+071feec2694054e743d28a849d244eb139f68bc229c4bd6af172566926274ff1  internal/infrastructure/persistence/platformfile/products.go
+6761ee8511768bcbad0705e6a4b51f0a5d4889780bef5e1a725c3a78e17fdc6e  internal/infrastructure/persistence/platformfile/store.go
+```
+
+## Final stamp: frontend entrypoint cache review
+
+本节 supersede 本文件上面的 Supabase-only stamp；之前的 Supabase 结论仍然保留。
+
+- `internal/app/router.go:48-63` 现在通过 `fs.ReadFile` 加 `c.Data` 返回 `index.html`，设置 `Cache-Control: no-store`，不会进入 `http.ServeContent` 的 `If-Modified-Since`/mtime 304 路径。`NoRoute` 的 SPA fallback 复用同一入口逻辑。
+- 缺少构建产物仍返回明确的 `503 FRONTEND_NOT_BUILT`，没有静默返回旧内容；`/assets` 仍由 hash 文件名静态路由处理。
+- `internal/app/frontend_test.go:11-28` 使用未来 `If-Modified-Since` 验证当前 HTML body 和 `200` 响应，并断言 `Cache-Control: no-store`。
+
+定向验证：
+
+```text
+GOTOOLCHAIN=go1.26.4 go test ./internal/app
+ok   GList/internal/app
+
+GOTOOLCHAIN=go1.26.4 go test -race ./internal/app
+ok   GList/internal/app
+
+GOTOOLCHAIN=go1.26.4 go vet ./internal/app
+PASS
+
+GOTOOLCHAIN=go1.26.4 golangci-lint run ./internal/app/...
+0 issues.
+```
+
+最终结论仍为 **APPROVE**。本 stamp 不把 Docker 网络、镜像构建或真实 SaaS 凭据验证写成已完成事实。
+
+### Final source binding
+
+- Git HEAD：`a16e4fee52cf44cf6a974e605e68f47c8f98249b`
+- 上一个 stamp 聚合 SHA-256：`cfacc257ca5de0064bcf06561bf7d925f0e2f55c6082be2622e2cbe099d60ae9`
+- 当前最终清单：55 个实际相关后端、运行时和回归边界文件，聚合 SHA-256：`b6a5ba56e31aebb7c3a697caab817fa834757b1604236c56a30032cd37c77016`
+- 审查日期：2026-10-03（Asia/Shanghai）
+
+```text
+11a7f04b83e43840b4fc7c5859e346a7d11edfe14500fc7b5d448ba98c48a7d5  cmd/main.go
+65eef6483521fb82ae8c4d86f048ec063b6e398627a08e6a142665a4ffbe58eb  Dockerfile
+178d3fc4abf65cc920af606de135a5dbf970b48a197a331302cc97a12b94ed38  docker-compose.learning.yml
+553007fde8b97da3cf1a8bb24d3b8e7afdefbb8d2b85ad12937461c1737ec453  .dockerignore
+8620dd19774e481b8aa2f60e0889d4e05c726f88c41c9fec68ab03bb1e7beb1c  internal/app/app.go
+3c3cf51e991b3d634604aabfa22947aed24e1598a4c357eaeecf5f11eb135045  internal/app/frontend_test.go
+762a97d8625849ae4bbed5b614ebea9542f99979bffbb0c0cf7786f45deb7c75  internal/app/learning.go
+39f46090bf40967c70db933cf825ddda99865a04fc3e6c1efa2e13b1f49afc2f  internal/app/router.go
+b0beb6099c9959b832cb84fdff62a757654024ab96f48c54b2ca21eba0f0ce8d  internal/application/assembler/file_assembler.go
+7c4390dd373992b6f271a58aa5ccc27aa61bff0332b3fbe45d5ef2b1e0f11d22  internal/application/assembler/platform.go
+e7cd86cc86d350bb707451c4d230749d86d7f80d867f570964b79abddc1756ab  internal/application/dto/platform.go
+85da66f4cdf35a4c7220153583763fe9c0e84bb385704b3a6eb78dca6a9d3977  internal/application/platformfiles/service.go
+2d17d3d4f26a2b0a77c87953cf8becd914ed02e4af0de7f93c7e573e9f6498ee  internal/application/service/platform.go
+ef9004a97739390951b023d22028910becffb0eee2e245a03ccc5fc9412c9474  internal/application/service/platform_orders.go
+cfdb81ec673d57283db4229e868cef3cf090c44ee8ed558cd9dc6df3d4621189  internal/application/service/platform_orders_test.go
+4407c360c2d7891de852da1ba0e09739c8ac39d044f8be9fcd44c12d6f6069c4  internal/application/service/platform_payments.go
+47ff36a0fabebd9ac5a2d715feef13fecb00a3207e1f9e4a4109683e4f786f4f  internal/application/service/platform_runs.go
+d5cbc74957add8c7d9ced67b47ffa9bcee3e30180f1826a4005b22465465a84a  internal/domain/platform/files.go
+522bb9eb50edf74181fad31e5acff2fb2c59fec1eeb8fc0ffd9289e5d100b94e  internal/domain/platform/model.go
+cdf46abcc7ba41241a35fc0e4476b3c528bb39721f91819d9096f59a2cf14e38  internal/domain/platform/ports.go
+72d96c38fb4ccf02ec3e81f5eb3c9644939178251c838180bd4843e71ae8227f  internal/infrastructure/client/connectors/catalog.go
+a6fcd5a1277d72c216cb1c2308f5e04278e76f06a8b47c96cc7785e64dfc1db5  internal/infrastructure/client/connectors/catalog_live.go
+062df314d9454c2c7318ff256290bd5f249647922761dde202ecc23c2f1775e0  internal/infrastructure/client/connectors/constants.go
+62c3d6dd18ecdb031876128cc12c9fe3464f3d73a10f49e57facb19448e0c128  internal/infrastructure/client/connectors/demo.go
+f619285df81301c06a07b182fde5fce9eea2b9b40756c91f1728a208b88d9b22  internal/infrastructure/client/connectors/execute.go
+70014409ae81afe93970a5a730696eac7f2d70fa8e218fdc63265b0e32d8d4ea  internal/infrastructure/client/connectors/http.go
+7c371b506269d682b822f09eba59f3203f8406418c51dbc8c8d58699a22c11ba  internal/infrastructure/client/connectors/misc.go
+bc0336722cc71fd1a4811b3aebec539694ef28aff3039297a16f2b0ee30055ab  internal/infrastructure/client/connectors/objects.go
+ced4b12f52312e20e1fe9bdd0772abcc0428a171c0504c6851af64b8bdb12026  internal/infrastructure/client/connectors/types.go
+433d14f330317ca834e50005bc79a2d774ab00da4ae8f715801ccd020e6067fe  internal/infrastructure/client/stripelearning/stripe.go
+63d2eabf2fd09023bc17dcaf6dacbdda1f19686cc0fe206805cf030099fa6821  internal/infrastructure/client/stripelearning/stripe_test.go
+3c2004810c2fc27b53df2f2b26c393868ccb6a5dfb70f6aa6763ed498288e3fb  internal/infrastructure/client/stripelearning/stripe_integration_test.go
+29aa98504cff68d1a6126d63f5b1dc4099e2f70ebb4143955b4b2badce3483e6  internal/infrastructure/client/supabaselearning/actions.go
+2daa4b235235aac3d409189151eac2a63d2ccfc8b62ef2541a08805289a8e794  internal/infrastructure/client/supabaselearning/client.go
+cadbdf2c5f0d9006537911c028957e92896ec74bc2022bf560c5139eed781e63  internal/infrastructure/client/supabaselearning/client_test.go
+0d6e37ce92af73020a36aa164419bb1af48bc267e111ed0256d16eb0d7b337eb  internal/infrastructure/client/supabaselearning/demo.go
+3ecf90a8da58b73126f442011611033dede8e02628699f1f3d2087ac89013d8e  internal/infrastructure/client/supabaselearning/token.go
+8a3f01cb6ea9da9e151f29cbacc56b2995b72aaa8f59fdf0dd072cbc39b7ceca  internal/infrastructure/config/config.go
+a7cc5660d9b5e41d27daa9e41c8414a3595f254675e15374862403040d5b94f0  internal/infrastructure/config/learning.go
+b001b5275197243d66a385f6b6fec226579ad60764b23ca5ec395ff1fa923d2e  internal/infrastructure/interfaces/rest/files_handler.go
+14aeab6b5a2ecde3d773e3dcd628dda25e7181b3110b52317323c3de40001077  internal/infrastructure/interfaces/rest/game_handler.go
+5a05450a33670194842ec2dcb4a8d397133dbcd1bab2727d38ae500d38074a48  internal/infrastructure/interfaces/rest/learning_access.go
+dc9a8b4bf60d35cc2dcac46cd21851e7080392d01b776eece640bb87ee9cac42  internal/infrastructure/interfaces/rest/learning_access_test.go
+7c7a919427f099f276c0d8b7bc5f0f1ce8ae846ea9ce11b1fa21ed371c2e64b1  internal/infrastructure/interfaces/rest/learning_contract.go
+c4fb7f1d40972da6eed418f9faab181484e1680dac8d718a235305ef590d8c9c  internal/infrastructure/interfaces/rest/platform.go
+b8c6cc17e826146cc7098eba97c5f3b84169bcf5617039d1114b937f5c419bfb  internal/infrastructure/interfaces/rest/platform_errors.go
+8d3ad133d75920b2c5e11840e0946bdd4ecc9c9955e6e27b73e0fc524fdcc063  internal/infrastructure/interfaces/rest/supabase_auth.go
+9fa34b22018180d8545cc68dc9e9cd7e79f57d5f7db99e9b32e44393eaa56ae5  internal/infrastructure/observability/http_metrics.go
+68c0dacdcfee71f5f9458ede0e6ecf4cfd0e7f5f21cbe2702e4adf2b4fdd9dad  internal/infrastructure/persistence/localfiles/store.go
+7dc2a80a9fb14f1765edbc2eab649e03a16e15c2ba2060970f64340b1d618d2b  internal/infrastructure/persistence/platformfile/logs.go
+68d5ccafce4e28ca29a63a34c9dbf3623b4ea934096fa8ad65a70452ef8bf95c  internal/infrastructure/persistence/platformfile/orders.go
+6f0790bb905e6f4b4e2f6c054933ae90e15c78893fe72db31b22db39fb99e7e6  internal/infrastructure/persistence/platformfile/payments.go
+9f5a6b2dc17519c841aa4f5cc03eec62eae824a6c3f01322b496000f1739ab8b  internal/infrastructure/persistence/platformfile/persistence.go
+071feec2694054e743d28a849d244eb139f68bc229c4bd6af172566926274ff1  internal/infrastructure/persistence/platformfile/products.go
+6761ee8511768bcbad0705e6a4b51f0a5d4889780bef5e1a725c3a78e17fdc6e  internal/infrastructure/persistence/platformfile/store.go
+```

@@ -1,0 +1,17 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+Workdir: /tmp/gosling-review-20261001-DMwGyk/source
+Command: timeout --signal=TERM --kill-after=3s 25s docker compose -p gosling-review-20261001-dmwg build gosling
+
+buildx Docker CLI plugin not found: falling back to the classic builder
+Image gosling-review-20261001-dmwg-gosling Building
+Sending build context to Docker daemon 143kB
+Step 1/18 : FROM golang:1.24-alpine AS builder
+
+EXIT_CODE=124 (bounded diagnostic timeout)
+The engine did not emit its own proxy-error message before the time limit.
+Follow-up: docker image inspect gosling-review-20261001-dmwg-gosling
+EXIT_CODE=1
+Error response from daemon: No such image: gosling-review-20261001-dmwg-gosling:latest
+No container was started by this command. No global image/cache pruning was performed.

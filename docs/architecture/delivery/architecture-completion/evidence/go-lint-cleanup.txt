@@ -1,0 +1,8 @@
+Running linter...
+golangci-lint run ./cmd/... ./internal/... ./pkg/...
+internal/infrastructure/persistence/platformfile/store_test.go:169:15: shadow: declaration of "err" shadows declaration at line 143 (govet)
+	if accepted, err := s.ApplyPayment(ctx, event); err == nil || accepted {
+	             ^
+1 issues:
+* govet: 1
+make: *** [Makefile:65: lint] Error 1

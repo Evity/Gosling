@@ -1,0 +1,12 @@
+Command:
+go test ./internal/infrastructure/persistence/platformfile -run 'TestStore(ReserveCheckoutNoOpRetrySkipsPersistence|PayDemoNoOpRetrySkipsPersistence|ExpireNoOpRetrySkipsPersistence)$' -count=1
+
+Result after fix:
+ok   GList/internal/infrastructure/persistence/platformfile 0.007s
+
+Targeted domain payment tests:
+go test ./internal/domain/platform -run 'TestOrder(ApplyPayment|ReserveCheckout|PayDemo|Cancel)' -count=1
+ok   GList/internal/domain/platform 0.002s
+
+The invalid destination remains in place for each retry, so success proves no
+second disk write was attempted; returned snapshots remain unchanged.

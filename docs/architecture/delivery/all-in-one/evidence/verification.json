@@ -1,0 +1,75 @@
+[
+  {
+    "name": "go-build",
+    "command": [
+      "go",
+      "build",
+      "./..."
+    ],
+    "cwd": ".",
+    "exit": 0,
+    "seconds": 5.119,
+    "date": "2026-10-09"
+  },
+  {
+    "name": "go-vet",
+    "command": [
+      "go",
+      "vet",
+      "./..."
+    ],
+    "cwd": ".",
+    "exit": 0,
+    "seconds": 5.105,
+    "date": "2026-10-09"
+  },
+  {
+    "name": "go-test-race",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-shuffle=on",
+      "-count=1",
+      "./..."
+    ],
+    "cwd": ".",
+    "exit": 0,
+    "seconds": 7.87,
+    "date": "2026-10-09"
+  },
+  {
+    "name": "go-lint",
+    "command": [
+      "make",
+      "lint"
+    ],
+    "cwd": ".",
+    "exit": 0,
+    "seconds": 2.221,
+    "date": "2026-10-09"
+  },
+  {
+    "name": "make-frontend-build",
+    "command": [
+      "make",
+      "frontend-build"
+    ],
+    "cwd": ".",
+    "exit": 0,
+    "seconds": 23.393,
+    "date": "2026-10-09"
+  },
+  {
+    "name": "frontend-lint",
+    "command": [
+      "npm",
+      "run",
+      "lint"
+    ],
+    "cwd": "web/frontend",
+    "exit": 0,
+    "seconds": 3.185,
+    "date": "2026-10-09"
+  }
+]

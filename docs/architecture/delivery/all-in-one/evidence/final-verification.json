@@ -1,0 +1,47 @@
+{
+  "date": "2026-10-09T12:19:07.417571+00:00",
+  "completed": true,
+  "binding": {
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "worktree_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "files": 173,
+    "date": "2026-10-09",
+    "baseline_diff_sha256": "4af01205a9cea1442b3183cef36e4719d82588aef00ca40b22c7dbfafd9dc637"
+  },
+  "source_files_verified": 173,
+  "capture_packet_sha256": "a6e0b567520d0147c4d7c8e13404edf07aff368a701c618b1a4743c8fa565901",
+  "pngs_verified": 66,
+  "verification_commands": 6,
+  "http_checks": 126,
+  "browser_commands": 83,
+  "browser_assertions": 11,
+  "keyboard_assertions": 17,
+  "independent_http_checks": 7,
+  "independent_browser_commands": 17,
+  "review_lanes": [
+    "code",
+    "goal",
+    "security",
+    "context",
+    "manual-qa",
+    "visual-system",
+    "visual-cjk",
+    "debugging-runtime",
+    "delivery-aggregation"
+  ],
+  "persistence_restart_verified": true,
+  "cleanup_verified": true,
+  "coverage_percent": 35.5,
+  "coverage_goal_percent": 80,
+  "explicit_limits": [
+    "Docker image/container not verified; daemon proxy unreachable",
+    "credentialed SaaS and remote RLS not verified",
+    "frontend LSP daemon unavailable",
+    "coverage below target",
+    "architecture WATCH"
+  ],
+  "report_aggregation_verdict": "PASS",
+  "report_sha256": "67409913ecdb8ebc50aeceaa2eda6afdb9a3d7e536cf31d8c5c85d72de1e77f2",
+  "smoke_provenance_note": "Broad HTTP/browser receipts rely on continuous review chain; final independent QA, keyboard and visual receipts explicitly bind current source.",
+  "completed_at": "2026-10-09T12:22:05.525616+00:00"
+}

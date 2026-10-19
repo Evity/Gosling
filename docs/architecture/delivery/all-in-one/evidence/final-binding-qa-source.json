@@ -1,0 +1,13 @@
+{
+  "checked_at": "2026-10-09T12:10:47.777026+00:00",
+  "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+  "source_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+  "source_files": 173,
+  "mismatches": [],
+  "changed_since_6ecc": [
+    "web/frontend/src/App.css",
+    "web/frontend/src/components/ui.tsx",
+    "web/frontend/src/pages/FilesPage.tsx",
+    "web/frontend/src/pages/GamesPage.tsx"
+  ]
+}

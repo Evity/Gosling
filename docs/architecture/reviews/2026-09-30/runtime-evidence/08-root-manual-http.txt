@@ -1,0 +1,121 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Snapshot: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+Surface: root-owned native HTTP process, 127.0.0.1:19082
+Source immutable; binary built outside source tree. Root agent personally drove this surface.
+
+SCENARIO: health
+METHOD: GET /health
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 50
+
+{"status":"ok","time":"2026-10-01T23:23:04+08:00"}
+CURL_EXIT=0
+EXPECTED_STATUS=200 OBSERVED_STATUS=200 OBSERVATION_MATCH=True
+
+
+SCENARIO: create-without-credentials
+METHOD: POST /api/v1/games
+HTTP/1.1 201 Created
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 144
+
+{"id":"root-review-20261001","name":"RootReview Beta","genres":["Action"],"is_on_sale":false,"updated_at":"2026-10-01T23:23:04.582123706+08:00"}
+CURL_EXIT=0
+EXPECTED_STATUS=201 OBSERVED_STATUS=201 OBSERVATION_MATCH=True
+
+
+SCENARIO: search-matching-query
+METHOD: GET /api/v1/games?query=RootReview&page=1&page_size=20
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 206
+
+{"games":[{"id":"root-review-20261001","name":"RootReview Beta","genres":["Action"],"is_on_sale":false,"updated_at":"2026-10-01T23:23:04.582123706+08:00"}],"total":1,"page":1,"page_size":20,"total_pages":1}
+CURL_EXIT=0
+EXPECTED_STATUS=200 OBSERVED_STATUS=200 OBSERVATION_MATCH=True
+
+
+SCENARIO: search-nonmatching-query
+METHOD: GET /api/v1/games?query=DoesNotMatch&page=1&page_size=20
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 62
+
+{"games":[],"total":0,"page":1,"page_size":20,"total_pages":0}
+CURL_EXIT=0
+EXPECTED_STATUS=200 OBSERVED_STATUS=200 OBSERVATION_MATCH=True
+
+
+SCENARIO: frontend-keyword-ignored
+METHOD: GET /api/v1/games?keyword=DoesNotMatch&page=1&page_size=20
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 206
+
+{"games":[{"id":"root-review-20261001","name":"RootReview Beta","genres":["Action"],"is_on_sale":false,"updated_at":"2026-10-01T23:23:04.582123706+08:00"}],"total":1,"page":1,"page_size":20,"total_pages":1}
+CURL_EXIT=0
+EXPECTED_STATUS=200 OBSERVED_STATUS=200 OBSERVATION_MATCH=True
+
+
+SCENARIO: bad-json
+METHOD: POST /api/v1/games
+HTTP/1.1 400 Bad Request
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 103
+
+{"code":"INVALID_REQUEST","message":"invalid character 'b' looking for beginning of object key string"}
+CURL_EXIT=0
+EXPECTED_STATUS=400 OBSERVED_STATUS=400 OBSERVATION_MATCH=True
+
+
+SCENARIO: metrics-placeholder
+METHOD: GET /metrics
+HTTP/1.1 200 OK
+Content-Type: text/plain; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 47
+
+# Metrics endpoint (TODO: integrate Prometheus)
+CURL_EXIT=0
+EXPECTED_STATUS=200 OBSERVED_STATUS=200 OBSERVATION_MATCH=True
+
+
+SCENARIO: huge-page-existing-defect
+METHOD: GET /api/v1/games?page=9223372036854775807&page_size=100
+HTTP/1.1 500 Internal Server Error
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 0
+
+
+CURL_EXIT=0
+EXPECTED_STATUS=500 OBSERVED_STATUS=500 OBSERVATION_MATCH=True
+
+
+SCENARIO: health-after-recovered-panic
+METHOD: GET /health
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+Content-Length: 50
+
+{"status":"ok","time":"2026-10-01T23:23:04+08:00"}
+CURL_EXIT=0
+EXPECTED_STATUS=200 OBSERVED_STATUS=200 OBSERVATION_MATCH=True
+
+
+SCENARIO: cleanup-delete
+METHOD: DELETE /api/v1/games/root-review-20261001
+HTTP/1.1 204 No Content
+Date: Thu, 01 Oct 2026 15:23:04 GMT
+
+
+CURL_EXIT=0
+EXPECTED_STATUS=204 OBSERVED_STATUS=204 OBSERVATION_MATCH=True

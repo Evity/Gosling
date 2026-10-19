@@ -1,0 +1,17 @@
+{
+  "date": "2026-10-09",
+  "routes": [
+    {
+      "route": "daemon",
+      "proxy_host": "192.168.5.11",
+      "proxy_port": 7890,
+      "error_type": "URLError"
+    },
+    {
+      "route": "shell",
+      "proxy_host": "192.168.5.24",
+      "proxy_port": 7890,
+      "status": 401
+    }
+  ]
+}

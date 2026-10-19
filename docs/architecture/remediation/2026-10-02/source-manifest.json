@@ -1,0 +1,258 @@
+[
+  {
+    "path": "Dockerfile",
+    "sha256": "bea8ca78d37f212953ed4a00aa1b5c19c60a8a816153cc8a14aed01ce0183540"
+  },
+  {
+    "path": "Makefile",
+    "sha256": "b54eaf95bbc913df3a2ff25252ababc609b22940705f270ed9d75e9c9ed2a75a"
+  },
+  {
+    "path": "cmd/main.go",
+    "sha256": "9170d217259f074633e4f84b7114262b4048d67c4179aea4c969ad06daeb37ac"
+  },
+  {
+    "path": "configs/config.yaml",
+    "sha256": "800f1c3aac30cb17ca13e53b94605ae80b91e05e30752efb444174ca219ae391"
+  },
+  {
+    "path": "docker-compose.yml",
+    "sha256": "21adc1bff5e053a77e87422712108cbb133fd7ed776a45597bd5134c3becc6e6"
+  },
+  {
+    "path": "go.mod",
+    "sha256": "f9e9c433bbdc92bacd0621a7ecf34265584f3bbe666dd420c627a3ebc6d2cd99"
+  },
+  {
+    "path": "go.sum",
+    "sha256": "c7b5bc90f3d39d07f41575f86728fd770032f33fb6ea8ab03fd8994cff2c4677"
+  },
+  {
+    "path": "internal/app/app.go",
+    "sha256": "e4208815109e65560bd465138037234aeefd6419c0d0cef8f2790e8ec891ceda"
+  },
+  {
+    "path": "internal/application/assembler/game_assembler.go",
+    "sha256": "9488e69c125d79254fa9608471f4cc549f7bd6a436f046f981dfe8808d32aee0"
+  },
+  {
+    "path": "internal/application/dto/game_dto.go",
+    "sha256": "c5924d5783849cfe703f43ad24c92e4461d917d7b1272a7b34c38d3e418a5222"
+  },
+  {
+    "path": "internal/application/dto/game_dto_test.go",
+    "sha256": "c1944e47b0d4a7fb4a46756e9eb2143f401a6e8cf36da4c7bb310fcf123f39ce"
+  },
+  {
+    "path": "internal/application/service/game_commands.go",
+    "sha256": "9f9c3af06fa5b08b8df6021ce81bdffbb1ae655f85b43a5e318fa7263bf18ce4"
+  },
+  {
+    "path": "internal/application/service/game_commands_test.go",
+    "sha256": "a6df9a20b46b43507a31ccf533cc3c6e9d90d848b5f03cd5a2ab7c8d95ab29c3"
+  },
+  {
+    "path": "internal/application/service/game_concurrency_test.go",
+    "sha256": "ce4e498498790674147ab41d68fa469b95b680f61932b331c3db6b3bbbaa85a1"
+  },
+  {
+    "path": "internal/application/service/game_queries.go",
+    "sha256": "84eed6439cb6caeb56152de09d765a76071cccaa80f566eeae19d0a8f51e1d77"
+  },
+  {
+    "path": "internal/application/service/game_search_test.go",
+    "sha256": "64275c8d08c4e63878c6b38a2d885e9acfec7fd7bde8e90ff3ea54e816feccee"
+  },
+  {
+    "path": "internal/application/service/game_service.go",
+    "sha256": "a1107b3aa0439acd81a8270d3ce86f537ed816a3f541c81118c9df21967b14f8"
+  },
+  {
+    "path": "internal/application/service/game_sync.go",
+    "sha256": "2d0b717295244635f7dfecdd33b8c0380d752a3dd00a9cc0f4189ddbbd2637eb"
+  },
+  {
+    "path": "internal/domain/aggregate/game/game.go",
+    "sha256": "64e8d106b04d914e14a8dc066afc9d3d6a7df91fc3a2c03fbc796f8f5e6567e0"
+  },
+  {
+    "path": "internal/domain/aggregate/game/game_test.go",
+    "sha256": "c5e6692010e7a7dc68b9ea199712c54bebf503b0cdcbde4b9af532ac0b30d0f2"
+  },
+  {
+    "path": "internal/domain/aggregate/game/snapshot.go",
+    "sha256": "5b9a15c8ef0642acdfb56e20f48a0c081d3a51addc696d4cfec87b425f67b28c"
+  },
+  {
+    "path": "internal/domain/aggregate/game/snapshot_test.go",
+    "sha256": "5bf48475b54f62e01d689f575ecdea7dfe12b1557fdc92ae43259d20956dd7c2"
+  },
+  {
+    "path": "internal/domain/event/event.go",
+    "sha256": "b9e501b40837c83cb08c90d40eb2d9b8e3844c4db22a39b97b16b320b6f57e97"
+  },
+  {
+    "path": "internal/domain/factory/game_factory.go",
+    "sha256": "962e724592c89d3fa9f8bc7bd15d676a11552eccf2d2f023d85a9f324ae4def4"
+  },
+  {
+    "path": "internal/domain/repo/cache.go",
+    "sha256": "55ec7f007327f538fe9ce076350198bebf0f2f0eded37db3562d593ee191188f"
+  },
+  {
+    "path": "internal/domain/repo/game_repository.go",
+    "sha256": "39cc220380b87b2340bfe6131a076a6b29edcb97442d03fb7985ed54d2f70109"
+  },
+  {
+    "path": "internal/domain/repo/game_store.go",
+    "sha256": "663fb52d0f5cc563415d65efe9b58d76e261f5caf5849249778ba35dec3c7dd7"
+  },
+  {
+    "path": "internal/domain/service/game_service.go",
+    "sha256": "9b936893ba59402024e32b5e041b20e70a3360dceae881637877e9a9caea8fae"
+  },
+  {
+    "path": "internal/domain/value/game/currency.go",
+    "sha256": "871c273ca9da58bcf96c30d3a6111ff9965b61c31ce36906db7f9e5c04192462"
+  },
+  {
+    "path": "internal/domain/value/game/currency_test.go",
+    "sha256": "3e075f106813117f34c19ef132cfa776f0244110209b690a8ea2bb4d0caed4c0"
+  },
+  {
+    "path": "internal/domain/value/game/game.go",
+    "sha256": "e71be976aa8896de0dcf371ac086eabaeadd7ddc95bb7b87806abc5fb5bb2d5d"
+  },
+  {
+    "path": "internal/domain/value/game/price_history_test.go",
+    "sha256": "3183e23db5875d1d14fb1c5caaccd9cb4a90d5ef10ef7c747fc37bfe3ce90a29"
+  },
+  {
+    "path": "internal/infrastructure/api/handler.go",
+    "sha256": "570ebb539cd5953fbab5c026c640e2a1949642ef56c7d855359ecbd34f786621"
+  },
+  {
+    "path": "internal/infrastructure/cache/memory_cache.go",
+    "sha256": "f879e8c2c82ad29f5581e7c0e1ad9606ebaad2e7d38bc0a8f83a9db59d5ad17e"
+  },
+  {
+    "path": "internal/infrastructure/client/interfaces.go",
+    "sha256": "d7f3c89443889bf078ca91c024c06f032db6994b8d3a9aa95ee11be07d1f2413"
+  },
+  {
+    "path": "internal/infrastructure/client/noop_steam.go",
+    "sha256": "33a906d187829028d8cb133be2573c0fcb16a4ad0ddc8e43c2638affc116d387"
+  },
+  {
+    "path": "internal/infrastructure/config/config.go",
+    "sha256": "ba9b4259127d01634d45d19e7b8d3ec8f640ec66223c846f1174fd273cfcc824"
+  },
+  {
+    "path": "internal/infrastructure/database/clickhouse.go",
+    "sha256": "ca600753664d747656bb573440b6d90240f8df2b3fb050f21146cb8364437b73"
+  },
+  {
+    "path": "internal/infrastructure/database/elasticsearch.go",
+    "sha256": "6158061e4db3f8f43b6f4739d9921ead48ef59a840f2328d475ca1cc544805a3"
+  },
+  {
+    "path": "internal/infrastructure/database/manager.go",
+    "sha256": "de734ed5342225f768e83b5388b5bc7f19be8724a4eb1bcfcdaedbe72d914a58"
+  },
+  {
+    "path": "internal/infrastructure/database/migrate.go",
+    "sha256": "37b333e762989e5ba7fecf62107ff2b69334795ea0a78bb65603714f0045bc8d"
+  },
+  {
+    "path": "internal/infrastructure/database/mysql.go",
+    "sha256": "6f15a76b455f7a9015c965f855372291bee67ee8986b9de7ef93bb4d1cd4c31d"
+  },
+  {
+    "path": "internal/infrastructure/database/redis.go",
+    "sha256": "aecc89db7536c5d9d659c1067e192655bb2a746d390fc0d0722ff3a19ef0b8c3"
+  },
+  {
+    "path": "internal/infrastructure/interfaces/rest/game_handler.go",
+    "sha256": "14aeab6b5a2ecde3d773e3dcd628dda25e7181b3110b52317323c3de40001077"
+  },
+  {
+    "path": "internal/infrastructure/interfaces/rest/game_handler_test.go",
+    "sha256": "b19fae05e2e0c6a88e9578bdc19c34a4b600b34f5db5ce03fba849623a122619"
+  },
+  {
+    "path": "internal/infrastructure/mq/noop_publisher.go",
+    "sha256": "23d6b5eb6ac1a0e9c7065c17452412a96dc1b5d61e62fd457d1d0414d36dfe61"
+  },
+  {
+    "path": "internal/infrastructure/persistence/clickhouse/analytics_repository.go",
+    "sha256": "3ce18f9c4fdf71dc8a0f6b88b1c2b8098171efdefcc53e310ceed70c05a5eb82"
+  },
+  {
+    "path": "internal/infrastructure/persistence/es/es_game_repo.go",
+    "sha256": "0f6875a15c7b29d9e793d46d7f70dcecc4bae976a6cfc4654a112fd6e905c569"
+  },
+  {
+    "path": "internal/infrastructure/persistence/es/game_document.go",
+    "sha256": "44c1c147c57b2ff37b21bfc81f532b5cc2a4569090e49f013bc36c573b7abb78"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_mutation_test.go",
+    "sha256": "39403db0100e9f7e9d0d287d1ade23fd990d56d8cc9747397efcab5bd5de98e3"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_query.go",
+    "sha256": "bafb9870f5e22268f3aef0ec0224959889efd6a9f4bf56f76e40e527206b1088"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_query_repository.go",
+    "sha256": "9a2fc7fa6ae89919280bd6c5ebb5d7069d4fc1adc3bc943b630bb389713f75bd"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_query_test.go",
+    "sha256": "124ac8988db9db84b18f990f78f218320504dbda6c55db0003a09be2550061cc"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_repository.go",
+    "sha256": "03d54d7716c400bc4c49ff83bf83371c075a044e6b949d26fa9aec1abd30a024"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_repository_test.go",
+    "sha256": "16ccba1cfa123d998d85a437288d2104c54c67f2dced2f9f6e0c3a4b632524ac"
+  },
+  {
+    "path": "internal/infrastructure/persistence/memory/game_store_boundary_test.go",
+    "sha256": "9553a5eaee18f3fb03f6f8a1bf59efe27c51259dd8ad7c5573a349027cfb260d"
+  },
+  {
+    "path": "internal/infrastructure/persistence/mysql/game_repository.go",
+    "sha256": "9c4cbed3e83a65d85e6ece126b91382564fdb4aaf9abe0f9456502f86abe0738"
+  },
+  {
+    "path": "internal/infrastructure/persistence/mysql/review_repository.go",
+    "sha256": "6173f56cef1cca4e357ba6b840f472176fded560123db83fa6be5a80f4146cb4"
+  },
+  {
+    "path": "internal/infrastructure/persistence/mysql/user_repository.go",
+    "sha256": "0bc089e7f40698ce7de5f2bf4b7b204b175409bea5429b54fc30446bae47565e"
+  },
+  {
+    "path": "internal/infrastructure/persistence/redis/cache.go",
+    "sha256": "ff53d0194be99f60f40e8a7d09a4da9dd96c1431741af58364bc15f6d626e80b"
+  },
+  {
+    "path": "internal/infrastructure/persistence/redis/lock.go",
+    "sha256": "29e7ab3f416a0b0da69afc46b7e3647fa21ae603ae0bcc3e2afd0428e5a09cef"
+  },
+  {
+    "path": "internal/infrastructure/wire/wire.go",
+    "sha256": "fcdaa6369075d7e4e8646be2215ec4b8890253f18c1f25e68f00c164de66e57a"
+  },
+  {
+    "path": "pkg/errors/errors.go",
+    "sha256": "11033ac7cabab89b4a4964fcf40e5da41caef68b2117e7b49eddd8345f710204"
+  },
+  {
+    "path": "pkg/errors/errors_test.go",
+    "sha256": "573806b33e75092bd95657fb2eff8284fbeea634a77a32f7135b1172f1c1a731"
+  }
+]

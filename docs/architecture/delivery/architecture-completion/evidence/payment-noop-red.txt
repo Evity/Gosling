@@ -1,0 +1,14 @@
+Command:
+go test ./internal/infrastructure/persistence/platformfile -run 'TestStore(ReserveCheckoutNoOpRetrySkipsPersistence|PayDemoNoOpRetrySkipsPersistence|ExpireNoOpRetrySkipsPersistence)$' -count=1
+
+Result before fix (expected red):
+--- FAIL: TestStoreReserveCheckoutNoOpRetrySkipsPersistence
+    payment_noop_test.go:23: idempotent retry failed: mkdir .../file: not a directory
+--- FAIL: TestStorePayDemoNoOpRetrySkipsPersistence
+    payment_noop_test.go:41: idempotent retry failed: mkdir .../file: not a directory
+--- FAIL: TestStoreExpireNoOpRetrySkipsPersistence
+    payment_noop_test.go:59: idempotent retry failed: mkdir .../file: not a directory
+FAIL
+
+The failures demonstrate each idempotent retry attempted persistence after the
+first successful operation.

@@ -1,0 +1,32 @@
+	GList/cmd		coverage: 0.0% of statements
+ok  	GList/internal/app	0.033s	coverage: 77.3% of statements
+	GList/internal/application/assembler		coverage: 0.0% of statements
+ok  	GList/internal/application/dto	0.006s	coverage: 90.0% of statements
+ok  	GList/internal/application/platformfiles	0.009s	coverage: 71.4% of statements
+ok  	GList/internal/application/service	0.059s	coverage: 47.3% of statements
+ok  	GList/internal/domain/aggregate/game	0.008s	coverage: 98.6% of statements
+	GList/internal/domain/event		coverage: 0.0% of statements
+	GList/internal/domain/factory		coverage: 0.0% of statements
+?   	GList/internal/domain/platform	[no test files]
+	GList/internal/domain/repo		coverage: 0.0% of statements
+	GList/internal/domain/service		coverage: 0.0% of statements
+ok  	GList/internal/domain/value/game	0.006s	coverage: 97.8% of statements
+	GList/internal/infrastructure/api		coverage: 0.0% of statements
+	GList/internal/infrastructure/cache		coverage: 0.0% of statements
+	GList/internal/infrastructure/client		coverage: 0.0% of statements
+ok  	GList/internal/infrastructure/client/connectors	0.008s	coverage: 52.9% of statements
+ok  	GList/internal/infrastructure/client/stripelearning	0.014s	coverage: 83.9% of statements
+ok  	GList/internal/infrastructure/client/supabaselearning	0.023s	coverage: 64.8% of statements
+ok  	GList/internal/infrastructure/config	0.009s	coverage: 48.5% of statements
+	GList/internal/infrastructure/database		coverage: 0.0% of statements
+ok  	GList/internal/infrastructure/interfaces/rest	0.022s	coverage: 26.2% of statements
+	GList/internal/infrastructure/mq		coverage: 0.0% of statements
+ok  	GList/internal/infrastructure/observability	0.012s	coverage: 87.5% of statements
+	GList/internal/infrastructure/persistence/clickhouse		coverage: 0.0% of statements
+	GList/internal/infrastructure/persistence/es		coverage: 0.0% of statements
+ok  	GList/internal/infrastructure/persistence/localfiles	0.027s	coverage: 71.0% of statements
+ok  	GList/internal/infrastructure/persistence/memory	0.028s	coverage: 90.1% of statements
+	GList/internal/infrastructure/persistence/mysql		coverage: 0.0% of statements
+ok  	GList/internal/infrastructure/persistence/platformfile	0.033s	coverage: 23.0% of statements
+	GList/internal/infrastructure/persistence/redis		coverage: 0.0% of statements
+ok  	GList/pkg/errors	0.016s	coverage: 100.0% of statements

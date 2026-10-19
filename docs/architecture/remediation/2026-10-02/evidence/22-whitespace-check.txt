@@ -1,0 +1,4 @@
+COMMAND: git diff --check
+.golangci.yml:62: new blank line at EOF.
+EXIT_CODE=2
+Baseline .golangci.yml diff and final diff are byte-for-byte identical. Existing user changes preserved.

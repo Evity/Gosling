@@ -1,0 +1,32 @@
+[
+  {
+    "case": "public metadata",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "case": "protected data",
+    "status": 401,
+    "expected": 401,
+    "pass": true
+  },
+  {
+    "case": "admin access",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  },
+  {
+    "case": "live disabled",
+    "status": 403,
+    "expected": 403,
+    "pass": true
+  },
+  {
+    "case": "demo enabled",
+    "status": 200,
+    "expected": 200,
+    "pass": true
+  }
+]

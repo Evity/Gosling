@@ -1,0 +1,10 @@
+Captured: 2026-10-01 Asia/Shanghai
+HEAD: a16e4fee52cf44cf6a974e605e68f47c8f98249b
+Source snapshot SHA-256: c6b61938b897de4fc75e2d5f4581ac3af82553cbb35c80776e4e5933a1202cec
+
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      4096               *:8080            *:*   
+State=created Error=failed to set up container networking: driver failed programming external connectivity on endpoint jenkins (12986712269b7b043739849de6b26a0b09e8b2efa7e9a444dd7d9a0492f799ac): failed to bind host port for 0.0.0.0:8080:172.19.0.5:8080/tcp: address already in use Project=gosling Service=jenkins WorkingDir=/home/evity/share/Repos/Gosling
+
+exit/session: {"exit_code":0}
+

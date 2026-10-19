@@ -1,0 +1,125 @@
+{
+  "checked_at": "2026-10-09T12:11:36.640038+00:00",
+  "binding": {
+    "checked_at": "2026-10-09T12:10:47.777026+00:00",
+    "head": "a16e4fee52cf44cf6a974e605e68f47c8f98249b",
+    "source_manifest_sha256": "8af9dcca184806828ffbd7596d5b246ef140f116172440d8fde0fc3db2b5a557",
+    "source_files": 173,
+    "mismatches": [],
+    "changed_since_6ecc": [
+      "web/frontend/src/App.css",
+      "web/frontend/src/components/ui.tsx",
+      "web/frontend/src/pages/FilesPage.tsx",
+      "web/frontend/src/pages/GamesPage.tsx"
+    ]
+  },
+  "session": "gosling-final-binding-qa",
+  "viewport": {
+    "width": 375,
+    "height": 900
+  },
+  "steps": [
+    {
+      "action": "set viewport 375 900",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "open http://127.0.0.1:19085/?qa=final-binding#overview",
+      "exit_code": 0,
+      "output": "\u2713 Gosling Learning Workspace\n  http://127.0.0.1:19085/?qa=final-binding#overview\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 450",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text main",
+      "exit_code": 0,
+      "output": "GOSLING / OVERVIEW\n\u5237\u65b0\nWORKSPACE OVERVIEW\nGood morning, builder.\n\n\u8fd9\u662f\u4f60\u7684 Gosling \u5b66\u4e60\u5de5\u4f5c\u53f0\uff0c\u6240\u6709\u8fd0\u884c\u7ed3\u679c\u90fd\u5e26\u6709\u6765\u6e90\u548c\u6a21\u5f0f\u3002\n\n10\u67089\u65e5\u5468\u4e94\n\n\u9700\u8981\u7ba1\u7406\u5458\u4ee4\u724c\uff0c\u8bf7\u5728\u8bbe\u7f6e\u4e2d\u914d\u7f6e\u540e\u91cd\u8bd5\u3002\n\n\u91cd\u8bd5\n",
+      "stderr": ""
+    },
+    {
+      "action": "snapshot -i",
+      "exit_code": 0,
+      "output": "- generic \"GGoslinglearning workspaceWORKSPACEOverviewIntegrationsCommerce / OrdersBillingNotificationsAISupaba\" [ref=e1] clickable [onclick]\n  - button \"Overview\" [ref=e7]\n  - button \"Integrations\" [ref=e8]\n  - button \"Commerce / Orders\" [ref=e9]\n  - button \"Billing\" [ref=e10]\n  - button \"Notifications\" [ref=e11]\n  - button \"AI\" [ref=e12]\n  - button \"Supabase\" [ref=e13]\n  - button \"Files\" [ref=e14]\n  - button \"Games\" [ref=e15]\n  - button \"Activity\" [ref=e16]\n  - textbox \"Admin token\" [ref=e2]\n  - button \"\u4fdd\u5b58\u5e76\u5237\u65b0\" [ref=e3]\n  - button \"\u6e05\u9664\" [ref=e4]\n  - button \"\u5237\u65b0\" [ref=e17]\n  - heading \"Good morning, builder.\" [level=1, ref=e5]\n  - button \"\u91cd\u8bd5\" [ref=e6]\n",
+      "stderr": ""
+    },
+    {
+      "action": "fill Admin token [REDACTED FIXTURE]",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name \u4fdd\u5b58\u5e76\u5237\u65b0",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 500",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text main",
+      "exit_code": 0,
+      "output": "GOSLING / OVERVIEW\n\u5237\u65b0\nWORKSPACE OVERVIEW\nGood morning, builder.\n\n\u8fd9\u662f\u4f60\u7684 Gosling \u5b66\u4e60\u5de5\u4f5c\u53f0\uff0c\u6240\u6709\u8fd0\u884c\u7ed3\u679c\u90fd\u5e26\u6709\u6765\u6e90\u548c\u6a21\u5f0f\u3002\n\n10\u67089\u65e5\u5468\u4e94\nProducts\n3\n\u6765\u81ea\u5f53\u524d\u5de5\u4f5c\u533a\nOrders\n0\n\u6765\u81ea\u5f53\u524d\u5de5\u4f5c\u533a\nRuns\n0\n\u6765\u81ea\u5f53\u524d\u5de5\u4f5c\u533a\nProviders\n19\n\u6765\u81ea\u5f53\u524d\u5de5\u4f5c\u533a\nACTIVITY\n\u6700\u8fd1\u8fd0\u884c\n\u8fd8\u6ca1\u6709\u8fd0\u884c\u8bb0\u5f55\nCOMMERCE\nRevenue\n\u8fd8\u6ca1\u6709\u6536\u5165\u8bb0\u5f55\n",
+      "stderr": ""
+    },
+    {
+      "action": "eval JSON.stringify({width:innerWidth,documentWidth:document.documentElement.scrollWidth,passwordType:document.querySelector(\"input\").type})",
+      "exit_code": 0,
+      "output": "\"{\\\"width\\\":375,\\\"documentWidth\\\":375,\\\"passwordType\\\":\\\"password\\\"}\"\n",
+      "stderr": ""
+    },
+    {
+      "action": "find role button click --name \u6e05\u9664",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "wait 350",
+      "exit_code": 0,
+      "output": "\u2713 Done\n",
+      "stderr": ""
+    },
+    {
+      "action": "get text main",
+      "exit_code": 0,
+      "output": "GOSLING / OVERVIEW\n\u5237\u65b0\nWORKSPACE OVERVIEW\nGood morning, builder.\n\n\u8fd9\u662f\u4f60\u7684 Gosling \u5b66\u4e60\u5de5\u4f5c\u53f0\uff0c\u6240\u6709\u8fd0\u884c\u7ed3\u679c\u90fd\u5e26\u6709\u6765\u6e90\u548c\u6a21\u5f0f\u3002\n\n10\u67089\u65e5\u5468\u4e94\n\n\u9700\u8981\u7ba1\u7406\u5458\u4ee4\u724c\uff0c\u8bf7\u5728\u8bbe\u7f6e\u4e2d\u914d\u7f6e\u540e\u91cd\u8bd5\u3002\n\n\u91cd\u8bd5\n",
+      "stderr": ""
+    },
+    {
+      "action": "eval JSON.stringify({field:document.querySelector(\"input\").value,storedKeys:Object.keys(localStorage)})",
+      "exit_code": 0,
+      "output": "\"{\\\"field\\\":\\\"\\\",\\\"storedKeys\\\":[]}\"\n",
+      "stderr": ""
+    },
+    {
+      "action": "console",
+      "exit_code": 0,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "action": "errors",
+      "exit_code": 0,
+      "output": "",
+      "stderr": ""
+    },
+    {
+      "action": "close",
+      "exit_code": 0,
+      "output": "\u2713 Browser closed\n",
+      "stderr": ""
+    }
+  ]
+}

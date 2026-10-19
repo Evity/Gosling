@@ -1,0 +1,5 @@
+--- FAIL: TestListFilesScopesPrefixToUser (0.01s)
+    client_test.go:105: folder must have stable identifier: [{ID: Title:lessons Subtitle: URL:/storage/v1/object/learning-assets/11111111-1111-1111-1111-111111111111/lessons} {ID:f1 Title:note.txt Subtitle: URL:/storage/v1/object/learning-assets/11111111-1111-1111-1111-111111111111/note.txt}]
+FAIL
+FAIL	GList/internal/infrastructure/client/supabaselearning	0.012s
+FAIL
