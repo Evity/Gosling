@@ -383,6 +383,15 @@ func (s CatalogState) Validate() error {
 				return fmt.Errorf("terminal sync job %q has no finish time", job.ID)
 			}
 		}
+		if job.Status == SyncJobQueued && (job.StartedAt != nil || job.FinishedAt != nil) {
+			return fmt.Errorf("queued sync job %q has lifecycle timestamps", job.ID)
+		}
+		if job.Status == SyncJobRunning && job.FinishedAt != nil {
+			return fmt.Errorf("running sync job %q has a finish time", job.ID)
+		}
+		if job.StartedAt != nil && job.FinishedAt != nil && job.FinishedAt.Before(*job.StartedAt) {
+			return fmt.Errorf("sync job %q finished before it started", job.ID)
+		}
 		for _, stamp := range job.SourceLinks {
 			if stamp.GameID != job.GameID || !validSourceStamp(s.Mode, s.Games, links, stamp) {
 				return fmt.Errorf("sync job %q has an invalid source mapping snapshot", job.ID)

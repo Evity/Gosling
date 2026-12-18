@@ -109,6 +109,78 @@ func TestCatalogState_ApplyMetadataPreservesManualOverrides(t *testing.T) {
 	}
 }
 
+func TestCatalogState_ValidateSyncJobLifecycle(t *testing.T) {
+	startedAt := time.Date(2026, time.October, 18, 10, 0, 0, 0, time.UTC)
+	finishedAt := startedAt.Add(time.Minute)
+	earlier := startedAt.Add(-time.Minute)
+	baseState := func(job SyncJob) CatalogState {
+		job.Mode = CatalogModeDemo
+		job.GameID = "game_a"
+		job.Revision = 1
+		return CatalogState{
+			SchemaVersion: CatalogSchemaVersion,
+			Mode:          CatalogModeDemo,
+			Games: map[string]CatalogGame{
+				"game_a": {ID: "game_a", Name: "Game A", ContentKind: GameContentBase, Revision: 1},
+			},
+			Jobs: []SyncJob{job},
+		}
+	}
+	cases := []struct {
+		name    string
+		job     SyncJob
+		wantErr bool
+	}{
+		{
+			name: "queued job without lifecycle timestamps is valid",
+			job:  SyncJob{ID: "job_queued", Status: SyncJobQueued},
+		},
+		{
+			name:    "queued job must not record a finish time",
+			job:     SyncJob{ID: "job_queued_done", Status: SyncJobQueued, FinishedAt: &finishedAt},
+			wantErr: true,
+		},
+		{
+			name:    "queued job must not record a start time",
+			job:     SyncJob{ID: "job_queued_started", Status: SyncJobQueued, StartedAt: &startedAt},
+			wantErr: true,
+		},
+		{
+			name: "running job records a start without a finish",
+			job:  SyncJob{ID: "job_running", Status: SyncJobRunning, StartedAt: &startedAt},
+		},
+		{
+			name:    "running job must not record a finish time",
+			job:     SyncJob{ID: "job_running_done", Status: SyncJobRunning, StartedAt: &startedAt, FinishedAt: &finishedAt},
+			wantErr: true,
+		},
+		{
+			name: "terminal job canceled before start records only a finish time",
+			job:  SyncJob{ID: "job_canceled", Status: SyncJobCanceled, FinishedAt: &finishedAt},
+		},
+		{
+			name: "terminal job finishes after it started",
+			job:  SyncJob{ID: "job_succeeded", Status: SyncJobSucceeded, StartedAt: &startedAt, FinishedAt: &finishedAt},
+		},
+		{
+			name:    "terminal job must not finish before it started",
+			job:     SyncJob{ID: "job_backwards", Status: SyncJobFailed, StartedAt: &startedAt, FinishedAt: &earlier},
+			wantErr: true,
+		},
+	}
+	for _, testCase := range cases {
+		t.Run(testCase.name, func(t *testing.T) {
+			err := baseState(testCase.job).Validate()
+			if testCase.wantErr && err == nil {
+				t.Fatalf("expected %s job %q to be rejected", testCase.job.Status, testCase.job.ID)
+			}
+			if !testCase.wantErr && err != nil {
+				t.Fatalf("expected %s job %q to be valid, got %v", testCase.job.Status, testCase.job.ID, err)
+			}
+		})
+	}
+}
+
 func TestCatalogState_CloneDoesNotShareMutableData(t *testing.T) {
 	state := CatalogState{
 		SchemaVersion: CatalogSchemaVersion,
