@@ -54,6 +54,9 @@ func RestoreGame(record GameRecord) (*GameAgg, error) {
 	if err != nil {
 		return nil, fmt.Errorf("restore game identity: %w", err)
 	}
+	if err := validateRestoredScores(record); err != nil {
+		return nil, fmt.Errorf("restore game %q: %w", record.ID, err)
+	}
 	game.description = record.Description
 	game.releaseDate = record.ReleaseDate
 	game.developer = record.Developer
@@ -80,6 +83,16 @@ func RestoreGame(record GameRecord) (*GameAgg, error) {
 		game.currentPrice = game.priceHistories[len(game.priceHistories)-1]
 	}
 	return game, nil
+}
+
+func validateRestoredScores(record GameRecord) error {
+	if record.MetacriticScore < 0 || record.MetacriticScore > 100 {
+		return fmt.Errorf("metacritic score %d must be between 0 and 100", record.MetacriticScore)
+	}
+	if record.OpenCriticScore < 0 || record.OpenCriticScore > 100 {
+		return fmt.Errorf("opencritic score %d must be between 0 and 100", record.OpenCriticScore)
+	}
+	return nil
 }
 
 func priceToRecord(price valueObject.PriceHistory) StoredPrice {
